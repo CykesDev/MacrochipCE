@@ -1,0 +1,40 @@
+{
+  "globalTagDefaults" : {
+    "style" : "default"
+  },
+  "animatedParts" : {
+    "stateTypes" : {
+      "switchState" : {
+        "default" : "off",
+        "states" : {
+             "off" : { "frames" : 1 },
+               "1" : { "frames" : 1 },
+               "2" : { "frames" : 1 },
+              "11" : { "frames" : 1 },
+              "21" : { "frames" : 1 },
+              "12" : { "frames" : 1 },
+              "22" : { "frames" : 1 },
+          "hidden" : { "frames" : 1 }
+        }
+      }
+    },
+    "parts" : {
+      "switch" : {
+        "properties" : { "centered" : false },
+
+        "partStates" : {
+          "switchState" : {
+               "off" : { "properties" : { "image" : "<partImage>:<style>.off" } },
+                 "1" : { "properties" : { "image" : "<partImage>:<style>.1" } },
+                 "2" : { "properties" : { "image" : "<partImage>:<style>.2" } },
+                "11" : { "properties" : { "image" : "<partImage>:<style>.1" } },
+                "21" : { "properties" : { "image" : "<partImage>:<style>.2" } },
+                "12" : { "properties" : { "image" : "<partImage>:<style>.3" } },
+                "22" : { "properties" : { "image" : "<partImage>:<style>.4" } },
+            "hidden" : { "properties" : { "image" : "<partImage>:hidden" } }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "animatedParts" : {
+    "stateTypes" : {
+      "sensorState" : {
+        "default" : "empty",
+        "states" : {
+          "off"   : { "frames" : 1 },
+          "on"    : { "frames" : 1 },
+          "empty" : { "frames" : 1 }
+        }
+      }
+    },
+
+    "parts" : {
+      "sensor" : {
+        "properties" : { "centered" : false },
+        "partStates" : {
+          "sensorState" : {
+            "off"   : { "properties" : { "image" : "<partImage>:<color>.off" } },
+            "on"    : { "properties" : { "image" : "<partImage>:<color>.on" } },
+            "empty" : { "properties" : { "image" : "<partImage>:<color>.empty" } }
+          }
+        }
+      }
+    }
+  }
+}

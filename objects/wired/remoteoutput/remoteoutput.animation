@@ -1,0 +1,35 @@
+{
+  "animatedParts" : {
+    "stateTypes" : {
+      "appearance" : {
+        "default" : "visible",
+        "states" : {
+          "visible" : { "frames" : 1 },
+          "hidden"  : { "frames" : 1 },
+          "lit"     : { "frames" : 1 }
+        }
+      }
+    },
+
+    "parts" : {
+      "nodelit" : {
+        "properties" : { "centered" : false, "zLevel" : 2 },
+        "partStates" : {
+          "appearance" : {
+            "visible" : { "properties" : { "image" : "<partImage>:default" } },
+            "hidden"  : { "properties" : { "image" : "<partImage>:hidden" } },
+            "lit"     : { "properties" : { "image" : "<partImage>:lit" } }            
+          }
+        }
+      },
+      "node" : {
+        "properties" : { "centered" : false },
+        "partStates" : {
+          "appearance" : {
+            "lit" : { "properties" : { "image" : "<partImage>:default", "fullbright" : true } }
+          }
+        }
+      }
+    }
+  }
+}

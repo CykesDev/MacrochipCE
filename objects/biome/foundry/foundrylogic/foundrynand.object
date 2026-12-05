@@ -1,0 +1,40 @@
+{
+  "objectName" : "foundrynand",
+  "colonyTags" : ["foundry","wired"],
+  "rarity" : "Common",
+  "description" : "A 'NAND' logic gate. Requires that its inputs are not both 'on' to work.",
+  "shortdescription" : "Foundry NAND Gate",
+  "race" : "generic",
+
+  "category" : "wire",
+  "price" : 100,
+
+  "inventoryIcon" : "foundrynand.png:default.1",
+  "orientations" : [
+    {
+      "image" : "foundrynand.png:<color>.off",
+      "imagePosition" : [-8, -8],
+
+      "spaceScan" : 0.1,
+      "anchors" : [ "background" ],
+
+      "direction" : "right"
+    }
+  ],
+
+  "scripts" : [ "/objects/wired/logic/logicNew.lua" ],
+  "scriptDelta" : 1,
+
+  "animation" : "/objects/wired/logic/logicNew.animation",
+
+  "animationParts" : {
+    "switch" : "foundrynand.png"
+  },
+  "animationPosition" : [-8, -8],
+
+  "inputNodes" : [ [-1, -1], [-1, 0] ],
+  "outputNodes" : [ [0, -1] ],
+
+  "gates" : 2,
+  "truthtable" : [ [ true, true ], [ true, false ] ]
+}

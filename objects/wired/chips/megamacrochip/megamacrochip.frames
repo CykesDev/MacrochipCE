@@ -1,0 +1,22 @@
+{
+  "frameGrid" : {
+    "size" : [32, 48],
+    "dimensions" : [12, 7],
+    "names" : [
+      [ "defaultleft.1", "defaultleft.2", "defaultleft.3", "defaultleft.4", "defaultleft.5", "hidden",
+        "defaultright.1", "defaultright.2", "defaultright.3", "defaultright.4", "defaultright.5" ],
+      [ "foundryleft.1", "foundryleft.2", "foundryleft.3", "foundryleft.4", "foundryleft.5", "blank",
+        "foundryright.1", "foundryright.2", "foundryright.3", "foundryright.4", "foundryright.5" ],
+      [ "serviceleft.1", "serviceleft.2", "serviceleft.3", "serviceleft.4", "serviceleft.5", "blank",
+        "serviceright.1", "serviceright.2", "serviceright.3", "serviceright.4", "serviceright.5" ],
+      [ "coolleft.1", "coolleft.2", "coolleft.3", "coolleft.4", "coolleft.5", "blank",
+        "coolright.1", "coolright.2", "coolright.3", "coolright.4", "coolright.5" ],
+      [ "avianleft.1", "avianleft.2", "avianleft.3", "avianleft.4", "avianleft.5","avianleft.6",
+        "avianright.1", "avianright.2", "avianright.3", "avianright.4", "avian.5","avianright.6" ],
+      [ "avalileft.1", "avalileft.2", "avalileft.3", "avalileft.4", "avalileft.5","avalileft.6",
+        "avaliright.1", "avaliright.2", "avaliright.3", "avaliright.4", "avaliright.5","avaliright.6" ],
+      [ "stationleft.1", "stationleft.2", "stationleft.3", "stationleft.4", "stationleft.5","stationleft.6",
+        "stationright.1", "stationright.2", "stationright.3", "stationright.4", "stationright.5","stationright.6" ]
+    ]
+  }
+}

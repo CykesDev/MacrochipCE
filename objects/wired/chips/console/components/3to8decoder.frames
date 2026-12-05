@@ -1,0 +1,10 @@
+{
+  "frameGrid" : {
+    "size" : [50, 50],
+    "dimensions" : [4, 2],
+    "names" : [
+      [ "default.0", "default.1", "default.2", "default.3" ],
+      [ "iec.0", "iec.1", "iec.2", "iec.3" ]
+    ]
+  }
+}

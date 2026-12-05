@@ -1,0 +1,43 @@
+{
+  "objectName" : "foundryrelay",
+  "colonyTags" : ["foundry","wired"],
+  "rarity" : "Common",
+  "description" : "A simple relay gate. Output equals the input.",
+  "shortdescription" : "Foundry Relay Gate",
+  "race" : "generic",
+
+  "category" : "wire",
+  "price" : 100,
+
+  "floranDescription" : "A 'Relay' ssswitch. 'On' is 'on' and 'off' isss 'off.'",
+  "glitchDescription" : "Pleased. A simple 'Relay' logic gate. Output equals input.",
+
+  "inventoryIcon" : "foundryrelay.png:default.1",
+  "orientations" : [
+    {
+      "image" : "foundryrelay.png:<color>.off",
+      "imagePosition" : [-8, -8],
+
+      "spaceScan" : 0.1,
+      "anchors" : [ "background" ],
+
+      "direction" : "right"
+    }
+  ],
+
+  "scripts" : [ "/objects/wired/logic/logicNew.lua" ],
+  "scriptDelta" : 1,
+
+  "animation" : "/objects/wired/logic/logicNew.animation",
+
+  "animationParts" : {
+    "switch" : "foundryrelay.png"
+  },
+  "animationPosition" : [-8, -8],
+
+  "inputNodes" : [ [-1, 0] ],
+  "outputNodes" : [ [0, -1] ],
+
+  "gates" : 1,
+  "truthtable" : [ false, true ]
+}

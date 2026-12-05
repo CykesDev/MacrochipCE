@@ -1,0 +1,44 @@
+{
+  "objectName" : "xnor",
+  "colonyTags" : ["wired"],
+  "printable" : false,
+  "rarity" : "Common",
+  "description" : "A 'XNOR' logic gate. Requires that its inputs are the same to work.",
+  "shortdescription" : "XNOR Gate",
+  "race" : "human",
+
+  "category" : "wire",
+  "price" : 10,
+
+  "floranDescription" : "An 'XNOR' ssswitch. Requires that its inputs are the same to work.",
+  "glitchDescription" : "Pleased. An 'XNOR' logic gate. Requires that its inputs are the same to work.",
+
+  "inventoryIcon" : "xnor.png:default.1",
+  "orientations" : [
+    {
+      "image" : "xnor.png:<color>.off",
+      "imagePosition" : [-8, -8],
+
+      "spaceScan" : 0.1,
+      "anchors" : [ "background" ],
+
+      "direction" : "right"
+    }
+  ],
+
+  "scripts" : [ "/objects/wired/logic/logicNew.lua" ],
+  "scriptDelta" : 1,
+
+  "animation" : "/objects/wired/logic/logicNew.animation",
+
+  "animationParts" : {
+    "switch" : "xnor.png"
+  },
+  "animationPosition" : [-8, -8],
+
+  "inputNodes" : [ [-1, -1], [-1, 0] ],
+  "outputNodes" : [ [0, -1] ],
+
+  "gates" : 2,
+  "truthtable" : [ [ true, false ], [ false, true ] ]
+}

@@ -1,0 +1,39 @@
+{
+  "objectName" : "decdisplay",
+  "colonyTags" : ["wired"],
+  "printable" : false,
+  "rarity" : "Common",
+  "category" : "wire",
+  "price" : 50,
+  "description" : "This evaluates its four inputs as binary and displays accordingly.",
+  "shortdescription" : "Decimal Display",
+  "race" : "generic",
+    
+  "inventoryIcon" : "decdisplayicon.png",
+
+  "floranDescription" : "Thisss shows different numberss by what the inputs sssay.",
+  "glitchDescription" : "Pleased. This evaluates its four inputs as binary and displays accordingly.",
+  
+  "orientations" : [
+    {
+      "imageLayers" : [ { "image" : "decdisplay.png:9", "fullbright" : true } ],
+      "imagePosition" : [-8,-16],
+      
+      "spaceScan" : 0.1,
+      "anchors" : [ "background" ],
+      "direction" : "right"
+    }
+  ],
+
+  "animation" : "/objects/wired/decimaldisplay/decdisplay.animation",
+
+  "animationParts" : {
+    "display" : "decdisplay.png"
+  },
+  "animationPosition" : [0,0],
+  
+  "inputNodes" : [ [ -1, -2 ], [ -1, -1 ], [ -1, 0 ], [ -1, 1 ], [ 0, -2 ] ],
+
+  "scripts" : [ "decdisplay.lua" ],
+  "scriptDelta" : 0
+}

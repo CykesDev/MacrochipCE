@@ -1,0 +1,2324 @@
+function initBoard()
+  self.screen = "board"
+  self.key = "N/A"
+  -- BOARD SCROLL ARROWS
+  SUI.addElement("scroll_left",{
+    zLevel = 1,pos = {2,(self.pane.height/2)-5},
+    images = {{ png = self.dir.."board/arrow_left.png",offset = {-3,1},zLevel = 1 }},
+    mouseOver = {0,0,8,13}
+  })
+  SUI.addElement("scroll_right",{
+    zLevel = 1,pos = {self.pane.width-10,(self.pane.height/2)-5},
+    images = {{ png = self.dir.."board/arrow_right.png",offset = {-4,1},zLevel = 1 }},
+    mouseOver = {0,0,8,13}
+  })
+  SUI.addElement("scroll_down",{
+    zLevel = 1,pos = {(self.pane.width/2)-8,1},
+    images = {{ png = self.dir.."board/arrow_down.png",offset = {0,-3},zLevel = 1 }},
+    mouseOver = {0,0,15,9}
+  })
+  SUI.addElement("scroll_up",{
+    zLevel = 1,pos = {(self.pane.width/2)-8,self.pane.height-11},
+    images = {{ png = self.dir.."board/arrow_up.png",offset = {0,-2},zLevel = 1 }},
+    mouseOver = {0,0,15,12}
+  })
+
+  -- BOARD MODE ICONS
+  SUI.addElement("placemode",{
+    zLevel = 1,pos = {0,0},
+    images = {
+               { png = self.dir.."board/componenticon.png",
+                 frames = { hover = true,selected = true },
+                 offset = {0,0},zLevel = 2 },
+               { png = self.dir.."board/iconshadow.png",offset = {3,-3},zLevel = 1 }
+             },
+    mouseOver = {0,0,35,35},
+    selectPeers = { "wiringmode","movemode","labelmode","inspectmode","deletemode","options" },
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" },
+    draggable = {7,10,self.pane.width-46,self.pane.height-43},offset = {12,self.pane.height-45}
+  })
+  SUI.addElement("wiringmode",{
+    zLevel = 1,pos = {0,0},
+    images = {
+               { png = self.dir.."board/wiringicon.png",
+                 frames = { hover = true,selected = true,alts = true },
+                 offset = {0,0},zLevel = 2 },
+               { png = self.dir.."board/iconshadow.png",offset = {3,-3},zLevel = 1 }
+             },
+    alternate = 0,
+    mouseOver = {0,0,35,35},
+    selectPeers = { "placemode","movemode","labelmode","inspectmode","deletemode","options" },
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" },
+    draggable = {7,10,self.pane.width-46,self.pane.height-43},offset = {12,self.pane.height-83}
+  })
+  SUI.addElement("movemode",{
+    zLevel = 1,pos = {0,0},
+    images = {
+               { png = self.dir.."board/moveicon.png",
+                 frames = { hover = true,selected = true },
+                 offset = {0,0},zLevel = 2 },
+               { png = self.dir.."board/iconshadow.png",offset = {3,-3},zLevel = 1 }
+             },
+    mouseOver = {0,0,35,35},
+    selectPeers = { "placemode","wiringmode","labelmode","inspectmode","deletemode","options" },
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" },
+    draggable = {7,10,self.pane.width-46,self.pane.height-43},offset = {12,self.pane.height-121}
+  })
+  SUI.addElement("labelmode",{
+    zLevel = 1,pos = {0,0},
+    images = {
+               { png = self.dir.."board/labelicon.png",
+                 frames = { hover = true,selected = true },
+                 offset = {0,0},zLevel = 2 },
+               { png = self.dir.."board/iconshadow.png",offset = {3,-3},zLevel = 1 }
+             },
+    mouseOver = {0,0,35,35},
+    selectPeers = { "placemode","wiringmode","movemode","inspectmode","deletemode","options" },
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" },
+    draggable = {7,10,self.pane.width-46,self.pane.height-43},offset = {12,self.pane.height-159}
+  })
+  SUI.addElement("inspectmode",{
+    zLevel = 1,pos = {0,0},
+    images = {
+               { png = self.dir.."board/inspecticon.png",
+                 frames = { hover = true,selected = true },
+                 pos = {0,0},zLevel = 2 },
+               { png = self.dir.."board/iconshadow.png",pos = {3,-3},zLevel = 1 }
+             },
+    mouseOver = {0,0,35,35},
+    selectPeers = { "placemode","wiringmode","movemode","labelmode","deletemode","options" },
+    selected = true,
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" },
+    draggable = {7,10,self.pane.width-46,self.pane.height-43},offset = {12,self.pane.height-197}
+  })
+  SUI.addElement("deletemode",{
+    zLevel = 1,pos = {0,0},
+    images = {
+               { png = self.dir.."board/deleteicon.png",
+                 frames = { hover = true,selected = true },
+                 offset = {0,0},zLevel = 2 },
+               { png = self.dir.."board/iconshadow.png",offset = {3,-3},zLevel = 1 }
+             },
+    mouseOver = {0,0,35,35},
+    selectPeers = { "placemode","wiringmode","movemode","labelmode","inspectmode","options" },
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" },
+    draggable = {7,10,self.pane.width-46,self.pane.height-43},offset = {12,self.pane.height-235}
+  })
+
+  ---[[ OPTIONS ICON
+  SUI.addElement("options",{
+    zLevel = 1,pos = {0,0},window = "optionswindow",
+    images = {
+               { png = self.dir.."board/optionsicon.png",
+                 frames = { hover = true,selected = true },
+                 offset = {0,0},zLevel = 2 },
+               { png = self.dir.."board/iconshadowsmall.png",offset = {2,-2},zLevel = 1 }
+             },
+    mouseOver = {0,0,18,18},
+    selectPeers = { "placemode","wiringmode","movemode","labelmode","inspectmode","deletemode" },
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" },
+    draggable = {7,10,self.pane.width-29,self.pane.height-27},offset = {self.pane.width-29,self.pane.height-27}
+  })
+  --]]
+  -- OPTIONS WINDOW
+  SUI.addElement("optionswindow",{
+    zLevel = 5,pos = {0,0},selection = "options",
+    images = {
+              { png = self.dir.."options/options.png",offset = {0,-10},zLevel = 3 },
+              { png = self.dir.."components/and.png:default.0",offset = {80,107},scale = 0.5,zLevel = 4 },
+              { png = self.dir.."components/and.png:iec.0",offset = {80,91},scale = 0.5,zLevel = 4 },
+             },
+    texts = {
+              { text = "OPTIONS",pos = {83,182},hAnchor = "mid",vAnchor = "mid",
+                size = 16,color = "white",shadow = "black",zLevel = 4 },
+              { text = "Enter new Circuit name here.",pos = {9,148},hAnchor = "left",vAnchor = "bottom",
+                size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
+              { text = "Wizard",pos = {19,124},hAnchor = "left",vAnchor = "bottom",
+                size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
+              { text = "Grey Nodes",pos = {19,114},hAnchor = "left",vAnchor = "bottom",
+                size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
+              { text = "HIDE",pos = {19,104},hAnchor = "left",vAnchor = "bottom",
+                size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
+              { text = "CAMO",pos = {19,94},hAnchor = "left",vAnchor = "bottom",
+                size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
+              { text = "Icons",pos = {83,124},hAnchor = "mid",vAnchor = "bottom",
+                size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
+              { text = "SKIN",pos = {131,124},hAnchor = "mid",vAnchor = "bottom",
+                size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
+              { text = "Window Size",pos = {78,76},hAnchor = "left",vAnchor = "bottom",
+                size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
+              { text = "Large",pos = {92,63},hAnchor = "left",vAnchor = "bottom",
+                size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
+              { text = "Medium",pos = {92,53},hAnchor = "left",vAnchor = "bottom",
+                size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
+              { text = "Small",pos = {92,43},hAnchor = "left",vAnchor = "bottom",
+                size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 }
+            },
+    mouseOver = {0,0,162,207},visible = false,
+    draggable = {7,15,self.pane.width-175,self.pane.height-200},
+    offset = {(self.pane.width/2)-80,(self.pane.height/2)-95}
+  })
+  SUI.addElement("options_standardstyle",{
+    selected = not self.defaults.iec,
+    parent = "optionswindow",zLevel = 6,pos = {67,111},
+    images = {
+               { png = self.dir.."options/radiobutton.png",
+                 frames = { hover = true,selected = true,selectedHover = true },
+                 zLevel = 1 }
+             },
+    selectPeers = { "options_iec" },
+    mouseOver = {0,0,9,9},visible = false,
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" }
+  })
+  SUI.addElement("options_iec",{
+    selected = self.defaults.iec,
+    parent = "optionswindow",zLevel = 6,pos = {67,96},
+    images = {
+               { png = self.dir.."options/radiobutton.png",
+                 frames = { hover = true,selected = true,selectedHover = true },
+                 zLevel = 1 }
+             },
+    selectPeers = { "options_standardstyle" },
+    mouseOver = {0,0,9,9},visible = false,
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" }
+  })
+  SUI.addElement("options_skin",{
+    parent = "optionswindow",zLevel = 6,pos = {115,107},
+    images = {{ png = self.dir.."options/skins.png",zLevel = 1 }},
+    visible = false,
+    selectedFrame = self.skin
+  })
+  SUI.addElement("options_skinleft",{
+    parent = "optionswindow",zLevel = 6,pos = {105,108},
+    images = {
+               { png = self.dir.."options/arrowleft.png",
+                 frames = { hover = true,selected = true },
+                 zLevel = 1
+               }
+             },
+    mouseOver = {0,0,8,14},visible = false,
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",click = "/sfx/interface/clickon_success.ogg" }
+  })
+  SUI.addElement("options_skinright",{
+    parent = "optionswindow",zLevel = 6,pos = {149,108},
+    images = {
+               { png     = self.dir.."options/arrowright.png",
+                 frames = { hover = true,selected = true },
+                 zLevel = 1
+               }
+             },
+    mouseOver = {0,0,8,14},visible = false,
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",click = "/sfx/interface/clickon_success.ogg" }
+  })
+  SUI.addElement("options_circuitName",{
+    parent = "optionswindow",zLevel = 6,pos = {82,161},
+    texts = {
+               { text = "<No circuit name assigned>",hAnchor = "mid",vAnchor = "bottom",
+                 size = 10,color = "lightgray",shadow = "black",shadowOffset = {0,-1},zLevel = 1
+               }
+            },
+    visible = false,
+    text = "<No circuit name assigned>"
+  })
+  SUI.addElement("options_rename",{
+    parent = "optionswindow",zLevel = 6,pos = {11,137},entry = "",maxLength = 24,
+    texts = {
+               { text = "",hint = "ENTER NEW NAME",pos = {0,0},hAnchor = "left",vAnchor = "bottom",
+                 size = 8,color = {255,255,255},hovercolor = {204,204,255},
+                 hintcolor = {112,112,112},hinthovercolor = {90,90,141},
+                 zLevel = 2 }
+            },
+    visible = false,
+    mouseOver = {0,0,139,8}
+  })
+  SUI.addElement("options_wizard",{
+    selected = self.defaults.wizard,
+    parent = "optionswindow",zLevel = 6,pos = {8,124},
+    images = {
+               { png = self.dir.."options/checkbox.png",
+                 frames = { hover = true,selected = true,selectedHover = true },
+                 pressedOffset = {1,-1},zLevel = 1 }
+             },
+    mouseOver = {0,0,9,9},visible = false,
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" }
+  })
+  SUI.addElement("options_greynodes",{
+    selected = self.defaults.greynodes,
+    parent = "optionswindow",zLevel = 6,pos = {8,114},
+    images = {
+               { png = self.dir.."options/checkbox.png",
+                 frames = { hover = true,selected = true,selectedHover = true },
+                 pressedOffset = {1,-1},zLevel = 1 }
+             },
+    mouseOver = {0,0,9,9},visible = false,
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" }
+  })
+  SUI.addElement("options_hide",{
+    selected = self.hide,
+    parent = "optionswindow",zLevel = 6,pos = {8,104},
+    images = {
+               { png = self.dir.."options/checkbox.png",
+                 frames = { hover = true,selected = true,selectedHover = true },
+                 pressedOffset = {1,-1},zLevel = 1 }
+             },
+    selectPeers = { "options_camo" },
+    mouseOver = {0,0,9,9},visible = false,
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" }
+  })
+  SUI.addElement("options_camo",{
+    selected = self.camo,
+    parent = "optionswindow",zLevel = 6,pos = {8,94},
+    images = {
+               { png = self.dir.."options/checkbox.png",
+                 frames = { hover = true,selected = true,selectedHover = true },
+                 pressedOffset = {1,-1},zLevel = 1 }
+             },
+    selectPeers = { "options_hide" },
+    mouseOver = {0,0,9,9},visible = false,
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" }
+  })
+  SUI.addElement("options_winsize",{
+    parent = "optionswindow",zLevel = 6,pos = {7,40},
+    images = {{ png = self.dir.."options/winsize.png",zLevel = 1 }},
+    selectedFrame = self.pane.width.."x"..self.pane.height,
+    visible = false
+  })
+  SUI.addElement("options_winsize_large",{
+    selected = self.defaults.iec,
+    parent = "optionswindow",zLevel = 6,pos = {80,63},
+    images = {
+               { png = self.dir.."options/radiobutton.png",
+                 frames = { hover = true,selected = true,selectedHover = true },
+                 zLevel = 1 }
+             },
+    selectPeers = { "options_winsize_small", "options_winsize_medium" },
+    mouseOver = {0,0,9,9},visible = false,
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" }
+  })
+  SUI.addElement("options_winsize_medium",{
+    selected = self.defaults.iec,
+    parent = "optionswindow",zLevel = 6,pos = {80,53},
+    images = {
+               { png = self.dir.."options/radiobutton.png",
+                 frames = { hover = true,selected = true,selectedHover = true },
+                 zLevel = 1 }
+             },
+    selectPeers = { "options_winsize_small", "options_winsize_large" },
+    mouseOver = {0,0,9,9},visible = false,
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" }
+  })
+  SUI.addElement("options_winsize_small",{
+    selected = self.defaults.iec,
+    parent = "optionswindow",zLevel = 6,pos = {80,43},
+    images = {
+               { png = self.dir.."options/radiobutton.png",
+                 frames = { hover = true,selected = true,selectedHover = true },
+                 zLevel = 1 }
+             },
+    selectPeers = { "options_winsize_medium", "options_winsize_large" },
+    mouseOver = {0,0,9,9},visible = false,
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" }
+  })
+  SUI.addElement("options_accept",{
+    parent = "optionswindow",zLevel = 6,pos = {7,19},
+    images = {
+               { png = self.dir.."options/button.png",
+                 frames = { hover = true,selected = true },
+                 offset = {0,0},pressedOffset = {1,-1},zLevel = 1 }
+             },
+    texts = {
+               { text = "ACCEPT",pos = {24,3},hAnchor = "mid",vAnchor = "bottom",
+                 size = 8,color = "white",shadow = "black",shadowOffset = {0,-1},pressedOffset = {1,-1},zLevel = 2 }
+            },
+    mouseOver = {0,0,47,14},visible = false,
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" }
+  })
+  SUI.addElement("options_cancel",{
+    parent = "optionswindow",zLevel = 6,pos = {107,19},
+    images = {
+               { png = self.dir.."options/button.png",
+                 frames = { hover = true,selected = true },
+                 offset = {0,0},pressedOffset = {1,-1},zLevel = 1 }
+             },
+    texts = {
+               { text = "CANCEL",pos = {24,3},hAnchor = "mid",vAnchor = "bottom",
+                 size = 8,color = "white",shadow = "black",shadowOffset = {0,-1},pressedOffset = {1,-1},zLevel = 2 },
+            },
+    mouseOver = {0,0,47,14},visible = false,
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" }
+  })
+  initComponentMenu()
+  action("inspect")
+  self.boardLoaded = true
+  --sb.logInfo(SUI.table.dump(SUI.screen["board"].element))
+end
+
+function initComponentMenu()
+  -- COMPONENT MENU
+  SUI.addElement("componentmenu",{
+    zLevel = 2,pos = {0,0},
+    images = {{ png = self.dir.."components/compmenu.png",offset = {-1,-11},zLevel = 2 }},
+    texts = {{ text = "COMPONENTS",offset = {114,199},hAnchor = "mid",vAnchor = "bottom",size = 10,color = "white",shadow = "black",zLevel = 3 }},
+    mouseOver = {0,0,228 ,211},visible = false,
+    draggable = {7,15,self.pane.width-239,self.pane.height-218},offset = {57,self.pane.height-229}
+  })
+  local compItems = {
+    -- Inputs
+    { name = "maininput",text = "Main Input",image = "maininputmenu.png",offset = {4,181.5} },
+    { name = "remoteinput",text = "Remote Input",image = "remoteinput.png",offset = {32,181.5} },
+    { name = "multiremoteinput",text = "Multi-Remote Input",image = "multiremoteinput.png",offset = {60,181.5} },
+    -- Outputs
+    { name = "mainoutput",text = "Main Output",image = "mainoutputmenu.png",offset = {4,159.5} },
+    { name = "remoteoutput",text = "Remote Output",image = "remoteoutput.png",offset = {32,159.5} },
+    { name = "multiremoteoutput",text = "Multi-Remote Output",image = "multiremoteoutput.png",offset = {60,159.5} },
+    -- Logic Gates
+    { name = "buffer",text = "BUFFER",image = "buffer.png",offset = {4,129},hoverOffset = {0,2.5} },
+    { name = "and",text = "AND gate",image = "and.png",offset = {23,129},hoverOffset = {0,2.5} },
+    { name = "or",text = "OR gate",image = "or.png",offset = {42,129},hoverOffset = {0,2.5} },
+    { name = "xor",text = "XOR gate",image = "xor.png",offset = {61,129},hoverOffset = {0,2.5} },
+    { name = "not",text = "NOT gate",image = "not.png",offset = {4,111},hoverOffset = {0,2.5} },
+    { name = "nand",text = "NAND gate",image = "nand.png",offset = {23,111},hoverOffset = {0,2.5} },
+    { name = "nor",text = "NOR gate",image = "nor.png",offset = {42,111},hoverOffset = {0,2.5} },
+    { name = "xnor",text = "XNOR gate",image = "xnor.png",offset = {61,111},hoverOffset = {0,2.5} },
+    -- 3-input Logic Gates
+    { name = "and3",text = "3-input AND gate",image = "and3.png",offset = {82,130} },
+    { name = "or3",text = "3-input OR gate",image = "or3.png",offset = {101,130} },
+    { name = "xor3",text = "3-input XOR gate",image = "xor3.png",offset = {120,130} },
+    { name = "nand3",text = "3-input NAND gate",image = "nand3.png",offset = {82,110} },
+    { name = "nor3",text = "3-input NOR gate",image = "nor3.png",offset = {101,110} },
+    { name = "xnor3",text = "3-input XNOR gate",image = "xnor3.png",offset = {120,110} },
+    -- Randomizer
+    { name = "randomizer",text = "Randomizer",image = "randomizer.png:6.0",offset = {150,125} },
+    -- Hex display/LED
+    { name = "hexdisplay",text = "Hexidecimal Display",image = "hexdisplay.png",offset = {109,171} },
+    { name = "indicator",text = "Indicator LED",image = "indicator.png:default.0",offset = {110,160} },
+    -- Switch/Button
+    { name = "switch",text = "Switch",image = "switch.png",offset = {135,176} },
+    { name = "button",text = "Button",image = "button.png",offset = {133,156} },
+    -- Tristate Buffers
+    { name = "3statebufferhigh",text = "3-State Buffer (hi)",image = "3statebufferhigh.png:default.0",offset = {160,176} },
+    { name = "3statebufferhighinverting",text = "3-State Buffer (hi-inv)",image = "3statebufferhighinverting.png:default.0",offset = {180,176} },
+    { name = "3statebufferlow",text = "3-State Buffer (low)",image = "3statebufferlow.png:default.0",offset = {160,156} },
+    { name = "3statebufferlowinverting",text = "3-State Buffer (low-inv)",image = "3statebufferlowinverting.png:default.0",offset = {180,156} },
+    -- Timers
+    { name = "delay",text = "Delay",image = "delay.png:default.0",offset = {206,180} ,hoverOffset = {0,2.5}},
+    { name = "timer",text = "Timer",image = "timer.png:0",offset = {206,163} },
+    { name = "countdowntimer",text = "Countdown Timer",image = "countdowntimer.png:default.0",offset = {206,146},hoverOffset = {0,2.5} },
+    -- Edge Detector
+    { name = "edgedetector",text = "Edge Detector",image = "edgedetector.png",offset = {181,132} },
+    -- Adders
+    { name = "halfadder",text = "Half Adder",image = "halfadder.png",offset = {149,98},hoverOffset = {0,2.5} },
+    { name = "fulladder",text = "Full Adder",image = "fulladder.png",offset = {149,76} },
+    -- Subtractors
+    { name = "halfsubtractor",text = "Half Subtractor",image = "halfsubtractor.png",offset = {175,98},hoverOffset = {0,2.5} },
+    { name = "fullsubtractor",text = "Full Subtractor",image = "fullsubtractor.png",offset = {175,76} },
+    -- SR Latch
+    { name = "srlatch",text = "SR Latch",image = "srlatch.png",offset = {201,124} },--,hoverOffset = {0,2.5} },
+    -- Flip-flops
+    { name = "toggleflipflop",text = "Toggle flip-flop",image = "toggleflipflop.png",offset = {201,108},hoverOffset = {0,5} },
+    { name = "dataflipflop",text = "Data flip-flop",image = "dataflipflop.png",offset = {201,90},hoverOffset = {0,5} },
+    { name = "jkflipflop",text = "JK flip-flop",image = "jkflipflop.png",offset = {201,72},hoverOffset = {0,5} },
+    -- Multiplexers
+    { name = "mux",text = "2-to-1 Mulitplexer",image = "mux.png:default.0",offset = {4,80} },
+    { name = "mux4to1",text = "4-to-1 Mulitplexer",image = "mux4to1.png:default.0",offset = {-1,48},hoverOffset = {5,0} },
+    -- Demultiplexers
+    { name = "demux",text = "1-to-2 Demulitplexer",image = "demux.png:default.0",offset = {30,80} },
+    { name = "demux1to4",text = "1-to-4 Demulitplexer",image = "demux1to4.png:default.0",offset = {25,48},hoverOffset = {5,0} },
+    -- 'Chips'
+    { name = "4bitALU",text = "4 bit ALU Chip",image = "4bitALU.png:default.0",offset = {62,15}},
+    { name = "16x4memory",text = "16x4 Memory Chip",image = "16x4memory.png",offset = {11,12},hoverOffset = {0,2.5} },
+    { name = "4bitsynccounter",text = "4-bit Sync. Counter",image = "4bitsynccounter.png",offset = {50,52},hoverOffset = {5,0} },
+    --{ name = "4bitCLA",text = "4-bit CLA",image = "4bitCLA.png",offset = {64,74},hoverOffset = {0,6},rtr = true },
+    { name = "4bitComparator",text = "4-bit Comparator",image = "4bitComparator.png",offset = {77,51},hoverOffset = {0,5},rtr = true },
+    -- Shift Registers
+    { name = "4bitshiftreg",text = "4-bit Shift Register",image = "4bitshiftreg.png",offset = {108,54},hoverOffset = {5,0} },
+    { name = "8bitshiftreg",text = "8-bit Shift Register",image = "8bitshiftreg.png",offset = {105.5,16},hoverOffset = {7.5,0} },
+    -- Encoders
+    { name = "4to2encoder",text = "4-to-2 Encoder",image = "4to2encoder.png",offset = {138,44},hoverOffset = {2.5,0} },
+    { name = "8to3encoder",text = "8-to-3 Encoder",image = "8to3encoder.png",offset = {135.5,16},hoverOffset = {5,0} },
+    { name = "16to4encoder",text = "16-to-4 Encoder",image = "16to4encoder.png",offset = {147.5,18},hoverOffset = {12.5,0} },
+    -- Decoders
+    { name = "2to4decoder",text = "2-to-4 Decoder",image = "2to4decoder.png",offset = {184,44},hoverOffset = {2.5,0} },
+    { name = "3to8decoder",text = "3-to-8 Decoder",image = "3to8decoder.png",offset = {181.5,16},hoverOffset = {5,0} },
+    { name = "4to16decoder",text = "4-to-16 Decoder",image = "4to16decoder.png",offset = {194,18},hoverOffset = {12.5,0} }
+  }
+
+  if world.entityName(pane.sourceEntity()) == "remotemacrochip" then
+    compItems[4].inactive = true
+  end
+
+  for i in ipairs(compItems) do
+    local image = "/objects/wired/chips/console/components/"..compItems[i].image
+    if i == 3 or i == 6 then image = "/objects/wired/chips/console/tooltips/"..compItems[i].image end
+    if component[compItems[i].name].iec then
+      image = image..(self.defaults.iec and ":iec." or ":default.")
+      image = image..(compItems[i].rtr and "1" or "0")
+    end
+
+    local area = {component[compItems[i].name].area()}
+    if compItems[i].rtr then -- 'rotate to right'
+      area = {area[2],area[1],area[4],area[3]}
+    end
+
+    local hoverOffset = compItems[i].hoverOffset or {0,0}
+    SUI.addElement(compItems[i].name,{
+      parent = "componentmenu",zLevel = 3,offset = compItems[i].offset,
+      images = {
+                 { png = image,offset = {0,0},scale = 0.5,zLevel = 4,
+                   hover = { png = image.."?border=2;00FF0088",offset = {-1,-1} },
+                   inactive = { png = image.."?multiply=77777780" } }
+               },
+      mouseOver = {hoverOffset[1]+1,hoverOffset[2]-1,(area[3]+1)*2.5+hoverOffset[1]+1,(area[4]+1)*2.5+hoverOffset[2]+1},visible = false,
+      inactive = compItems[i].inactive
+    })
+  end
+  SUI.setScreen("board")
+end
+
+-- Draw circuit board
+
+function drawBoard()
+  self.screen = "board"
+
+  if self.defaults.wizard and not self.hinted.Greetings then
+    wizardHint("Greetings")
+  end
+
+  -- DRAG BOARD
+  if self.action == "drag" then
+    if self.dragging == "board" then
+      self.offset.x = self.drag.x - (mouse.x - 198)
+      self.offset.y = self.drag.y - (mouse.y - 124)
+    elseif self.dragging then
+      local draggingElement = SUI.screen["board"].element[self.dragging]
+      draggingElement.offset[1] = math.clamp(((mouse.x-198) - self.drag.x),draggingElement.draggable[1],draggingElement.draggable[3])
+      draggingElement.offset[2] = math.clamp(((mouse.y-124) - self.drag.y),draggingElement.draggable[2],draggingElement.draggable[4])
+    end
+  end
+
+  self.canvas:drawImage(table.concat({self.dir,"board/board.png"}),{-self.offset.x%5,-self.offset.y%5},1)
+  self.canvas:drawLine({0,1-self.offset.y},{800,1-self.offset.y},{0,0,70,124},2)
+  self.canvas:drawLine({-1-self.offset.x,0},{-1-self.offset.x,500},{0,0,70,124},2)
+
+  drawComponents()
+  drawWires()
+  drawLabels()
+
+  local x,y = math.clamp(mouse.x,4,self.pane.width-7),math.clamp(mouse.y,6,self.pane.height-6)
+  local board_x,board_y = math.floor((x+self.offset.x)*0.2),math.floor((y+self.offset.y)*0.2)
+  local cx,cy = board_x*5-self.offset.x,board_y*5-self.offset.y
+
+  if self.moveNode then
+    drawMoveNode(self.moveNode.pos,board_x,board_y)
+  end
+
+  local occupied = boardOccupied(board_x,board_y)
+
+  if SUI.focus == "" then
+    if self.action == "component" or self.action == "moving" then        -- component cursor needed:
+      local name,ori = self.selectedComponent,self.ori                   -- if placing new component
+      if self.action == "moving" then                                    -- if moving old component
+        name,ori = self.moveComponent.data.name,self.moveComponent.ori
+      end
+      local x,y,w,h = component[name]:area()
+      local anchor = {component[name]:anchor()}
+      if ori == 1 or ori == 3 then
+        x,y,w,h = y,x,h,w
+        anchor = {anchor[2],anchor[1]}
+      end
+      local imagePos = vec2.add({cx,cy},anchor)
+      local image = table.concat({self.dir,"components/",name,".png"})
+      if component[name].iec then
+        image = table.concat({image,self.defaults.iec and ":iec."..ori or ":default."..ori})
+      elseif component[name].ori then
+        image = table.concat({image,":default.",ori})
+      end
+      if name == "randomizer" then image = table.concat({self.dir,"components/randomizer.png:6.",ori}) end
+      if name == "timer" or name == "switchbank" then image = image..":0" end
+      local occupied = boardOccupied(board_x+x,board_y+y,w,h,(self.action == "moving" and self.moveComponent.pos))
+      if occupied then
+        local area,glow = root.imageSize(image),math.abs(math.sin(os.clock()*4))
+        self.canvas:drawRect(rect.pad({cx+(x*5),cy+(y*5),cx+((x+w+1)*5),cy+((y+h+1)*5)},2),{255-(122*glow),0,0,122})
+        --hobo.drawText(sb.printJson(occupied),cx,cy+50,"mid","mid",10,"white")
+      end
+      if not (name == "hexdisplay" or name == "indicator" or name == "bcddisplay") then
+        self.canvas:drawImage(image,imagePos,1)
+      else
+        local colors,color = {"470000","00471b","004747","474700","470047"}
+        if self.action == "moving" then color = self.moveComponent.data.color else color = self.wireColor end
+        local ind = ""
+        if name == "indicator" then ind = ":default."..ori end
+        self.canvas:drawImage(table.concat({self.dir,"components/",name,".png",ind,"?replace;470000=",colors[color+1]}),imagePos,1)
+      end
+      if name == "maininput" then
+        local text = "^shadow;"..self.main
+        if self.action == "moving" then text = self.moveComponent.data.node end
+        drawIOWire(cx,cy,true,self.wireColor)
+        hobo.drawText(text,cx-11.5,cy+2,"mid","mid",12,"white")
+      elseif name == "mainoutput" then
+        local text = "^shadow;"..(self.main+#self.mainOutputs)
+        if self.action == "moving" then text = self.moveComponent.data.node + #self.mainInputs end
+        drawIOWire(cx-5,cy,true,self.wireColor)
+        hobo.drawText(text,cx+18.5,cy+2,"mid","mid",12,"white")
+      elseif name == "timer" then
+        if self.interval == 0 then self.interval = 0.25 end
+        local text = table.concat({"^shadow;",self.interval,"s"})
+        if self.action == "moving" then text = table.concat({"^shadow;",self.moveComponent.data.interval,"s"}) end
+        hobo.drawText(text,cx+3,cy-10.5,"mid","mid",8,{129,190,254})
+      elseif name == "delay" or name == "countdowntimer" then
+        if self.interval == 0 and name == "countdowntimer" then self.interval = 0.25 end
+        local text = table.concat({"^shadow;",self.interval,"s"})
+        if self.action == "moving" then text = table.concat({"^shadow;",self.moveComponent.data.interval,"s"}) end
+        if text == "^shadow;0.0s" or text == "^shadow;0s" then text = "^shadow;1 tick" end
+        hobo.drawText(text,cx+3,cy-4.5,"mid","mid",8,{129,190,254})
+      elseif name == "remoteinput" then
+        local remoteCat, remotePos, remoteIn
+        if self.action == "moving" then
+          remotePos = self.moveComponent.data.remotePos
+          remoteIn = remotePos and self.remoteInputs[remotePos]
+          remoteCat = (remotePos and remoteIn) and remoteIn.cat
+        else
+          remoteIn = self.remoteInputsList[self.remoteIn]
+          remotePos = remoteIn and remoteIn.pos
+          remoteCat = self.remoteInputCats[self.remInputCat]
+        end
+        if remoteIn then
+          local dist = world.distance({getXY(remotePos)},self.position)
+          local position = table.concat({"^shadow;",math.floor(dist[1]),",",math.floor(dist[2])})
+          hobo.drawText(position,cx+22,cy+10,"right","mid",5,"white")
+          hobo.drawText("^shadow;"..(remoteCat or "(All)"),cx,cy+16,"mid","mid",6,"white")
+          hobo.drawText("^shadow;"..remoteIn.name,cx,cy-11,"mid","mid",8,"white")
+        else
+          self.canvas:drawImage(table.concat({self.dir,"components/",name,"_off.png"}),imagePos,1)
+          hobo.drawText("^shadow;"..(remoteCat or "(All)"),cx,cy+16,"mid","mid",6,"white")
+          hobo.drawText("^shadow;Invalid",cx,cy-11,"mid","mid",8,"red")
+        end
+      elseif name == "remoteoutput" then
+        local remoteCat, remotePos, remoteOut
+        if self.action == "moving" then
+          remotePos = self.moveComponent.data.remotePos
+          remoteOut = remotePos and self.remoteOutputs[remotePos]
+          remoteCat = (remotePos and remoteOut) and remoteOut.cat or remoteCat
+        else
+          remoteOut = self.remoteOutputsList[self.remoteOut]
+          remotePos = remoteOut and remoteOut.pos
+          remoteCat = self.remoteOutputCats[self.remOutputCat] or remoteCat
+        end
+        if remoteOut then
+          local dist = world.distance({getXY(remotePos)},self.position)
+          local position = table.concat({math.floor(dist[1]),",",math.floor(dist[2])})
+          hobo.drawText(position,cx-17,cy+10,"left","mid",5,"white")
+          hobo.drawText("^shadow;"..(remoteCat or "(All)"),cx+5,cy+15,"mid","mid",6,"white")
+          hobo.drawText("^shadow;"..remoteOut.name,cx+5,cy-11,"mid","mid",8,"white")
+        else
+          self.canvas:drawImage(table.concat({self.dir,"components/",name,"_off.png"}),imagePos,1)
+          hobo.drawText("^shadow;"..(remoteCat or "(All)"),cx+5,cy+15,"mid","mid",6,"white")
+          hobo.drawText("Invalid",cx+5,cy-11,"mid","mid",8,"red")
+        end
+      elseif name == "multiremoteinput" then
+        local remoteName = "^shadow;= "..((self.action == "moving" and (self.moveComponent.data.remoteName and self.moveComponent.data.remoteName) or (self.remoteInputsList[self.remoteIn] and self.remoteInputsList[self.remoteIn].name)) or "?")
+        local remoteCat  = "^shadow;= "..((self.action == "moving" and (self.moveComponent.data.remoteCat and self.moveComponent.data.remoteCat) or self.remoteInputCats[self.remInputCat]) or "?")
+        if remoteName then
+          hobo.drawText(remoteCat,cx,cy+15,"mid","mid",6,"white")
+          hobo.drawText(remoteName,cx,cy-11,"mid","mid",8,"white")
+          hobo.drawText("^shadow;x?",cx-11.5,cy+2,"mid","mid",12,"white")
+        else
+          self.canvas:drawImage(table.concat({self.dir,"components/",name,"_off.png"}),imagePos,1)
+          hobo.drawText(remoteCat,cx,cy+15,"mid","mid",6,"white")
+          hobo.drawText("^shadow;Invalid",cx,cy-12,"mid","mid",8,"red")
+          hobo.drawText("^shadow;x?",cx-11.5,cy+2,"mid","mid",12,"white")
+        end
+      elseif name == "multiremoteoutput" then
+        local remoteName = "^shadow;= "..((self.action == "moving" and (self.moveComponent.data.remoteName and self.moveComponent.data.remoteName) or (self.remoteOutputsList[self.remoteOut] and self.remoteOutputsList[self.remoteOut].name)) or "?")
+        local remoteCat  = "^shadow;= "..((self.action == "moving" and (self.moveComponent.data.remoteCat and self.moveComponent.data.remoteCat) or self.remoteOutputCats[self.remOutputCat]) or "?")
+        if remoteName then
+          hobo.drawText(remoteCat,cx+5,cy+15,"mid","mid",6,"white")
+          hobo.drawText(remoteName,cx+5,cy-11,"mid","mid",8,"white")
+          hobo.drawText("^shadow;x?",cx+18.5,cy+2,"mid","mid",12,"white")
+        else
+          self.canvas:drawImage(table.concat({"^shadow;",self.dir,"components/",name,"_off.png"}),imagePos,1)
+          hobo.drawText(remoteCat,cx+5,cy+15,"mid","mid",6,"white")
+          hobo.drawText("^shadow;Invalid",cx+5,cy-10,"mid","mid",8,"red")
+          hobo.drawText("^shadow;x?",cx+18.5,cy+2,"mid","mid",12,"white")
+        end
+      end
+    end
+
+    if self.action == "delete" then
+      if not occupied then
+        -- nothing to do here
+      elseif component[occupied.byName] and not occupied.nodeType then
+        local atX,atY = getXY(occupied.pos)
+        local ax,ay = atX*5-self.offset.x,atY*5-self.offset.y
+        local x,y,w,h = component[occupied.byName]:area()
+        if occupied.ori == 1 or occupied.ori == 3 then x,y,w,h = y,x,h,w end
+        local rectPos = vec2.add({ax,ay},{x*5,y*5})
+        self.canvas:drawRect({rectPos[1],rectPos[2],rectPos[1]+(w*5)+5,rectPos[2]+(h*5)+5},{255,0,0,80})
+      elseif occupied.byName == "label" then
+        local atX,atY = getXY(occupied.pos)
+        local ax,ay = atX*5-self.offset.x,atY*5-self.offset.y
+        local w,h = self.labelData[occupied.pos].w,self.labelData[occupied.pos].h
+        self.canvas:drawRect({ax,ay,ax+(w*5)+5,ay+(h*5)+5},{255,0,0,80})
+      end
+      self.canvas:drawImage(self.dir.."board/delete.png",{cx-10,cy-10},1)
+    end
+
+    if self.action == "move" then
+      local movePng = "board/move.png"
+      if not occupied then
+        -- nothing to do here
+      elseif component[occupied.byName] then
+        local atX,atY = getXY(occupied.pos)
+        local ax,ay = atX*5-self.offset.x,atY*5-self.offset.y
+        local x,y,w,h = component[occupied.byName]:area()
+        if occupied.ori == 1 or occupied.ori == 3 then x,y,w,h = y,x,h,w end
+        local rectPos = vec2.add({ax,ay},{x*5,y*5})
+        self.canvas:drawRect({rectPos[1],rectPos[2],rectPos[1]+(w*5)+5,rectPos[2]+(h*5)+5},{0,200,0,80})
+        movePng = "board/move_sel.png"
+      elseif occupied.byName == "node" then
+        movePng = "board/movewirenode.png"
+      elseif occupied.byName == "label" then
+        movePng = "board/move_sel.png"
+      end
+      self.canvas:drawImage(self.dir..movePng,{cx-10,cy-10},1)
+    end
+
+    if self.dragging == "board" then
+      self.canvas:drawImage(self.dir.."board/move_sel.png",{cx-10,cy-10},1)
+    end
+
+    if self.action == "wiring" then
+      if occupied and (occupied.nodeType or occupied.byName == "node") then
+        self.canvas:drawImage(self.dir.."components/node_sel.png",{cx+2.5,cy+2.5},1,"white",true)
+      else
+        self.canvas:drawImage(self.dir.."components/wirenode_err.png",{cx+2.5,cy+2.5},1,"white",true)
+      end
+    end
+
+    if self.action == "laywire" then
+      drawTempWire(board_x,board_y)
+
+    elseif self.action:find("label") then
+      if self.action == "label" then self.tempLabel.text = "Label" end
+      drawTempLabel(cx,cy)
+    end
+  end
+
+  -- draw border/scroll buttons
+  self.canvas:drawImage(table.concat({self.dir,"consoleframe",self.paneSize,".png"}),{0,0},1)
+  SUI.drawScreen("board")
+
+  -- draw tooltip
+  if self.action == "inspect" then
+    if not occupied then
+      self.tooltip = SUI.focus
+      self.tooltipFocus = true
+    else
+      self.tooltip = occupied.byName
+      self.tooltipFocus = false
+      if self.tooltip == "switch" or self.tooltip == "button" then
+        self.tooltip = self.tooltip.."_hover"
+      end
+    end
+  else
+    self.tooltip = SUI.focus
+    self.tooltipFocus = true
+  end
+
+  -- node name (A,Q etc.)
+  if self.action == "wiring" or self.action == "laywire" then
+    if occupied and occupied.nodeName then
+      local color,texth,textv,lx,ly = {255,100,100},"mid","bottom",1,10
+      if occupied.nodeType == "input" then color = {150,150,255} end
+      local ax,ay,aw,ah = component[occupied.byName].area()
+      if occupied.ori == 1 or occupied.ori == 3 then ax,ay,aw,ah = ay,ax,ah,aw end
+      if occupied.nodeOffset[1] == ax and occupied.byName ~= "hexdisplay" then
+        texth,textv,lx,ly = "right","mid",-7.5,0
+      elseif occupied.nodeOffset[1] == ax+aw then
+        texth,textv,lx,ly = "left","mid",7.5,0
+      elseif occupied.nodeOffset[2] == ay then
+        texth,textv,lx,ly = "mid","top",1,-10
+      end
+      hobo.drawText(occupied.nodeName,cx+2.5+lx,cy+2.5+ly,texth,textv,10,color,{outline="black",glow = 5})
+    end
+  end
+
+  -- console text info
+  hobo.drawText("^shadow;Circuit Name: "..(self.circuitName ~= "" and self.circuitName or "<Unassigned>"),7,8,"left","top",8,"white")
+  hobo.drawText(table.concat({"^shadow;pos: ",board_x,",",board_y}),self.pane.width-10,7,"right","top",6,"white")
+
+  -- Macrochip Wizard!
+  if self.defaults.wizard and self.hint.text and self.hint.timer > 0.5 then
+    if self.hint.timer > 0.5 and not self.hint.chat then
+      pane.playSound("/sfx/interface/aichatter2.ogg",5,1)
+      self.hint.chat = true
+    end
+    local x,y = 69,14
+    self.canvas:drawRect({x,y+2,x+275,y+35},{0,0,50,150})
+    local frame = math.floor(math.abs(math.sin(os.clock()*10)*2))
+    local image = table.concat({self.dir,"board/macrowiz.png:",frame})
+    self.canvas:drawImage(image,{x,y},1)
+    hobo.drawText("^shadow;"..self.hint.text,x+150,y+19,"mid","mid",8,"white")
+  end
+end
+
+local _componentDraw = {
+  ["maininput"] = function(pos,image,directives,imagePos,cx,cy)
+    self.canvas:drawImage(image..directives,imagePos,1)
+    drawIOWire(cx,cy,self.netlist[pos].outputLevel[1],self.netlist[pos].color)
+    if self.netlist[pos].node > #self.mainInputs then
+      hobo.drawText("^shadow;INVALID",cx,cy+2,"mid","mid",10,"red")
+    else
+      local node = "^shadow;"..self.netlist[pos].node
+      hobo.drawText(node,cx-11.5,cy+2,"mid","mid",12,"white")
+    end
+    --hobo.drawText("Testing!",cx+7.5,cy-5,"mid","mid",5,"white",{shadow="black",shadowOffset ={1,-1}})
+  end,
+
+  ["mainoutput"] = function(pos,image,directives,imagePos,cx,cy)
+    self.canvas:drawImage(image..directives,imagePos,1)
+    drawIOWire(cx-5,cy,self.netlist[pos].inputLevel[1],self.netlist[pos].color)
+    if self.netlist[pos].node > #self.mainOutputs then
+      hobo.drawText("^shadow;INVALID",cx+7,cy+2,"mid","mid",10,"red")
+    else
+      local node = "^shadow;"..self.netlist[pos].node
+      local node = self.netlist[pos].node+#self.mainInputs
+      hobo.drawText(node,cx+18.5,cy+2,"mid","mid",12,"white")
+    end
+  end,
+
+  ["remoteinput"] = function(pos,image,directives,imagePos,cx,cy)
+    local remotePos = self.netlist[pos].remotePos
+    if not remotePos then
+      self.canvas:drawImage(table.concat({self.dir,"components/remoteinput_off.png",directives}),imagePos,1)
+      hobo.drawText("^shadow;Invalid",cx,cy-10,"mid","mid",8,"red")
+    elseif self.remoteInputs[remotePos] then
+      local remoteIn = self.remoteInputs[remotePos]
+      if remoteIn.state then
+        self.canvas:drawImage(image..directives,imagePos,1)
+      else
+        self.canvas:drawImage(table.concat({self.dir,"components/remoteinput_off.png",directives}),imagePos,1)
+      end
+      local dist = world.distance({getXY(remotePos)},self.position)
+      local position = table.concat({"^shadow;",math.floor(dist[1]),",",math.floor(dist[2])})
+      hobo.drawText(position,cx+22,cy+10,"right","mid",5,"white")
+      hobo.drawText(remoteIn.cat ~= "" and table.concat({"^shadow;",remoteIn.cat}) or "^shadow;(All)",cx,cy+15,"mid","mid",6,"white")
+      hobo.drawText("^shadow;"..remoteIn.name,cx,cy-11,"mid","mid",8,"white")
+    else
+      self.netlist[pos].remotePos = nil
+      self.canvas:drawImage(table.concat({self.dir,"components/remoteinput_off.png",directives}),imagePos,1)
+      hobo.drawText("^shadow;Invalid",cx,cy-12,"mid","mid",8,"red")
+    end
+  end,
+
+  ["remoteoutput"] = function(pos,image,directives,imagePos,cx,cy)
+    local remotePos = self.netlist[pos].remotePos
+    if not remotePos then
+      self.canvas:drawImage(table.concat({self.dir,"components/remoteoutput_off.png",directives}),imagePos,1)
+      hobo.drawText("^shadow;Invalid",cx+5,cy-10,"mid","mid",8,"red")
+    else
+      local remoteOut = self.remoteOutputs[remotePos]
+      if remoteOut then
+        if self.netlist[pos].inputLevel[1] then
+          self.canvas:drawImage(image..directives,imagePos,1)
+        else
+          self.canvas:drawImage(table.concat({self.dir,"components/remoteoutput_off.png",directives}),imagePos,1)
+        end
+        local dist = world.distance({getXY(remotePos)},self.position)
+        local position = table.concat({"^shadow;",math.floor(dist[1]),",",math.floor(dist[2])})
+        hobo.drawText(position,cx-17,cy+10,"left","mid",5,"white")
+        hobo.drawText(remoteOut.cat ~= "" and table.concat({"^shadow;",remoteOut.cat}) or "^shadow;(All)",cx+5,cy+15,"mid","mid",6,"white")
+        hobo.drawText("^shadow;"..remoteOut.name,cx+5,cy-11,"mid","mid",8,"white")
+      else
+        self.netlist[pos].remotePos = nil
+        self.canvas:drawImage(table.concat({self.dir,"components/remoteoutput_off.png",directives}),imagePos,1)
+        hobo.drawText("^shadow;Invalid",cx+5,cy-12,"mid","mid",8,"red")
+      end
+    end
+  end,
+
+  ["multiremoteinput"] = function(pos,image,directives,imagePos,cx,cy)
+    local remoteName = self.netlist[pos].remoteName
+    local cat = self.netlist[pos].cat
+    if not remoteName then
+      self.canvas:drawImage(table.concat({self.dir,"components/multiremoteinput_off.png",directives}),imagePos,1)
+      hobo.drawText("^shadow;= (All)",cx,cy+16,"mid","mid",8,{104,104,201})
+      hobo.drawText("^shadow;Invalid",cx,cy-11,"mid","mid",8,"red")
+      hobo.drawText("^shadow;x0",cx-11.5,cy+2,"mid","mid",12,"white")
+    else
+      local xFound,state = 0,false
+      if self.netlist[pos].matches then
+        xFound,state = #self.netlist[pos].matches,self.netlist[pos].outputLevel[1]
+      end
+      if state then
+        self.canvas:drawImage(image..directives,imagePos,1)
+      else
+        self.canvas:drawImage(table.concat({self.dir,"components/multiremoteinput_off.png",directives}),imagePos,1)
+      end
+      hobo.drawText("^shadow;x"..xFound,cx-11.5,cy+2,"mid","mid",12,"white")
+      hobo.drawText("^shadow;= "..(cat ~= "" and cat or "(All)"),cx,cy+15,"mid","mid",6,"white")
+      hobo.drawText("^shadow;= "..remoteName,cx,cy-11,"mid","mid",8,xFound > 0 and "white" or "red")
+    end
+  end,
+
+  ["multiremoteoutput"] = function(pos,image,directives,imagePos,cx,cy)
+    local remoteName = self.netlist[pos].remoteName
+    local cat = self.netlist[pos].cat
+    if not remoteName then
+      self.canvas:drawImage(table.concat({self.dir,"components/multiremoteoutput_off.png",directives}),imagePos,1)
+      hobo.drawText("^shadow;= (All)",cx+5,cy+15,"mid","mid",6,"white")
+      hobo.drawText("^shadow;Invalid",cx+5,cy-11,"mid","mid",8,"red")
+      hobo.drawText("^shadow;x0",cx+18.5,cy+2,"mid","mid",12,"white")
+    else
+      local xFound = 0
+      if self.netlist[pos].matches then xFound = #self.netlist[pos].matches end
+      if self.netlist[pos].inputLevel[1] then
+        self.canvas:drawImage(image..directives,imagePos,1)
+      else
+        self.canvas:drawImage(table.concat({self.dir,"components/multiremoteoutput_off.png",directives}),imagePos,1)
+      end
+      hobo.drawText("^shadow;x"..xFound,cx+18.5,cy+2,"mid","mid",12,"white")
+      hobo.drawText("^shadow;= "..(cat ~= "" and cat or "(All)"),cx+5,cy+15,"mid","mid",6,"white")
+      hobo.drawText("^shadow;= "..remoteName,cx+5,cy-11,"mid","mid",8,xFound > 0 and "white" or "red")
+    end
+  end,
+
+  ["timer"] = function(pos,image,directives,imagePos,cx,cy)
+    local timer,interval = self.netlist[pos].timer,self.netlist[pos].interval
+    local frame = math.floor(16/interval*(timer-math.floor(timer/(2*interval))*2*interval))
+    frame = math.max(0,math.min(16,frame))
+    self.canvas:drawImage(table.concat({self.dir,"components/timer.png:",frame,directives}),imagePos,1)
+    hobo.drawText(table.concat({"^shadow;",interval,"s"}),cx+3,cy-10.5,"mid","mid",8,{129,190,254})
+  end,
+
+  ["countdowntimer"] = function(pos,image,directives,imagePos,cx,cy,ori)
+    self.canvas:drawImage(image..directives,imagePos,1)
+    local timer,interval = self.netlist[pos].timer,self.netlist[pos].interval
+    if self.netlist[pos].inputLevel[1] == true then
+      if ori == 0 or ori == 2 then
+        self.canvas:drawRect({imagePos[1]+6,imagePos[2]+16,imagePos[1]+29,imagePos[2]+19},{141,255,31})
+      else
+        self.canvas:drawRect({imagePos[1]+16,imagePos[2]+6,imagePos[1]+19,imagePos[2]+29},{141,255,31})
+      end
+    elseif timer < interval and timer ~= 0 then
+      local dur = math.ceil((timer/interval)* 23)
+      local ori = self.netlist[pos].ori
+      if ori == 0 then
+        self.canvas:drawRect({imagePos[1]+29-dur,imagePos[2]+16,imagePos[1]+29,imagePos[2]+19},{131,234,21})
+      elseif ori == 1 then
+        self.canvas:drawRect({imagePos[1]+16,imagePos[2]+6,imagePos[1]+19,imagePos[2]+6+dur},{131,234,21})
+      elseif ori == 2 then
+        self.canvas:drawRect({imagePos[1]+6,imagePos[2]+16,imagePos[1]+6+dur,imagePos[2]+19},{131,234,21})
+      elseif ori == 3 then
+        self.canvas:drawRect({imagePos[1]+16,imagePos[2]+29-dur,imagePos[1]+19,imagePos[2]+29},{131,234,21})
+      end
+    end
+    hobo.drawText(interval.."s",cx+3,cy-4.5,"mid","mid",8,{129,190,254})
+  end,
+
+  ["delay"] = function(pos,image,directives,imagePos,cx,cy)
+     self.canvas:drawImage(image..directives,imagePos,1)
+     local interval,text = self.netlist[pos].interval
+     if interval == 0 then text = "^shadow;1 tick" else text = table.concat({"^shadow;",interval,"s"}) end
+     hobo.drawText(text,cx+3,cy-4.5,"mid","mid",8,{129,190,254})
+  end,
+
+  ["hexdisplay"] = function(pos,image,directives,imagePos)
+    self.canvas:drawImage(image..directives,imagePos,1)
+    local colors = {"FF0000","00FF64","00FFFF","FFFF00","FF00FF"}
+    local color = colors[self.netlist[pos].color+1]
+    local frame = self.netlist[pos].frame or "blank"
+    local dest = {imagePos[1]+1,imagePos[2]+6}
+    self.canvas:drawImage(table.concat({self.dir,"components/hexdigits.png:",frame,"?multiply=",color,directives}),dest,1)
+  end,
+
+  ["bcddisplay"] = function(pos,image,directives,imagePos)
+    self.canvas:drawImage(image..directives,imagePos,1)
+    local colors = {"FF0000","00FF64","00FFFF","FFFF00","FF00FF"}
+    local color = colors[self.netlist[pos].color+1]
+    local decimal = self.netlist[pos].decimal
+    for n = 0,6 do
+      local frame = decimal:sub(n+1,n+1)
+      if frame == " " then
+        frame = "blank"
+      elseif frame == "-" then
+        frame = "minus"
+      end
+      local dest = {imagePos[1]+(n*25)+1,imagePos[2]+6}
+      self.canvas:drawImage(table.concat({self.dir,"components/hexdigits.png:",frame,"?multiply=",color,directives}),dest,1)
+    end
+  end,
+
+  ["indicator"] = function(pos,image,directives,imagePos)
+    local levels = getInputLevels(pos)
+    local ori = self.netlist[pos].ori or 0
+    if not levels[1] then
+      local colors = {"470000","00471b","004747","474700","470047"}
+      local color = colors[self.netlist[pos].color+1]
+      local ori = self.netlist[pos].ori or 0
+      self.canvas:drawImage(table.concat({self.dir,"components/indicator.png:default.",ori,"?replace;470000=",color,directives}),imagePos,1)
+    else
+      self.canvas:drawImage(image..directives,imagePos,1)
+      local colors = {"FF0000","00FF64","00FFFF","FFFF00","FF00FF"}
+      local color = colors[self.netlist[pos].color+1]
+      self.canvas:drawImage(table.concat({self.dir,"components/indicatorlight.png:",ori,"?multiply=",color,directives}),imagePos,1)
+    end
+  end,
+
+  ["randomizer"] = function(pos,image,directives,imagePos)
+    local frame = self.netlist[pos].roll or 0
+    local ori = self.netlist[pos].ori or 0
+    self.canvas:drawImage(table.concat({self.dir,"components/randomizer.png:",frame,".",ori,directives}),imagePos,1)
+  end,
+
+  ["switch"] = function(pos,image,directives,imagePos)
+    if self.netlist[pos].on == true then image = table.concat({self.dir,"components/switch_on.png",directives}) end
+    self.canvas:drawImage(image,imagePos,1)
+  end,
+
+  ["switchbank"] = function(pos,image,directives,imagePos)
+    local outputLevels = self.netlist[pos].outputLevel
+    local on = (outputLevels[4] and 1 or 0) + (outputLevels[3] and 2 or 0) + (outputLevels[2] and 4 or 0) + (outputLevels[1] and 8 or 0)
+    image = table.concat({image,":",on,directives})
+    self.canvas:drawImage(image,imagePos,1)
+  end,
+
+  ["button"] = function(pos,image,directives,imagePos)
+    if self.netlist[pos].on == true then image = table.concat({self.dir,"components/button_on.png",directives}) end
+    self.canvas:drawImage(image..directives,imagePos,1)
+  end,
+
+  ["4bitALU"] = function(pos,image,directives,imagePos,cx,cy)
+    self.canvas:drawImage(image..directives,imagePos,1)
+    local func = self.netlist[pos].func
+    local fpos = {{16,21},{15,37},{11,21},{14,18}}
+    local funcPos = vec2.add(imagePos,fpos[self.netlist[pos].ori+1])
+    self.canvas:drawImage(table.concat({self.dir,"components/4bitALUdatasheet.png:",func}),funcPos,0.5)
+  end
+}
+
+function drawComponents()
+  -- draw components
+  local x,y = math.clamp(mouse.x,4,self.pane.width-7),math.clamp(mouse.y,6,self.pane.height-6)
+  local board_x,board_y = math.floor((x+self.offset.x)*0.2),math.floor((y+self.offset.y)*0.2)
+  local cx,cy = board_x*5-self.offset.x,board_y*5-self.offset.y
+  local occupied = boardOccupied(board_x,board_y)
+
+  for pos in pairs(self.netlist) do
+    local name = self.netlist[pos].name
+    local x,y = getXY(pos)
+    local ax,ay,aw,ah = component[name]:area()
+    local ori = component[name].ori and (self.netlist[pos].ori or 0)
+    if ori == 1 or ori == 3 then ax,ay,aw,ah = ay,ax,ah,aw end
+
+    if rect.overlap({x+ax,y+ay,aw,ah},{math.ceil(self.offset.x*0.2),math.ceil(self.offset.y*0.2),self.pane.width*0.2,self.pane.height*0.2}) then
+      local cx,cy = x*5-self.offset.x,y*5-self.offset.y
+      local image,anchor = table.concat({self.dir,"components/",name,".png"}),{component[name].anchor()}
+      if component[name].iec then
+        image = image..(self.defaults.iec and ":iec" or ":default")
+        if ori then image = table.concat({image,".",ori}) end
+      elseif ori then
+        image = table.concat({image,":default.",ori})
+      end
+      if ori == 1 or ori == 3 then anchor = {anchor[2],anchor[1]} end
+      local imagePos = vec2.add({cx,cy},anchor)
+
+      if _componentDraw[name] then
+        local directives = ""
+        if self.action == "moving" and pos == self.moveComponent.pos then
+          directives = "?multiply=FFFFFF88"
+        end
+        _componentDraw[name](pos,image,directives,imagePos,cx,cy,ori)
+      else
+        if self.action == "moving" and pos == self.moveComponent.pos then
+          image = image.."?multiply=FFFFFF88"
+        end
+        self.canvas:drawImage(image,imagePos,1)
+      end
+    end
+  end
+end
+
+-- UI interaction
+
+function keyboardEvent.board(key,shift,caps,alt)
+  if not self.boardLoaded then return end
+
+  if SUI.editTextfield then
+    if (key == "left" or key == "right") then
+      local entry = SUI.screen.board.element[SUI.editTextfield.field].entry
+      SUI.editTextfield.cursorPos = math.clamp(SUI.editTextfield.cursorPos + (key == "right" and 1 or -1),0,entry:len())
+      return
+    else
+      local entered = SUI.typeTextfield(self.screen,key,shift,caps)
+      if type(entered) == "string" then
+        pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+        if entered == "" then
+          self.circuitName = ""
+          SUI.screen.board.element.options_circuitName.text = "<No circuit name assigned>"
+        else
+          self.newName = entered
+          SUI.screen.board.element.options_circuitName.text = entered
+          self.circuitName = entered
+          saveData({circuitName = entered})
+        end
+      end
+      return
+    end
+  end
+
+  local scroll = shift and 10 or 1
+  if key == "up" or key == "down" or key == "left" or key == "right" then
+    if key == "up" then self.offset.y = self.offset.y + (shift and 10 or 1)
+    elseif key == "down" then self.offset.y = self.offset.y - (shift and 10 or 1)
+    elseif key == "left" then self.offset.x = self.offset.x - (shift and 10 or 1)
+    elseif key == "right" then self.offset.x = self.offset.x + (shift and 10 or 1)
+    end
+    if not shift and self.defaults.wizard then wizardHint("Movement") end
+    return
+  end
+
+  if key == "home" then self.offset = {x = -self.pane.width/2,y = -self.pane.height/2} end
+
+  if self.action == "typelabel"  and self.label and key ~= "%" then
+    typeLabel(key)
+    return
+  end
+
+  local key = string.lower(key)
+
+  if key == "c" then
+    SUI.selectElement("placemode")
+    if SUI.screen["board"].element.componentmenu.visible then
+      SUI.hideElement("componentmenu")
+    else
+      SUI.showElement("componentmenu")
+    end
+    if self.action ~= "component" then action("component") end
+    return
+  elseif key == "w" and self.action ~= "wiring" then
+    SUI.selectElement("wiringmode")
+    action("wiring")
+    return
+  elseif key == "m" and self.action ~= "move" and self.action ~= "moving" then
+    wizardHint("Movemode")
+    SUI.selectElement("movemode")
+    action("move")
+    return
+  elseif key == "l" and self.action ~= "label" then
+    SUI.selectElement("labelmode")
+    action("label")
+  elseif key == "n" and self.action ~= "inspect" then
+    SUI.selectElement("inspectmode")
+    action("inspect")
+    return
+  elseif key == "delete" then
+    wizardHint("Delete")
+    SUI.selectElement("deletemode")
+    action("delete")
+    return
+  elseif key == "o" then
+    SUI.toggleElement("options")
+    SUI.toggleElement("optionswindow")
+    if self.action ~= "options" then
+      self.oldAction = self.action
+      self.oldName = self.circuitName
+      action("options")
+    else
+      if SUI.elementExists(self.oldAction.."mode") then SUI.selectElement(self.oldAction.."mode") end
+      action(self.oldAction)
+    end
+    return
+  elseif key == "e" and next(self.netlist) then
+    vcdataEject(alt)
+    return
+  elseif key == "h" then
+    self.defaults.wizard = SUI.toggleElement("options_wizard")
+    world.sendEntityMessage(player.id(),"setDefaults","macrochip",self.defaults)
+    return
+  end
+
+  -- rotate component
+  if (key == "pageup" or key == "pagedown") and self.action == "component" then
+    local sel = self.selectedComponent
+    if component[sel].ori then
+      self.ori = math.wrap(self.ori+(key == "pageup" and -1 or 1),0,3)
+      pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+    elseif sel == "hexdisplay" or sel == "bcddisplay" then
+      self.selectedComponent = sel == "hexdisplay" and "bcddisplay" or "hexdisplay"
+      pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+    elseif sel == "switch" or sel == "switchbank" then
+      self.selectedComponent = sel == "switch" and "switchbank" or "switch"
+      pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+    end
+    return
+  elseif (key == "pageup" or key == "pagedown") and self.action == "moving" then
+    if self.moveComponent.ori then
+      self.moveComponent.ori = math.wrap(self.moveComponent.ori+(key == "pageup" and -1 or 1),0,3)
+    end
+    return
+  end
+
+  if key == "<" or key == "," or key == "_" then key = "-" end
+  if key == ">" or key == "." or key == "=" then key = "+" end
+
+  -- change color of wire/label to be placed
+  if key == "-" or key == "+" then
+    if self.action == "laywire" or (self.selectedComponent == "hexdisplay" or self.selectedComponent == "indicator") or
+     (alt and (self.action == "component" and (self.selectedComponent == "maininput" or self.selectedComponent == "mainoutput"))) then
+      pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+      self.wireColor = math.wrap(self.wireColor+((key == "-") and -1 or 1),0,4)
+      SUI.screen.board.element.wiringmode.alternate = self.wireColor
+      return
+    elseif self.action == "moving" and (self.moveComponent.data.name == "hexdisplay" or self.moveComponent.data.name == "indicator") then
+      self.moveComponent.data.color = math.wrap(self.moveComponent.data.color+((key == "-") and -1 or 1),0,4)
+      return
+    elseif self.action == "moving" and alt and (self.moveComponent.data.name == "maininput" or self.moveComponent.data.name == "mainoutput") then
+      self.moveComponent.data.color = math.wrap(self.moveComponent.data.color+((key == "-") and -1 or 1),0,4)
+      return
+    elseif self.action == "component" then
+      selectedComponent(key == "-",alt)
+      return
+    elseif self.action == "movingnode" then
+      self.moveNode.color = math.wrap(self.moveNode.color+((key == "-") and -1 or 1),1,5)
+      for pos in pairs(self.moveNode.wire) do
+        local pin = self.pins[pos]
+        if pin.connections.from then
+          for i in pairs(pin.connections.from) do
+            if self.moveNode.wire[i] then
+              self.pins[pos].connections.from[i] = self.moveNode.color
+            end
+          end
+        end
+      end
+      SUI.screen.board.element.wiringmode.alternate = self.wireColor
+      pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+      return
+    elseif alt and (self.action == "label" or self.action == "placelabel" or self.action == "movinglabel") then
+      cycleLabelColor(key == "-" and -1 or 1)
+      return
+
+  -- change size of Label to be placed
+    elseif self.action == "label" or self.action == "placelabel" or self.action == "movinglabel" then
+      self.tempLabel.h = self.tempLabel.h + (key == "-" and -1 or 1)
+      if self.tempLabel.h ~= 0 and self.tempLabel.h ~= 6 then pane.playSound("/sfx/interface/actionbar_select.ogg",0,1) end
+      self.tempLabel.h = math.clamp(self.tempLabel.h,1,5)
+      return
+    end
+  end
+
+  -- toggle tooltips in inspect mode
+  if key == "t" and self.action == "inspect" then
+    self.tooltips = not self.tooltips
+    pane.playSound("/sfx/interface/clickon_success.ogg",0,0.75)
+    return
+  end
+
+  mouse.position()
+  local x,y = math.clamp(mouse.x,4,self.pane.width-7),math.clamp(mouse.y,6,self.pane.height-6)
+  local board_x,board_y = math.floor((x+self.offset.x)*0.2),math.floor((y+self.offset.y)*0.2)
+  local occupied,sel = boardOccupied(board_x,board_y)
+  if occupied then sel = occupied.byName end
+
+  if self.action == "inspect" and occupied then
+    if key == "+" or key == "-" then
+      local change = key == "," or key == "-"
+      inspectComponent(occupied,change,alt)
+      return
+    elseif key == "i" then
+      pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+      if tooltipData[sel] and tooltipData[sel].manualPage then
+        SUI.focus = ""
+        initManual(tooltipData[sel].manualPage,self.action)
+        self.screen = "manual"
+      end
+    end
+  end
+
+  if key == "f1" then
+    SUI.focus = ""
+    initManual(1,self.action)
+    self.screen = "manual"
+  elseif key == "f4" then
+    sb.logInfo("\n\nnetlist = "..sb.printJson(self.netlist)..
+               "\n\npins = "..sb.printJson(self.pins)..
+               "\n\nwiring = "..sb.printJson(self.wiring)..
+               "\n\nlabelData = "..sb.printJson(self.labelData).."\n")
+  elseif key == "f7" then
+    sb.logInfo("\n\nRemote Inputs = "..sb.printJson(self.remoteInputs)..
+               "\n\nRemote Outputs = "..sb.printJson(self.remoteOutputs).."\n")
+  elseif key == "f8" then
+    local x,y = math.clamp(mouse.x,4,self.pane.width-7),math.clamp(mouse.y,6,self.pane.height-6)
+    local board_x,board_y = math.floor((x+self.offset.x)*0.2),math.floor((y+self.offset.y)*0.2)
+    local occupied = boardOccupied(board_x,board_y)
+    if occupied and component[occupied.byName] then
+      sb.logInfo("\n\n["..occupied.pos.."] "..occupied.byName.."________\n%s",self.netlist[occupied.pos])
+    end
+    if self.pins[board_x..","..board_y] then
+      local pos = board_x..","..board_y
+      sb.logInfo("\n Pin ["..pos.."] = "..sb.printJson(self.pins[pos]))
+      local root,branch = isPinRoot(pos),isPinBranch(pos)
+      sb.logInfo(root and "  - is a root" or (branch and " - is a branch" or " - neither root or branch"))
+    end
+  elseif key == "f10" then
+    wireLog()
+  elseif key == "f11" then
+    --boardInfo()
+  end
+end
+
+function mouse.clickEvent.board(position,button,buttonDown)
+  if not self.boardLoaded then return end
+  local shift = keyboard.keyState[114] or keyboard.keyState[115]
+  local alt = keyboard.keyState[118] or keyboard.keyState[119]
+  --sb.logInfo("Alt = "..tostring(alt))
+
+  -- left mouse button
+  if button == 0 and buttonDown == true then
+    if SUI.focus ~= "" then
+      SUI.pressed = SUI.focus
+      if SUI.focus == "componentmenu" then
+        self.dragging,self.endDrag = "componentmenu","component"
+        action("drag")
+        return
+      elseif SUI.focus == "optionswindow" then
+        self.dragging,self.endDrag = "optionswindow",self.action
+        action("drag")
+        return
+      elseif SUI.focus == "options_skinleft" or SUI.focus == "options_skinright" then
+        local skins = {"default","foundry","service","cool","avian","avali","station"}
+        currentSkin = SUI.table.contains(skins,self.skin)
+        self.skin = skins[math.wrap(currentSkin+(SUI.focus == "options_skinleft" and -1 or 1),1,#skins)]
+        SUI.screen.board.element.options_skin.selectedFrame = self.skin
+        pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+        saveData({skin = self.skin})
+        return
+      elseif SUI.focus:sub(1,16) == "options_winsize_" then
+        local newSize, newWidth, newHeight = SUI.focus:sub(17)
+        if SUI.isSelected("options_winsize_"..newSize) then return end
+        SUI.selectElement("options_winsize_"..newSize)
+        if newSize == "small" then newWidth, newHeight = 400,250 end
+        if newSize == "medium" then newWidth, newHeight = 500,350 end
+        if newSize == "large" then newWidth, newHeight = 600,450 end
+        SUI.screen.board.element.options_winsize.selectedFrame = newWidth.."x"..newHeight
+        pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+        self.newSize = {width = newWidth, height = newHeight}
+        return
+      elseif SUI.focus == "options_accept" then
+        pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+        local entry = SUI.screen.board.element["options_rename"].entry:match("^%s*(.-)%s*$")
+        if entry ~= "" then self.newName = entry end
+        if self.newName then
+          self.circuitName = self.newName
+          self.oldName = self.newName
+          SUI.screen.board.element.options_circuitName.text = self.circuitName == "" and "<No circuit name assigned>" or self.circuitName
+          self.newName = nil
+        end
+        self.oldSize = self.newSize
+        SUI.screen.board.element["options_rename"].entry = ""
+        SUI.editTextfield = nil
+        SUI.toggleElement("options")
+        SUI.toggleElement("optionswindow")
+        action(self.oldAction)
+        saveData({circuitName = self.circuitName, pane = self.newSize})
+        return
+      elseif SUI.focus == "options_cancel" then
+        pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+        self.circuitName = self.oldName
+        self.newSize = self.oldSize
+        SUI.screen.board.element["options_rename"].entry = ""
+        SUI.editTextfield = nil
+        SUI.toggleElement("options")
+        SUI.toggleElement("optionswindow")
+        action(self.oldAction)
+        return
+      elseif component[SUI.focus] and self.action == "component" then
+        SUI.hideElement("componentmenu")
+        self.selectedComponent = SUI.focus
+        local sel = self.selectedComponent
+        if component[SUI.focus].ori then wizardHint("Orientations") end
+        if sel == "remoteinput" or sel == "multiremoteinput" then
+          self.remInputCat = 1
+          if next(self.remoteInputs) or (self.remoteIn == 0 or not self.remoteInputs[self.remoteIn]) then
+            self.remoteIn = 1
+          else
+            self.remoteIn = 0
+          end
+        elseif sel == "remoteoutput" or sel == "multiremoteinput" then
+          self.remOutputCat = 1
+          if next(self.remoteOutputs) or (self.remoteOut == 0 or not self.remoteOutputs[self.remoteOut]) then
+            self.remoteOut = 1
+          else
+            self.remoteOut = 0
+          end
+        end
+        if self.ori > 0 and not component[SUI.focus].ori then self.ori = 0 end
+        return
+      elseif SUI.focus == "placemode" then
+        if SUI.screen["board"].element.componentmenu.visible then
+          SUI.hideElement("componentmenu")
+        else
+          SUI.showElement("componentmenu")
+        end
+        SUI.selectElement("placemode")
+        action("component")
+      elseif SUI.focus == "wiringmode" and self.action ~= "wiring" then
+        SUI.selectElement("wiringmode")
+        action("wiring")
+      elseif SUI.focus == "movemode" and self.action ~= "move" then
+        wizardHint("Movemode")
+        SUI.selectElement("movemode")
+        action("move")
+      elseif SUI.focus == "labelmode" and self.action ~= "label" then
+        SUI.selectElement("labelmode")
+        action("label")
+      elseif SUI.focus == "inspectmode" and self.action ~= "inspect" then
+        SUI.selectElement("inspectmode")
+        action("inspect")
+      elseif SUI.focus == "deletemode" and self.action ~= "delete" then
+        wizardHint("Delete")
+        SUI.selectElement("deletemode")
+        action("delete")
+      elseif SUI.focus == "options" then
+        SUI.toggleElement("options")
+        SUI.toggleElement("optionswindow")
+        if self.action ~= "options" then
+          self.oldAction = self.action
+          self.oldName = self.circuitName
+          action("options")
+        else
+          sb.logInfo(self.oldAction)
+          if SUI.elementExists(self.oldAction.."mode") then SUI.selectElement(self.oldAction.."mode") end
+          action(self.oldAction)
+        end
+      end
+      if SUI.screen["board"].element[SUI.focus].sounds and SUI.screen["board"].element[SUI.focus].sounds.click then
+        pane.playSound(SUI.screen["board"].element[SUI.focus].sounds.click,0,1)
+        return
+      end
+    elseif (self.action == "inspect" or self.action == "move") and SUI.focus == "" then
+      local x,y = math.clamp(mouse.x,4,self.pane.width-7),math.clamp(mouse.y,6,self.pane.height-6)
+      local board_x,board_y = math.floor((x+self.offset.x)*0.2),math.floor((y+self.offset.y)*0.2)
+      local occupied = boardOccupied(board_x,board_y)
+      if occupied and occupied.byName == "switch" and self.action ~= "move" then
+        local switch = self.netlist[occupied.pos]
+        self.netlist[occupied.pos].on = not switch.on
+        pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+        saveData()
+      elseif occupied and occupied.byName == "switchbank" and self.action ~= "move" then
+        local switchbank = self.netlist[occupied.pos].outputLevel
+        local outputPins = self.netlist[occupied.pos].outputPins
+        local sx = getXY(occupied.pos)
+        if board_x < sx-1 then
+          switchbank[1] = not switchbank[1]
+          self.pins[outputPins[1]].level = switchbank[1]
+        elseif board_x < sx+1 then
+          switchbank[2] = not switchbank[2]
+          self.pins[outputPins[2]].level = switchbank[2]
+        elseif board_x < sx+3 then
+          switchbank[3] = not switchbank[3]
+          self.pins[outputPins[3]].level = switchbank[3]
+        else
+          switchbank[4] = not switchbank[4]
+          self.pins[outputPins[4]].level = switchbank[4]
+        end
+        pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+        saveData()
+      elseif occupied and occupied.byName == "button" and self.action ~= "move" then
+        local button = self.netlist[occupied.pos]
+        if not button.on then
+          self.netlist[occupied.pos].on = true
+          pane.playSound("/sfx/objects/tinywallbutton.ogg",0,1)
+          saveData()
+        end
+      elseif self.action == "inspect" or (self.action == "move" and occupied == false) then
+        self.dragging,self.endDrag = "board",self.action
+        action("drag")
+      else
+        action("move")
+        consoleActions()
+      end
+    else
+      consoleActions()
+    end
+
+  -- left mouse button released
+
+  elseif button == 0 and not buttonDown then
+    if self.action == "drag" then
+      self.dragging = nil
+      action(self.endDrag)
+    elseif SUI.focus == SUI.pressed then
+      if SUI.focus == "options_hide" then
+        self.hide = SUI.toggleElement("options_hide")
+        saveData({hide = self.hide})
+      elseif SUI.focus == "options_camo" then
+        self.camo = SUI.toggleElement("options_camo")
+        saveData({camo = self.camo})
+      elseif SUI.focus == "options_standardstyle" or SUI.focus == "options_iec" then
+        if SUI.isSelected(SUI.focus) then return end
+        self.defaults.iec = not self.defaults.iec
+        SUI.selectElement(SUI.focus)
+        world.sendEntityMessage(player.id(),"setDefaults","macrochip",self.defaults)
+      elseif SUI.focus == "options_greynodes" then
+        self.defaults.greynodes = SUI.toggleElement("options_greynodes")
+        world.sendEntityMessage(player.id(),"setDefaults","macrochip",self.defaults)
+      elseif SUI.focus == "options_wizard" then
+        self.defaults.wizard = SUI.toggleElement("options_wizard")
+        world.sendEntityMessage(player.id(),"setDefaults","macrochip",self.defaults)
+      end
+      -- textfield
+      if SUI.screen.board.element[SUI.focus].entry then
+        local entry = SUI.screen.board.element[SUI.focus].entry
+        SUI.editTextfield = { field = SUI.focus,cursorPos = entry:len() }
+      end
+    end
+
+    if SUI.editTextfield and SUI.focus ~= SUI.editTextfield.field then SUI.editTextfield = nil end
+    SUI.pressed = nil
+
+  -- right mouse button
+
+  elseif button == 2 and buttonDown then
+    if SUI.focus == "wiringmode" and self.action ~= "inspect" then
+      self.wireColor = math.wrap(self.wireColor+(shift and 1 or -1),0,4)
+      SUI.screen.board.element.wiringmode.alternate = self.wireColor
+      pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+      return
+    elseif self.action == "component" then
+      selectedComponent(shift,alt)
+      return
+    elseif self.action == "inspect" and SUI.focus ~= "" then
+      if SUI.screen["board"].element[SUI.focus].draggable then
+        self.dragging = SUI.focus
+        action("drag")
+        return
+      end
+    elseif string.find(self.action,"label") ~= nil then
+      pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+      cycleLabelColor(shift and 1 or -1)
+      return
+    elseif self.action == "laywire" then
+      action("wiring")
+      return
+    elseif self.action == "wiring" then
+      local x,y = math.clamp(mouse.x,4,self.pane.width-7),math.clamp(mouse.y,6,self.pane.height-6)
+      local board_x,board_y = math.floor((x+self.offset.x)*0.2),math.floor((y+self.offset.y)*0.2)
+      local occupied = boardOccupied(board_x,board_y)
+      if occupied and occupied.nodeType then deleteComponent(board_x,board_y) end
+      return
+    elseif self.action == "moving" or self.action == "movingnode" or self.action == "movinglabel" then
+      action("move")
+      return
+    elseif self.action == "inspect" then
+      local x,y = math.clamp(mouse.x,4,self.pane.width-7),math.clamp(mouse.y,6,self.pane.height-6)
+      local board_x,board_y = math.floor((x+self.offset.x)*0.2),math.floor((y+self.offset.y)*0.2)
+      local occupied = boardOccupied(board_x,board_y)
+      if occupied then inspectComponent(occupied,shift,alt) end
+    end
+
+  -- right mouse button released
+
+  elseif button == 2 and not buttonDown then
+    if self.action == "drag" and self.dragging ~= nil and self.dragging ~= "board" and self.dragging ~= "componentmenu" then
+      action("inspect")
+      self.dragging = nil
+    end
+  end
+
+end
+
+function boardActions()
+  local shift = keyboard.keyState[114] or keyboard.keyState[115]
+  local scroll = shift and 10 or 1
+  if SUI.focus == "" or self.dragging then return end
+  if SUI.focus == "scroll_left" then self.offset.x = self.offset.x-scroll end
+  if SUI.focus == "scroll_right" then self.offset.x = self.offset.x+scroll end
+  if SUI.focus == "scroll_up" then self.offset.y = self.offset.y+scroll end
+  if SUI.focus == "scroll_down" then self.offset.y = self.offset.y-scroll end
+
+  if (SUI.focus:sub(1,7) == "scroll_" and not shift) and self.defaults.wizard then
+    wizardHint("Movement")
+  end
+end
+
+function consoleActions()
+  mouse.position()
+  local board_x,board_y = math.floor((mouse.x + self.offset.x) * 0.2),math.floor((mouse.y + self.offset.y) *0.2)
+
+  -- PLACE COMPONENT
+  if self.action == "component" then
+    placeComponent(board_x,board_y)
+
+  -- START WIRE
+  elseif self.action == "wiring" then
+    startWire(board_x,board_y)
+
+  -- MOVE COMPONENT/NODE
+  elseif self.action == "move" then
+    liftComponent(board_x,board_y)
+
+  elseif self.action == "moving" then
+    reinsertComponent(board_x,board_y)
+
+  elseif self.action == "movingnode" then
+    reinsertNode(board_x,board_y)
+
+  -- CONTINUE/END WIRE
+  elseif self.action == "laywire" then
+    layWire(board_x,board_y)
+
+  -- START/WRITE LABEL
+  elseif self.action == "label" then
+    if not self.label then
+      startLabel(board_x,board_y)
+    end
+    action("typelabel")
+
+  -- PLACE LABEL
+  elseif self.action == "placelabel" or self.action == "movinglabel" then
+    placeLabel(board_x,board_y)
+
+  -- DELETE
+  elseif self.action == "delete" then
+    deleteComponent(board_x,board_y)
+  end
+
+end
+
+function action(action)
+  if self.action == "typelabel" and self.label then
+    self.labelData[#self.labelData] = nil
+    self.label = false
+  end
+  if action ~= "component" and SUI.screen["board"].element.componentmenu.visible and self.dragging ~= "componentmenu" then
+    SUI.hideElement("componentmenu")
+  end
+  if action ~= "options" and SUI.elementExists("options") then
+    if SUI.screen["board"].element.optionswindow.visible and self.dragging ~= "optionswindow" then
+      SUI.hideElement("optionswindow")
+    end
+  end
+  if action == "wiring" then self.selectedWire = {} end
+  if action ~= "laywire" and self.tempWire then self.tempWire = nil end
+  if action ~= "moving" and self.moveComponent then self.moveComponent = nil end
+  if action ~= "movingnode" and self.moveNode then self.moveNode = nil end
+  if action ~= "movinglabel" and self.moveLabel then self.moveLabel = nil end
+  if action == "drag" then
+    if self.dragging == "board" then
+      self.drag = { x = self.offset.x+(mouse.x-198),y = self.offset.y+(mouse.y-124) }
+    elseif self.dragging then
+      local draggingElement = SUI.screen["board"].element[self.dragging]
+      self.drag = { x = mouse.x-(198+draggingElement.offset[1]),y = mouse.y-(124+draggingElement.offset[2]) }
+      --self.drag = { x = mouse.x-198,y = mouse.y-124 }
+    end
+  end
+  self.action = action
+end
+
+-- Component stuff
+
+function selectedComponent(change,alt)
+ local sel = self.selectedComponent
+ local comp = {"and","or","nand","nor","xor","xnor"}
+ if comp[sel] then
+   local currentNumber = SUI.table.contains(comp,sel)
+   self.selectedComponent = comp[math.wrap(currentNumber+(change and -1 or 1),1,6)]
+   pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+ elseif sel == "maininput" and #self.mainInputs > 1 then
+   -- change node of Main Input component to be placed
+   self.main = math.wrap(self.main+(change and -1 or 1),1,#self.mainInputs)
+   pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+ elseif sel == "mainoutput" and #self.mainOutputs > 1 then
+   -- change node of Main Output component to be placed
+   self.main = math.wrap(self.main+(change and -1 or 1),1,#self.mainOutputs)
+   pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+ elseif sel == "remoteinput" and next(self.remoteInputsList) then
+   if not alt then
+     if self.remInputCat == 1 then
+       self.remoteIn = math.wrap(self.remoteIn+(change and -1 or 1),1,#self.remoteInputsList)
+     else
+       self.remoteIn = cycleToInputCategory(self.remoteIn,change)
+     end
+     pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+   else
+     self.remInputCat = math.wrap(self.remInputCat+(change and -1 or 1),1,#self.remoteInputCats)
+     if not matchCategory(self.remoteInputsList[self.remoteIn].cat,self.remoteInputCats[self.remInputCat]) then
+       self.remoteIn = cycleToInputCategory(self.remoteIn,change)
+     end
+     pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+   end
+ elseif sel == "remoteoutput" and next(self.remoteOutputsList) then
+   if not alt then
+     if self.remOutputCat == 1 then
+       self.remoteOut = math.wrap(self.remoteOut+(change and -1 or 1),1,#self.remoteOutputsList)
+     else
+       self.remoteOut = cycleToOutputCategory(self.remoteOut,change)
+     end
+     pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+   else
+     self.remOutputCat = math.wrap(self.remOutputCat+(change and -1 or 1),1,#self.remoteOutputCats)
+     if not matchCategory(self.remoteOutputsList[self.remoteOut].cat,self.remoteOutputCats[self.remOutputCat]) then
+       self.remoteOut = cycleToOutputCategory(self.remoteOut,change)
+     end
+     pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+   end
+ elseif sel == "multiremoteinput" and next(self.remoteInputsList) then
+   if not alt then
+     local start = self.remoteIn
+     if self.remInputCat == 1 then
+       repeat
+         self.remoteIn = math.wrap(self.remoteIn+(change and -1 or 1),1,#self.remoteInputsList)
+       until self.remoteInputsList[self.remoteIn].name ~= self.remoteInputsList[start].name or self.remoteIn == start
+     else
+       repeat
+         self.remoteIn = cycleToInputCategory(self.remoteIn,change)
+       until self.remoteInputsList[self.remoteIn].name ~= self.remoteInputsList[start].name or self.remoteIn == start
+     end
+   else
+     self.remInputCat = math.wrap(self.remInputCat+(change and -1 or 1),1,#self.remoteInputCats)
+     if not matchCategory(self.remoteInputsList[self.remoteIn].cat,self.remoteInputCats[self.remInputCat]) then
+       self.remoteIn = cycleToInputCategory(self.remInputCat,change)
+     end
+   end
+   pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+ elseif sel == "multiremoteoutput" and next(self.remoteOutputsList) then
+   if not alt then
+     local start = self.remoteOut
+     if self.remOutputCat == 1 then
+       repeat
+         self.remoteOut = math.wrap(self.remoteOut+(change and -1 or 1),1,#self.remoteOutputsList)
+       until self.remoteOutputsList[self.remoteOut].name ~= self.remoteOutputsList[start].name or self.remoteOut == start
+     else
+       repeat
+         self.remoteOut = cycleToOutputCategory(self.remoteOut,change)
+       until self.remoteOutputsList[self.remoteOut].name ~= self.remoteOutputsList[start].name or self.remoteOut == start
+     end
+   else
+     self.remOutputCat = math.wrap(self.remOutputCat+(change and -1 or 1),1,#self.remoteOutputCats)
+     if not matchCategory(self.remoteOutputsList[self.remoteOut].cat,self.remoteOutputCats[self.remOutputCat]) then
+       self.remoteOut = cycleToOutputCategory(self.remOutputCat,change)
+     end
+   end
+   pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+ elseif sel == "timer" or sel == "countdowntimer" then
+   -- change interval timing of valid components
+   local adjust = not alt and 0.25 or 0.05
+   self.interval = math.wrap(self.interval+(change and -adjust or adjust),0.05,5.0)
+   self.interval = math.round(self.interval,2)
+   pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+ elseif sel == "delay" then
+   -- change interval timing of valid components
+   local adjust = not alt and 0.25 or 0.05
+   self.interval = math.wrap(self.interval+(change and -adjust or adjust),0,5.0)
+   self.interval = math.round(self.interval,2)
+   pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+ elseif sel == "hexdisplay" or sel == "indicator" then
+   self.wireColor = math.wrap(self.wireColor+(change and -1 or 1),0,4)
+   SUI.screen.board.element.wiringmode.alternate = self.wireColor
+   pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+ end
+end
+
+function inspectComponent(occupied,change,alt)
+  local sel = occupied.byName
+  if sel == "maininput" and #self.mainInputs > 1 then
+    -- change node of placed Main Input
+    self.netlist[occupied.pos].node = math.wrap(self.netlist[occupied.pos].node+(change and -1 or 1),1,#self.mainInputs)
+    pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+    saveData()
+  elseif sel == "mainoutput" and #self.mainOutputs > 1 then
+    -- change node of placed Main Output
+    self.netlist[occupied.pos].node = math.wrap(self.netlist[occupied.pos].node+(change and -1 or 1),1,#self.mainOutputs)
+    pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+    saveData()
+  elseif sel == "timer" or sel == "countdowntimer" then
+    -- change interval timing of valid components
+    local adjust = alt and 0.05 or 0.25
+    self.netlist[occupied.pos].interval = math.wrap(self.netlist[occupied.pos].interval+(change and -adjust or adjust),0.05,5.0)
+    self.netlist[occupied.pos].interval = math.round(self.netlist[occupied.pos].interval,2)
+    if occupied.byName == "countdowntimer" then self.netlist[occupied.pos].timer = self.netlist[occupied.pos].interval end
+    pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+    saveData()
+  elseif sel == "delay" then
+    -- change interval timing of valid components
+    local adjust = not alt and 0.25 or 0.05
+    self.netlist[occupied.pos].interval = math.wrap(self.netlist[occupied.pos].interval+(change and -adjust or adjust),0,5.0)
+    self.netlist[occupied.pos].interval = math.round(self.netlist[occupied.pos].interval,2)
+    local delay = self.netlist[occupied.pos]
+    delay.queueSize = math.floor(delay.interval / script.updateDt() + 0.5)
+    if self.netlist[occupied.pos].interval == 0 then delay.queueSize = 2 end
+    self.netlist[occupied.pos].queue = string.rep("0",delay.queueSize)
+    self.netlist[occupied.pos].index = 1
+    pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+    saveData()
+  elseif SUI.table.contains({"and","nand","or","nor","xor","xnor"},sel) then
+    local comp = {"and","nand","or","nor","xor","xnor"}
+    local current = SUI.table.contains(comp,occupied.byName)
+    self.netlist[occupied.pos].name = comp[math.wrap(current+(change and -1 or 1),1,6)]
+    pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+    saveData()
+  elseif SUI.table.contains({"and3","nand3","or3","nor3","xor3","xnor3"},sel) then
+    local comp = {"and3","nand3","or3","nor3","xor3","xnor3"}
+    local current = SUI.table.contains(comp,sel)
+    self.netlist[occupied.pos].name = comp[math.wrap(current+(change and -1 or 1),1,6)]
+    pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+    saveData()
+  elseif sel == "toggleflipflop" or sel == "invtoggleflipflop" then
+    self.netlist[occupied.pos].name = sel == "toggleflipflop" and "invtoggleflipflop" or "toggleflipflop"
+    pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+    saveData()
+  elseif sel == "not" or sel == "buffer" then
+    self.netlist[occupied.pos].name = sel == "not" and "buffer" or "not"
+    pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+    saveData()
+  elseif sel == "remoteinput" and next(self.remoteInputsList) then
+    local current = currentKeyVal(self.remoteInputsList,"pos",self.netlist[occupied.pos].remotePos)
+    self.netlist[occupied.pos].remotePos = self.remoteInputsList[math.wrap(current+(change and -1 or 1),1,#self.remoteInputsList)].pos
+    pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+    if self.netlist[occupied.pos].remotePos ~= current then saveData() end
+  elseif sel == "remoteoutput" and next(self.remoteOutputsList) then
+    local current = currentKeyVal(self.remoteOutputsList,"pos",self.netlist[occupied.pos].remotePos)
+    self.netlist[occupied.pos].remotePos = self.remoteOutputsList[math.wrap(current+(change and -1 or 1),1,#self.remoteOutputsList)].pos
+    pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+    if self.netlist[occupied.pos].remotePos ~= current then saveData() end
+  elseif sel == "multiremoteinput" then
+    if not alt then
+      if #self.remoteInputsList > 1 then
+        local start = findRemInput(self.netlist[occupied.pos].remoteName,self.netlist[occupied.pos].cat)
+        local name,cat = self.remoteInputsList[start].name,self.netlist[occupied.pos].cat
+        self.remoteIn = start
+        repeat
+          self.remoteIn = math.wrap(self.remoteIn+(change and -1 or 1),1,#self.remoteInputsList)
+          newName = self.remoteInputsList[self.remoteIn].name
+          newCat = self.remoteInputsList[self.remoteIn].cat
+        until (newName ~= name and matchCategory(newCat,cat)) or self.remoteIn == start
+        self.netlist[occupied.pos].remoteName = newName
+        if newName ~= name then saveData() end
+      end
+    else
+      local cat = self.netlist[occupied.pos].cat
+      self.remInputCat = (currentVal(self.remoteInputCats,cat))
+      self.remInputCat = math.wrap(self.remInputCat+(change and -1 or 1),1,#self.remoteInputCats)
+      self.netlist[occupied.pos].cat = self.remoteInputCats[self.remInputCat]
+      if cat ~= self.netlist[occupied.pos].cat then saveData() end
+    end
+    self.netlist[occupied.pos].matches = nil
+    pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+  elseif sel == "multiremoteoutput" then
+    if not alt then
+      if #self.remoteOutputsList > 1 then
+        local start = findRemOutput(self.netlist[occupied.pos].remoteName,self.netlist[occupied.pos].cat)
+        self.remoteOut = start
+        local name,cat = self.remoteOutputsList[start].name,self.netlist[occupied.pos].cat
+        --sb.logInfo("Running check")
+        repeat
+          self.remoteOut = math.wrap(self.remoteOut+(shift and -1 or 1),1,#self.remoteOutputsList)
+          newName = self.remoteOutputsList[self.remoteOut].name
+          newCat = self.remoteOutputsList[self.remoteOut].cat
+          --sb.logInfo(self.remoteOut.."  checking %s, %s fits ~=%s, ==%s",newName,newCat,name,cat)
+        until (newName ~= name and matchCategory(newCat,cat)) or self.remoteOut == start
+        self.netlist[occupied.pos].remoteName = newName
+        if newName ~= name then saveData() end
+      end
+    else
+      local cat = self.netlist[occupied.pos].cat
+      self.remOutputCat = (currentVal(self.remoteOutputCats,cat))
+      self.remOutputCat = math.wrap(self.remOutputCat+(change and -1 or 1),1,#self.remoteOutputCats)
+      self.netlist[occupied.pos].cat = self.remoteOutputCats[self.remOutputCat]
+      if cat ~= self.netlist[occupied.pos].cat then saveData() end
+    end
+    self.netlist[occupied.pos].matches = nil
+    pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+  elseif sel:sub(1,12) == "3statebuffer" then
+    local comp = {"3statebufferhigh","3statebufferhighinverting","3statebufferlow","3statebufferlowinverting"}
+    local current = SUI.table.contains(comp,sel)
+    self.netlist[occupied.pos].name = comp[math.wrap(current+(change and -1 or 1),1,4)]
+    pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+    saveData()
+  elseif sel == "hexdisplay" or sel == "bcddisplay" or sel == "indicator" then
+    self.netlist[occupied.pos].color = math.wrap(self.netlist[occupied.pos].color+(change and -1 or 1),0,4)
+    pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+    saveData()
+  end
+end
+
+function placeComponent(x,y)
+  local name = self.selectedComponent
+  local comp = component[name]
+  local ax,ay,aw,ah = comp.area()
+
+  local ori = self.ori
+  local anchor = {comp:anchor()}
+  if ori == 1 or ori == 3 then
+    ax,ay,aw,ah = ay,ax,ah,aw
+    anchor = {anchor[2],anchor[1]}
+  end
+
+  -- check area is clear
+  if boardIsOccupied(x+ax,y+ay,aw,ah) then
+    pane.playSound("/sfx/interface/clickon_error.ogg",0,1)
+    return
+  end
+
+  -- place component
+  local pos = table.concat({x,",",y})
+  local newComponent = SUI.table.deepcopy(comp.data)
+  if self.interval == 0 and name ~= "delay" then self.interval = 0.25 end
+  if newComponent.interval then
+    newComponent.interval = newComponent.interval ~= 0 and newComponent.interval or self.interval
+  end
+  if newComponent.timer then newComponent.timer = newComponent.timer > 0 and self.interval or 0 end
+  if newComponent.color then newComponent.color = self.wireColor end
+  if newComponent.special then newComponent.special = nil end         -- don't need to note this within the netlist
+
+  if name == "not" then wizardHint("Notjoke") end
+
+  newComponent.name = name
+  newComponent.inputPins,newComponent.outputPins = setComponentPins(name,ori,pos,true)
+
+  self.netlist[pos] = newComponent
+  self.occupied[pos] = {x+ax,y+ay,aw,ah}
+
+  -- extra component data
+  if component[name].ori then self.netlist[pos].ori = self.ori end
+  if name == "maininput" then
+    if self.main > #self.mainInputs then self.main = #self.mainInputs end
+    self.netlist[pos].node = self.main
+  elseif name == "mainoutput" then
+    if self.main > #self.mainOutputs then self.main = #self.mainOutputs end
+    self.netlist[pos].node = self.main
+  elseif name == "remoteinput" then
+    if next(self.remoteInputsList) then
+      if not self.remoteIn then self.remoteIn = 1 end
+      self.netlist[pos].remotePos = self.remoteInputsList[self.remoteIn].pos
+      self.netlist[pos].cat = self.remoteInputsList[self.remoteIn].cat
+    end
+  elseif name == "remoteoutput" then
+    if next(self.remoteOutputsList) then
+      if not self.remoteOut then self.remoteOut = 1 end
+      self.netlist[pos].remotePos = self.remoteOutputsList[self.remoteOut].pos
+      self.netlist[pos].cat = self.remoteOutputsList[self.remoteOut].cat
+    end
+  elseif name == "multiremoteinput" then
+    if next(self.remoteInputsList) then
+      if not self.remoteIn or self.remoteIn == 0 then self.remoteIn = 1 end
+      self.netlist[pos].remoteName = self.remoteInputsList[self.remoteIn].name
+      self.netlist[pos].cat = self.remoteInputCats[self.remInputCat]
+    end
+  elseif name == "multiremoteoutput" then
+    if next(self.remoteOutputsList) then
+      if not self.remoteOut or self.remoteOut == 0 then self.remoteOut = 1 end
+      self.netlist[pos].remoteName = self.remoteOutputsList[self.remoteOut].name
+      self.netlist[pos].cat = self.remoteOutputCats[self.remOutputCat]
+    end
+  elseif name == "delay" then
+    self.netlist[pos].queueSize = self.netlist[pos].interval == 0 and 2 or math.floor(self.netlist[pos].interval / script.updateDt() + 0.5)
+    self.netlist[pos].queue = string.rep("0",self.netlist[pos].queueSize)
+  elseif name == "16x4memory" then
+    self.netlist[pos].memory = {}
+    for address = 1,16 do
+      self.netlist[pos].memory[address] = {false,false,false,false}
+    end
+  end
+
+  saveData()
+  pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+end
+
+function liftComponent(x,y)
+  local occupied = boardOccupied(x,y)
+  if not occupied then
+    self.dragging,self.endDrag = "board","move"
+    action("drag")
+    return
+  elseif component[occupied.byName] then
+    self.moveComponent = { pos = occupied.pos }
+    self.moveComponent.data = self.netlist[occupied.pos]
+    self.moveComponent.ori = component[occupied.byName].ori and (self.netlist[occupied.pos].ori or 0)
+    self.moveComponent.oldOri = self.moveComponent.ori
+    if self.ori > 0 and not component[occupied.byName].ori then self.ori = 0 end
+    action("moving")
+    pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+  elseif occupied.byName == "node" then
+    local pin = self.pins[occupied.pos]
+    local color = pin.connections.from[next(pin.connections.from)]
+    local wire = wireConnections(occupied.pos)
+    self.moveNode = { pos = occupied.pos, color = color, wire = wire }
+    action("movingnode")
+    pane.playSound("/sfx/tools/wiretool.ogg",0,1)
+  elseif occupied.byName == "label" then
+    self.moveLabel = { pos = occupied.pos }
+    self.tempLabel = { text = self.labelData[occupied.pos].text,backing = self.labelData[occupied.pos].backing,color = self.labelData[occupied.pos].color,h = self.labelData[occupied.pos].h }
+    pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+    action("movinglabel")
+  end
+end
+
+function reinsertComponent(x,y)
+  local name = self.moveComponent.data.name
+  local ax,ay,aw,ah = component[name].area()
+  local ori = self.moveComponent.ori
+  if ori == 1 or ori == 3 then ax,ay,aw,ah = ay,ax,ah,aw end
+  local occupied = boardIsOccupied(x+ax,y+ay,aw,ah,self.moveComponent.pos)
+  local pos = table.concat({x,",",y})
+
+  if occupied then -- can't place there
+    pane.playSound("/sfx/interface/clickon_error.ogg",0,1)
+    return
+  end
+
+  if pos == self.moveComponent.pos and self.moveComponent.ori == self.moveComponent.oldOri then -- component hasn't been moved!
+    pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+    action("move")
+    return
+  end
+
+  self.netlist[pos] = self.moveComponent.data
+  if component[name].ori then self.netlist[pos].ori = ori end
+  self.netlist[pos].inputPins,self.netlist[pos].outputPins = movePins(name,self.netlist[pos].ori,pos)
+  if self.moveComponent.pos ~= pos then
+    self.netlist[self.moveComponent.pos] = nil
+    self.occupied[self.moveComponent.pos] = nil
+  end
+  self.occupied[pos] = {x+ax,y+ay,aw,ah}
+  setPins()
+  setWiring()
+  saveData()
+  pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+  action("move")
+end
+
+function deleteComponent(x,y)
+  local occupied = boardOccupied(x,y)
+  if not occupied then
+    self.dragging,self.endDrag = "board","delete"
+    action("drag")
+    return
+  end
+
+  if occupied.byName == "label" then
+    pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+    self.labelData[occupied.pos] = nil
+    saveData({labelData = self.labelData})
+    return
+  end
+
+  if occupied.nodeType and occupied.nodeType == "input" then
+    -- delete wires to this input from...
+    local deleted = deleteInput(occupied.nodePos)
+    if deleted then
+      for pin in pairs (self.pins[occupied.nodePos].OC) do
+        self.pins[occupied.nodePos].OC[pin] = nil
+        if self.pins[pin] then self.pins[pin].IC[occupied.nodePos] = nil end
+      end
+      setPins()
+      setWiring()
+      saveData()
+    end
+    pane.playSound("/sfx/tools/wiretool.ogg",0,1)
+    return
+  end
+
+  if occupied.nodeType and occupied.nodeType == "output" then
+    -- delete wires from this output to...
+    local deleted = deleteOutput(occupied.nodePos)
+    if deleted then
+      for pin in pairs (self.pins[occupied.nodePos].IC) do
+        self.pins[occupied.nodePos].IC[pin] = nil
+        if self.pins[pin] then self.pins[pin].OC[occupied.nodePos] = nil end
+      end
+      setPins()
+      setWiring()
+      saveData()
+    end
+    pane.playSound("/sfx/tools/wiretool.ogg",0,1)
+    return
+  end
+
+  if occupied.byName == "node" then
+    local wire = wireConnections(occupied.pos)
+    local deleted = deletePin(occupied.pos)
+    if deleted then
+      setPins()
+      setWiring()
+      saveData()
+      pane.playSound("/sfx/tools/wiretool.ogg",0,1)
+    else
+      pane.playSound("/sfx/interface/clickon_error.ogg",0,1)
+      return
+    end
+  end
+
+  if component[occupied.byName] then
+    local inputPins,outputPins = self.netlist[occupied.pos].inputPins,self.netlist[occupied.pos].outputPins
+    for i in ipairs(inputPins) do
+      deleteInput(inputPins[i])
+    end
+    for o in ipairs(outputPins) do
+      deleteOutput(outputPins[o])
+    end
+    for i in ipairs(inputPins) do
+      self.pins[inputPins[i]] = nil
+    end
+    for o in ipairs(outputPins) do
+      self.pins[outputPins[o]] = nil
+    end
+    pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+  end
+  self.netlist[occupied.pos] = nil
+  self.occupied[occupied.pos] = nil
+  setPins()
+  setWiring()
+  saveData()
+  return
+end
+
+-- Board occupied checks
+
+function boardIsOccupied(x,y,w,h,exclude)
+  if h == nil then exclude,w,h = w,0,0 end
+  -- quick spotcheck
+  --local xy = table.concat({x,",",y})
+  --if ((exclude and xy ~= exclude) or exclude == nil) and (self.netlist[xy] or self.pins[xy] or self.labelData[xy]) then return true end
+
+  local area = {x,y,w,h}
+  --components?
+  for pos in pairs(self.occupied) do
+    if pos ~= exclude and rect.overlap(area,self.occupied[pos]) then
+      return true
+    end
+  end
+  -- labels?
+  for pos in pairs(self.labelData) do
+    local label = self.labelData[pos]
+    if pos ~= exclude and rect.overlap(area,{label.x,label.y,label.w,label.h}) then
+      return true
+    end
+  end
+  -- pins?
+  local exA
+  if not self.moveNode and not self.moveLabel then
+    exA = exclude and -- x,y,x+w,y+h excludedArea
+    {self.occupied[exclude][1],self.occupied[exclude][2],
+     self.occupied[exclude][1]+self.occupied[exclude][3],
+     self.occupied[exclude][2]+self.occupied[exclude][4]}
+    or nil
+  end
+  local area = {x,y,x+w,y+h}
+  if self.pins[xy] and not (self.moveNode and self.moveNode.pos == xy) and not (exA and rect.contains(exA,{x,y})) then
+    return true
+  end
+  for pos in pairs(self.pins) do
+    local px,py = getXY(pos)
+    if pos ~= exclude and self.pins[pos].node == nil and rect.contains(area,{px,py}) then return true end
+  end
+end
+
+function boardOccupied(x,y,w,h,exclude)
+  if type(w) == "nil" then w,h = 0,0 end
+  if type(x) == "string" then x,y = getXY(x) end
+  local xy = table.concat({x,",",y})
+  local area = {x,y,w,h}
+
+  -- components?
+  for pos in pairs(self.occupied) do
+    if pos ~= exclude and rect.overlap(area,self.occupied[pos]) then
+      local comp = self.netlist[pos]
+      local name,ori,info = comp.name,comp.ori
+      if component[name].info then
+        info = {}
+        for key in pairs(component[name].info) do
+          info[key] = comp[key]
+        end
+      end
+      if self.pins[xy] then
+        local pin = self.pins[xy]
+        return { byName = name, pos = pos, info = info, ori = ori,
+                 nodeType = pin.node, node = pin.num, nodePos = xy,
+                 nodeName = pin.node == "input" and component[name].inputName[pin.num] or component[name].outputName[pin.num],
+                 nodeOffset = pin.node == "input" and component[name].inputPosition[pin.num] or component[name].outputPosition[pin.num] }
+      end
+      return { byName = name, pos = pos, info = info, ori = self.netlist[pos].ori }
+    end
+  end
+
+  -- labels?
+  for pos in pairs(self.labelData) do
+    local label = self.labelData[pos]
+    if pos ~= exclude and rect.overlap(area,{label.x,label.y,label.w,label.h}) then
+      return { byName = "label", pos = pos }
+    end
+  end
+
+  -- pins?
+  local exA
+  if not self.moveNode and not self.moveLabel then
+    exA = exclude and -- x,y,x+w,y+h excludedArea
+    {self.occupied[exclude][1],self.occupied[exclude][2],
+     self.occupied[exclude][1]+self.occupied[exclude][3],
+     self.occupied[exclude][2]+self.occupied[exclude][4]}
+    or nil
+  end
+
+  local area = {x,y,x+w,y+h}
+  if self.pins[xy] and not (self.moveNode and self.moveNode.pos == xy) and not (exA and rect.contains(exA,{x,y})) then
+    return { byName = "node", pos = xy }
+  end
+
+  for pos in pairs(self.pins) do
+    local px,py = getXY(pos)
+    if pos ~= exclude and self.pins[pos].node == nil and rect.contains(area,{px,py}) then
+      return { byName="node(s)" }
+    end
+  end
+end
+
+-- Remote nodes / Categories
+
+function findRemInput(name,cat)
+  for i in ipairs(self.remoteInputsList) do
+    if self.remoteInputsList[i].name == name and matchCategory(self.remoteInputsList[i].cat,cat) then
+      return i
+    end
+  end
+  return 1
+end
+
+function findRemOutput(name,cat)
+  for i in ipairs(self.remoteOutputsList) do
+    if self.remoteOutputsList[i].name == name and matchCategory(self.remoteOutputsList[i].cat,cat) then
+      return i
+    end
+  end
+  return 1
+end
+
+function cycleToInputCategory(start,change,cat)
+  local list = self.remoteInputsList
+  local number = start
+  local wanted = cat or self.remoteInputCats[self.remInputCat]
+  repeat
+    number = math.wrap(number+(change and -1 or 1),1,#list)
+    local found = matchCategory(list[number].cat,wanted)
+  until found or number == start
+  return number
+end
+
+function cycleToOutputCategory(start,change,cat)
+  local list = self.remoteOutputsList
+  local number = start
+  local wanted = cat or self.remoteOutputCats[self.remOutputCat]
+  repeat
+    number = math.wrap(number+(change and -1 or 1),1,#list)
+    local found = matchCategory(list[number].cat,wanted)
+  until found or number == start
+  return number
+end
+
+-- Macrochip Wizard
+
+function wizardHint(hint)
+  if not hint or self.hint.text or self.hinted[hint] then return end -- already displaying a hint or have given this hint
+  --local _,lines = x:gsub("\n","")
+  --lines = lines+1
+  if hint == "Buttons" then
+    self.hint.text = "Buttons and Switches are helpful to test\na circuit with. You can operate them once\nplaced whilst you are in ^yellow;Inspect Mode^white;."
+  elseif hint == "Circuitname" then
+    self.hint.text = "Hmm, the circuits current name...\n  ^cyan;"..self.circuitname.."^white;\n...not very descriptive, is it?"
+  elseif hint == "Circuitname2" then
+    self.hint.text = "You can change the circuits name in\nthe Options menu, if you like."
+  elseif hint == "Greetings" then
+    local greeting = {
+	  "Overjoyed. ",
+	  "Delighted. ",
+	  "Humble. ",
+	  "Respectful. ",
+	  "Hello! I am your Macrochip's consoles\nWizard!",
+	  "Hello! I am your Macrochip Wizard!",
+	  "I bid thee greetings!\nI am your Macrochip Wizard!",
+	  "Greetings! I am your Macrochip Wizard.\n I'll try to provide some useful tips for you."
+	}
+    self.hint.text = greeting[math.random(1,4)]..greeting[math.random(5,8)]
+  elseif hint == "Notjoke" and math.random(1,3) == 1 then
+    self.hinted.jokes = self.hinted.jokes + 1
+    local joke = {
+  	  "The basic logic gates are all available\nI see... even the one thats NOT!",
+      "I may be a Wizard but that doesn't mean\nthat I can NOT be a comedian too.",
+      "It's NOT too late to laugh at my jokes,\nyou know!",
+      "How can these NOT be funny! *sigh*",
+	}
+    self.hint.text = joke[self.hinted.jokes]
+  elseif hint == "Movement" then
+    self.hint.text = "You can hold ^green;shift^white; to scroll about faster\nwith the cursor keys or board arrows."
+  elseif hint == "Movemode" then
+    self.hint.text = "Click on a placed component to 'lift'\nit up and then once more to place it down.\nComponents will retain their wire connections."
+  elseif hint == "Orientations" then
+    self.hint.text = "You can rotate most components with\nthe ^green;Pageup^white; and ^green;Pagedown^white; keys whilst\nyou are placing or moving them."
+  elseif hint == "Wirecolor" then
+    self.hint.text = "The current wire color can be changed\nwith the ^green;+/-^white; or ^green;</>^white; keys or by right clicking\nthe ^yellow;Wiring Mode^white; icon."
+  elseif hint == "Delete" then
+    self.hint.text = "Click on a placed component to delete it and all\nof its connected wires. If you click on a components\nnode you will delete all wires to that node instead."
+  end
+  if self.hint.text then
+    self.hint.timer = 0
+	if hint ~= "Notjoke" then 
+	  self.hinted[hint] = true
+	else
+	  self.hinted["Notjoke"] = self.hinted.jokes > 4
+    end
+  end
+end
+
+-- Logger
+
+function boardInfo()
+  -- Currently broke!
+  if not next(self.netlist) then sb.logInfo("\n\n  * NETLIST DATA *\n  Empty\n") return end
+  local info = "\n\n  * NETLIST DATA *"
+  for pos in pairs(self.netlist) do
+    local comp = self.netlist[pos]
+    info = info.."\n\n  netlist["..pos.."] '"..tooltipData[comp.name].name.."'"
+    if comp.name == "maininput" or comp.name == "remoteinput" then goto outputs end
+    for node in ipairs(comp.inputPins) do
+      info = info.."\n    ○ Input Node "..node.." {"..tostring(comp.inputLevel[node]).."}"
+      if not next(comp.inputPins[node]) then info = info.." - No connections" end
+      for connection in pairs(comp.inputPins[node]) do
+        local compPos,compNode = comp.inputPins[node][connection].pos,comp.inputPins[node][connection].node
+        info = info.."\n    └── Connected to netlist["..compPos.."] '"..tooltipData[self.netlist[compPos].name].name.."' Output Node "..compNode
+      end
+    end
+    ::outputs::
+    if comp.name == "mainoutput" or comp.name == "remoteoutput" then goto next end
+    for node in ipairs(comp.outputPins) do
+      info = info.."\n    ● Output Node "..node.." {"..tostring(comp.outputLevel[node]).."}"
+      --[[
+      if not next(comp.outputPins[node]) then info = info.." - No connections" end
+      for connection in pairs(comp.outputPins[node]) do
+        local compPos,compNode = comp.outputPins[connection].pos,comp.outputPins[connection].node
+        info = info.."\n    └── Connected to netlist["..compPos.."] '"..tooltipData[self.netlist[compPos].name].name.."' Input Node "..compNode
+      end
+      --]]
+    end
+    ::next::
+  end
+  sb.logInfo(info.."\n")
+end
+
+
+-- Find table value/key positions
+
+function currentVal(t,v)
+  -- find (v)alue in (t)able
+  for i in ipairs(t) do
+    if t[i] == v then return i end
+  end
+  return 0
+end
+
+function currentKeyVal(t,key,v)
+  for i in ipairs(t) do
+    if t[i][key] == v then return i end
+  end
+  return 0
+end

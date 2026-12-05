@@ -1,0 +1,17 @@
+[
+  {
+    "op": "replace",
+    "path": "/scripts/0",
+    "value": "/objects/wired/logic/timerNew.lua"
+  },
+  {
+    "op": "replace",
+    "path": "/animation",
+    "value": "/objects/wired/logic/logicNew.animation"
+  },
+  {
+    "op" : "replace",
+    "path" : "/interval",
+    "value" : 5
+  }
+]

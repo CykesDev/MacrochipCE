@@ -1,0 +1,58 @@
+{
+  "objectName" : "rgb_spotlight",
+  "colonyTags" : ["generic","light"],
+  "rarity" : "Common",
+  "category" : "light",
+  "price" : 75,
+
+  "description" : "It feels like I'm on stage!",
+  "shortdescription" : "Tintable Spotlight",
+  "race" : "human",
+
+  "apexDescription" : "A more entertaining spotlights than those used by the Miniknog.",
+  "avianDescription" : "A spotlight which can change its light color.",
+  "floranDescription" : "Floran feel like centre of attention.",
+  "glitchDescription" : "Amused. This spotlight can be set to change its light color.",
+  "humanDescription" : "I've always wanted to be in the spotlight. This one can be set to different colors!",
+  "hylotlDescription" : "A spotlight with changable color lighting.",
+
+  "inventoryIcon" : "rgb_spotlighticon.png",
+  "orientations" : [
+    {
+      "image" : "rgb_spotlight.png:down.on",
+      "frames" : 1,
+      "animationCycle" : 0.5,
+      "imagePosition" : [-8, -8],
+      "direction" : "right",
+
+      "animationParts" : {
+        "bg" : "rgb_spotlight.png",
+        "fg" : "rgb_spotlightbulb.png"
+      },
+      "animationPosition" : [-8, -8],
+
+      "spaceScan" : 0.01,
+      "anchors" : [ "top" ]
+    }
+  ],
+
+  "animation" : "/objects/wired/rgb_spotlight/rgb_spotlight.animation",
+  "animationParts" : {
+    "bg" : "rgb_spotlight.png",
+    "fg" : "rgb_spotlightbulb.png"
+  },
+  "animationCustom" : {
+    "sounds" : {
+      "on" : [ "/sfx/objects/floodlights_on.ogg" ],
+      "off" : [ "/sfx/objects/floodlights_off.ogg" ]
+    }
+  },
+
+  "scripts" : [ "/objects/wired/rgb_spotlight/rgb_spotlight.lua" ],
+  "scriptDelta" : 3,
+
+  "interactive" : true,
+
+  "inputNodes" : [ [-1,  0], [0,  0], [1,  0],
+                   [-1, -1], [0, -1], [1, -1] ]
+}

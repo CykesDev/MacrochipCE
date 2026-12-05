@@ -1,0 +1,46 @@
+{
+  "objectName" : "macrochipworkstation",
+  "colonyTags" : ["crafting","wire"],
+  "printable" : false,
+  "rarity" : "Legendary",
+  "description" : "A workstation specifically designed for macrochip data management.",
+  "shortdescription" : "^orange;Macrochip Workstation^white;",
+  "race" : "generic",
+  "category" : "Virtual Circuit Manager",
+  "price" : 1250,
+
+  "floranDescription" : "Do ssstuff with macrochipss.",
+  "glitchDescription" : "Pleased. A workstation specifically designed for macrochip data management.",
+
+  "inventoryIcon" : "macrochipworkstationicon.png",
+
+  "orientations" : [
+    {
+      "imageLayers" : [ { "image" : "macrochipworkstation.png:left.<frame>", "fullbright" : true },
+                        { "image" : "macrochipworkstationlit.png:left" } ],
+      "imagePosition" : [-16, 0],
+      "direction" : "left",
+      "frames" : 10,
+      "animationCycle" : 1,
+      "spaceScan" : 0.1,
+      "anchors" : [ "bottom" ]
+    },
+
+    {
+      "imageLayers" : [ { "image" : "macrochipworkstation.png:right.<frame>", "fullbright" : true },
+                        { "image" : "macrochipworkstationlit.png:right" } ],
+      "imagePosition" : [-16, 0],
+      "direction" : "right",
+      "frames" : 10,
+      "animationCycle" : 1,
+      "spaceScan" : 0.1,
+      "anchors" : [ "bottom" ]
+    }
+  ],
+
+  "interactAction" : "ScriptPane",
+  "interactData" : "/objects/crafting/macrochipworkstation/gui/macrochipworkstationgui.config",
+  "scripts" : [ "/objects/crafting/macrochipworkstation/macrochipworkstation.lua" ],
+  
+  "retainObjectParametersInItem" : true
+}

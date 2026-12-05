@@ -1,0 +1,42 @@
+{
+  "objectName" : "remoteinput",
+  "colonyTags" : ["wired"],
+  "printable" : false,
+  "rarity" : "Common",
+  "description" : "A remote Input node for macrochips.",
+  "shortdescription" : "Remote Input Node",
+  "race" : "generic",
+  "category" : "wire",
+  "price" : 10,
+
+  "floranDescription" : "A remote Input node for macrochipsss.",
+  "glitchDescription" : "Pleased. A remote Input node for macrochips.",
+
+  "inventoryIcon" : "remoteinputicon.png",
+
+  "orientations" : [
+    {
+      "image" : "remoteinput.png:default",
+      "imagePosition" : [0, 0],
+
+      "spaceScan" : 0.1,
+      "fgAnchors" : [[-1, 0], [0, -1], [1, 0], [0, 1]],
+      "bgAnchors" : [[0, 0]],
+      "anchorAny" : true,
+      "direction" : "right"
+    }
+  ],
+
+  "animation" : "/objects/wired/remoteinput/remoteinput.animation",
+  "animationParts" : { "nodelit" : "remoteinput.png", "node" : "remoteinput.png" },
+  "animationPosition" : [0, 0],
+
+  "interactAction" : "ScriptConsole",
+  "interactData" : [],
+
+  "scripts" : [ "/objects/wired/remoteinput/remoteinput.lua" ],
+  "scriptDelta" : 1,
+  //"keepAlive" : true,
+
+  "inputNodes" : [ [0, 0] ]
+}

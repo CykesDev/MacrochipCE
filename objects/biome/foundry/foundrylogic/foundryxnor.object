@@ -1,0 +1,43 @@
+{
+  "objectName" : "foundryxnor",
+  "colonyTags" : ["foundry","wired"],
+  "rarity" : "Common",
+  "description" : "A 'XNOR' logic gate. Requires that its inputs are the same to work.",
+  "shortdescription" : "Foundry XNOR Gate",
+  "race" : "generic",
+
+  "category" : "wire",
+  "price" : 100,
+
+  "floranDescription" : "An 'XNOR' ssswitch. Requires that its inputs are the same to work.",
+  "glitchDescription" : "Pleased. An 'XNOR' logic gate. Requires that its inputs are the same to work.",
+
+  "inventoryIcon" : "foundryxnor.png:default.1",
+  "orientations" : [
+    {
+      "image" : "foundryxnor.png:<color>.off",
+      "imagePosition" : [-8, -8],
+
+      "spaceScan" : 0.1,
+      "anchors" : [ "background" ],
+
+      "direction" : "right"
+    }
+  ],
+
+  "scripts" : [ "/objects/wired/logic/logicNew.lua" ],
+  "scriptDelta" : 1,
+
+  "animation" : "/objects/wired/logic/logicNew.animation",
+
+  "animationParts" : {
+    "switch" : "foundryxnor.png"
+  },
+  "animationPosition" : [-8, -8],
+
+  "inputNodes" : [ [-1, -1], [-1, 0] ],
+  "outputNodes" : [ [0, -1] ],
+
+  "gates" : 2,
+  "truthtable" : [ [ true, false ], [ false, true ] ]
+}

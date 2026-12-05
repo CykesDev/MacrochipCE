@@ -1,0 +1,58 @@
+{
+  "globalTagDefaults" : {
+    "bulb" : "2"
+  },
+  
+  "animatedParts" : {
+    "stateTypes" : {
+      "light" : {
+        "default" : "downoff",
+        "states" : {
+          "downoff"      : { "frames" : 1 },
+          "downon"       : { "frames" : 1 },
+          "downrightoff" : { "frames" : 1 },
+          "downrighton"  : { "frames" : 1 },
+          "downleftoff"  : { "frames" : 1 },
+          "downlefton"   : { "frames" : 1 }
+        }
+      }
+    },
+
+    "parts" : {
+      "bg" : {
+        "properties" : { "centered" : false },
+        "partStates" : {
+          "light" : {
+            "downoff"      : { "properties" : { "image" : "<partImage>:down.off" } },
+            "downon"       : { "properties" : { "image" : "<partImage>:down.on" } },
+            "downrightoff" : { "properties" : { "image" : "<partImage>:downright.off" } },
+            "downrighton"  : { "properties" : { "image" : "<partImage>:downright.on" } },
+            "downleftoff"  : { "properties" : { "image" : "<partImage>:downleft.off" } },
+            "downlefton"   : { "properties" : { "image" : "<partImage>:downleft.on" } }
+          }
+        }
+      },
+      "fg" : {
+        "properties" : { "centered" : false, "zLevel" : 1, "fullbright" : true },
+        "partStates" : {
+          "light" : {
+            "downon"      : { "properties" : { "image" : "<partImage>:down.<bulb>" } },
+            "downrighton" : { "properties" : { "image" : "<partImage>:downright.<bulb>" } },
+            "downlefton"  : { "properties" : { "image" : "<partImage>:downleft.<bulb>" } }
+          }
+        }
+      }
+    }
+  },
+
+  "lights" : {
+    "beam" : {
+      "active" : true,
+      "position" : [1.5, 1.5],
+      "color" : [255, 0, 0],
+      "pointLight" : true,
+      "pointAngle" : 270,
+      "pointBeam" : 5.5
+    }
+  }
+}

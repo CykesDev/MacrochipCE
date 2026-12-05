@@ -1,0 +1,12 @@
+{
+  "frameGrid" : {
+    "size" : [16, 16],
+    "dimensions" : [7, 1],
+    "names" : [
+      [ "default", "foundry", "service", "cool", "avian", "station", "hidden" ]
+    ]
+  },
+  "aliases" : {
+    "avali" : "hidden"
+  }
+}

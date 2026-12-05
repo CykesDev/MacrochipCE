@@ -1,0 +1,93 @@
+{
+  "background" : {
+    "type" : "background",
+    "fileHeader" : "/objects/wired/chips/console/tooltips/header.png",
+    "fileBody" : "/objects/wired/chips/console/tooltips/body.png",
+    "fileFooter" : "/objects/wired/chips/console/tooltips/footer.png"
+  },
+  "title" : {
+    "type" : "label",
+    "value" : "Title",
+    "position" : [25, 143],
+    "hAnchor" : "left",
+    "vAnchor" : "top",
+    "wrapWidth" : 123,
+    "fontSize" : 8
+  },
+  "subtitle" : {
+    "type" : "label",
+    "value" : "Subtitle",
+    "position" : [25, 133],
+    "hAnchor" : "left",
+    "vAnchor" : "top",
+    "wrapWidth" : 123,
+    "fontSize" : 8,
+    "color" : "gray"
+  },
+  "tipIconbacking" : {
+    "type" : "image",
+    "position" : [12,134],
+    "size" : [22,22],
+    "file" : "/interface/blank.png",
+    "centered" : true,
+    "zlevel" : 0
+  },
+  "tipIcon" : {
+    "type" : "image",
+    "position" : [12,134],
+    "size" : [22,22],
+    "file" : "/interface/crafting/tabicon_logic.png",
+    "centered" : true,
+    "zlevel" : 1
+  },
+  "componentImage" : {
+    "type" : "image",
+    "position" : [71,99],
+    "file" : "",
+    "centered" : true
+  },
+  "nodesTop" : {
+    "type" : "label",
+    "value" : "",
+    "position" : [71,104],
+    "hAnchor" : "mid",
+    "vAnchor" : "mid",
+    "fontSize" : 8,
+    "color" : "#6868c9"
+  },
+  "nodesLeft" : {
+    "type" : "label",
+    "value" : "",
+    "position" : [66,99],
+    "hAnchor" : "right",
+    "vAnchor" : "mid",
+    "fontSize" : 8,
+    "color" : "#6868c9"
+  },
+  "nodesRight" : {
+    "type" : "label",
+    "value" : "",
+    "position" : [76,99],
+    "hAnchor" : "left",
+    "vAnchor" : "mid",
+    "fontSize" : 8,
+    "color" : "#6868c9"
+  },
+  "nodesBottom" : {
+    "type" : "label",
+    "value" : "",
+    "position" : [71,93],
+    "hAnchor" : "mid",
+    "vAnchor" : "mid",
+    "fontSize" : 8,
+    "color" : "#6868c9"
+  },
+  "description" : {
+    "type" : "label",
+    "value" : "",
+    "position" : [11, 72],
+    "hAnchor" : "left",
+    "vAnchor" : "top",
+    "wrapWidth" : 123
+  }    
+}

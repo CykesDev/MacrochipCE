@@ -1,0 +1,14 @@
+{
+  "frameGrid" : {
+    "size" : [16, 16],
+    "dimensions" : [5, 6],
+    "names" : [
+      [ "default.1", "default.2", "default.3", "default.4", "default.off" ],
+      [ "service.1", "service.2", "service.3", "service.4", "service.off" ],
+      [ "cool.1", "cool.2", "cool.3", "cool.4", "cool.off" ],
+      [ "avian.1", "avian.2", "avian.3", "avian.4", "avian.off" ],
+      [ "avali.1", "avali.2", "avali.3", "avali.4", "avali.off" ],
+      [ "hidden" ]
+    ]
+  }
+}

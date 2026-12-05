@@ -1,0 +1,17 @@
+[
+   {
+    "op": "add",
+    "path": "/learnBlueprintsOnPickup",
+    "value": [ "foundrynor" ]
+  },
+  {
+    "op": "replace",
+    "path": "/scripts/0",
+    "value": "/objects/wired/logic/logicNew.lua"
+  },
+  {
+    "op": "replace",
+    "path": "/animation",
+    "value": "/objects/wired/logic/logicNew.animation"
+  }
+]

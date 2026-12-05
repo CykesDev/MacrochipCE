@@ -1,0 +1,44 @@
+{
+  "globalTagDefaults" : {
+    "skin" : "default",
+    "facing" : ""
+  },
+  "animatedParts" : {
+    "stateTypes" : {
+      "chipState" : {
+        "default" : "idle",
+        "states" : {
+          "idle"     : {"frames" : 1},
+          "working"  : {"frames" : 5, "cycle" : 0.5, "mode" : "loop"},
+          "working6" : {"frames" : 6, "cycle" : 0.5, "mode" : "loop"},
+          "hidden"   : {"frames" : 1}
+        }
+      }
+    },
+
+    "parts" : {
+      "macrochiplit" : {
+        "properties" : { "centered" : false, "zLevel" : 2 },
+        "partStates" : {
+          "chipState" : {
+            "idle"     : {"properties" : {"image" : "<partImage>:<skin><facing>" }},
+            "working"  : {"properties" : {"image" : "<partImage>:<skin><facing>" }},
+            "working6" : {"properties" : {"image" : "<partImage>:<skin><facing>" }},
+            "hidden"   : {"properties" : {"image" : "<partImage>:hidden" }}
+          }
+        }
+      },
+      "macrochip" : {
+        "properties" : { "centered" : false, "fullbright" : true },
+        "partStates" : {
+          "chipState" : {
+            "idle"     : {"properties" : {"image" : "<partImage>:<skin><facing>.1" }},
+            "working"  : {"properties" : {"image" : "<partImage>:<skin><facing>.<frame>" }},
+            "working6" : {"properties" : {"image" : "<partImage>:<skin><facing>.<frame>" }},
+            "hidden"   : {"properties" : {"image" : "<partImage>:hidden" }}
+          }
+        }
+      }
+    }
+  }
+}

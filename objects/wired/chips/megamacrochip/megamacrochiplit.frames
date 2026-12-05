@@ -1,0 +1,18 @@
+{
+  "frameGrid" : {
+    "size" : [32, 48],
+    "dimensions" : [2, 7],
+    "names" : [
+      [ "defaultleft", "defaultright" ],
+      [ "foundryleft", "foundryright" ],
+      [ "serviceleft", "serviceright" ],
+      [ "coolleft", "coolright" ],
+      [ "avianleft", "avianright" ],
+      [ "avalileft", "hidden" ],
+      [ "stationleft", "stationright" ]
+    ]
+  },
+  "aliases" : {
+    "avaliright" : "avalileft"
+  }
+}

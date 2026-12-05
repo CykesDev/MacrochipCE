@@ -1,0 +1,29 @@
+{
+  "objectName" : "worldcleaner",
+  "colonyTags" : ["wired"],
+  "printable" : false,
+  "rarity" : "Common",
+  "description" : "N/A",
+  "shortdescription" : "World Cleaner",
+  "race" : "generic",
+  "category" : "wire",
+  "price" : 10,
+
+  "inventoryIcon" : "worldcleaner.png",
+
+  "orientations" : [
+    {
+      "image" : "worldcleaner.png:default",
+      "imagePosition" : [0, 0],
+
+      "spaceScan" : 0.1,
+      "fgAnchors" : [[-1, 0], [0, -1], [1, 0], [0, 1]],
+      "bgAnchors" : [[0, 0]],
+      "anchorAny" : true,
+      "direction" : "right"
+    }
+  ],
+
+  "scripts" : [ "/objects/wired/chips/temp/worldcleaner.lua" ],
+  "scriptDelta" : 0
+}

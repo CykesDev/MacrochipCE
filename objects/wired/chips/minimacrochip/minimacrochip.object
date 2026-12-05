@@ -1,0 +1,48 @@
+{
+  "objectName" : "minimacrochip",
+  "colonyTags" : ["wired"],
+  "printable" : false,
+  "rarity" : "Common",
+  "description" : "A programmable Minimacrochip.",
+  "shortdescription" : "Minimacrochip",
+  "race" : "generic",
+
+  "category" : "wire",
+  "price" : 150,
+
+  "floranDescription" : "A minimacrochip for doing ssmart circuit ssstuff.",
+  "glitchDescription" : "Pleased. A programmable minimacrochip.",
+
+  "inventoryIcon" : "minimacrochip.png:default.1",
+
+  "orientations" : [
+    {
+      "image" : "minimacrochip.png:default.1",
+      "imagePosition" : [0, 0],
+      "direction" : "right",
+      "spaceScan" : 0.1,
+      "anchors" : [ "background" ]
+    }
+  ],
+  
+  "animation" : "/objects/wired/chips/macrochip/macrochip.animation",
+  "animationParts" : {
+    "macrochip" : "minimacrochip.png",
+    "macrochiplit" : "minimacrochiplit.png"
+  },
+  "animationPosition" : [0, 0],  
+  
+  "interactAction" : "ScriptConsole",
+  "interactData" : [],
+  
+  "scripts" : [ "/objects/wired/chips/scripts/macrochip.lua" ],
+  "scriptDelta" : 1,
+  
+  "retainObjectParametersInItem" : true,
+  "keepAlive" : true,
+  
+  "inputNodes"  : [ [0, 1], [ 1, 1] ],
+  "outputNodes" : [ [0, 0], [ 1, 0] ],
+
+  "smashOnBreak" : true
+}

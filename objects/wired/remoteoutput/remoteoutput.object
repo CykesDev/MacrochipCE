@@ -1,0 +1,42 @@
+{
+  "objectName" : "remoteoutput",
+  "colonyTags" : ["wired"],
+  "printable" : false,
+  "rarity" : "Common",
+  "description" : "A remote Output node for macrochips.",
+  "shortdescription" : "Remote Output Node",
+  "race" : "generic",
+  "category" : "wire",
+  "price" : 10,
+
+  "floranDescription" : "A remote Output node for macrochipsss.",
+  "glitchDescription" : "Pleased. A remote Output node for macrochips.",
+
+  "inventoryIcon" : "remoteoutputicon.png",
+
+  "orientations" : [
+    {
+      "image" : "remoteoutput.png:default",
+      "imagePosition" : [0, 0],
+
+      "spaceScan" : 0.1,
+      "fgAnchors" : [[-1, 0], [0, -1], [1, 0], [0, 1]],
+      "bgAnchors" : [[0, 0]],
+      "anchorAny" : true,
+      "direction" : "right"
+    }
+  ],
+
+  "animation" : "/objects/wired/remoteoutput/remoteoutput.animation",
+  "animationParts" : { "nodelit" : "remoteoutput.png", "node" : "remoteoutput.png" },
+  "animationPosition" : [0, 0],
+
+  "interactAction" : "ScriptConsole",
+  "interactData" : [],
+
+  "scripts" : [ "/objects/wired/remoteoutput/remoteoutput.lua" ],
+  "scriptDelta" : 1,
+  //"keepAlive" : true,
+
+  "outputNodes" : [ [0, 0] ]
+}

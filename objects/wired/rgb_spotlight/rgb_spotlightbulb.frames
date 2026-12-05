@@ -1,0 +1,19 @@
+{
+  "frameGrid" : {
+    "size" : [24, 16],
+    "dimensions" : [3, 8],
+    "names" : [
+      [ "downleft.1", "down.1", "downright.1" ],
+      [ "downleft.2", "down.2", "downright.2" ],
+      [ "downleft.3", "down.3", "downright.3" ],
+      [ "downleft.4", "down.4", "downright.4" ],
+      [ "downleft.5", "down.5", "downright.5" ],
+      [ "downleft.6", "down.6", "downright.6" ],
+      [ "downleft.7", "down.7", "downright.7" ],
+      [ "downleft.8", "down.8", "downright.8" ]
+    ]
+  },
+  "aliases" : {
+    "default.default" : "down.1"
+  }
+}

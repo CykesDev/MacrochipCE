@@ -1,0 +1,48 @@
+{
+  "objectName" : "macrochip",
+  "colonyTags" : ["wired"],
+  "printable" : false,
+  "rarity" : "Common",
+  "description" : "A programmable Macrochip.",
+  "shortdescription" : "Macrochip",
+  "race" : "generic",
+
+  "category" : "wire",
+  "price" : 250,
+
+  "floranDescription" : "A macrochip for doing ssmart circuit ssstuff.",
+  "glitchDescription" : "Pleased. A programmable macrochip.",
+
+  "inventoryIcon" : "macrochipicon.png",
+
+  "orientations" : [
+    {
+      "image" : "macrochip.png:default.1",
+      "imagePosition" : [-8, 0],
+      "direction" : "right",
+      "spaceScan" : 0.1,
+      "anchors" : [ "background" ]
+    }
+  ],
+  
+  "animation" : "/objects/wired/chips/macrochip/macrochip.animation",
+  "animationParts" : {
+    "macrochip" : "macrochip.png",
+    "macrochiplit" : "macrochiplit.png"
+  },
+  "animationPosition" : [-8, 0],  
+  
+  "interactAction" : "ScriptConsole",
+  "interactData" : [],
+  
+  "scripts" : [ "/objects/wired/chips/scripts/macrochip.lua" ],
+  "scriptDelta" : 1,
+  
+  "retainObjectParametersInItem" : true,
+  "keepAlive" : true,
+  
+  "inputNodes"  : [ [-1, 1], [ 0, 1], [ 1, 1], [ 2, 1] ],
+  "outputNodes" : [ [-1, 0], [ 0, 0], [ 1, 0], [ 2, 0] ],
+
+  "smashOnBreak" : true
+}

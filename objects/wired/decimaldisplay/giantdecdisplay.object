@@ -1,0 +1,39 @@
+{
+  "objectName" : "giantdecdisplay",
+  "colonyTags" : ["wired"],
+  "printable" : false,
+  "rarity" : "Common",
+  "category" : "wire",
+  "price" : 50,
+  "description" : "This evaluates four inputs as binary and displays accordingly.",
+  "shortdescription" : "Giant Decimal Display",
+  "race" : "generic",
+    
+  "inventoryIcon" : "giantdecdisplayicon.png",
+
+  "floranDescription" : "Thisss shows different letternumberss by what the inputs sssay.",
+  "glitchDescription" : "Pleased. This evaluates its four inputs as binary and displays accordingly.",
+  
+  "orientations" : [
+    {
+      "imageLayers" : [ { "image" : "giantdecdisplay.png:9", "fullbright" : true } ],
+      "imagePosition" : [-8,-16],
+      
+      "spaceScan" : 0.1,
+      "anchors" : [ "background" ],
+      "direction" : "right"
+    }
+  ],
+
+  "animation" : "/objects/wired/decimaldisplay/decdisplay.animation",
+
+  "animationParts" : {
+    "display" : "giantdecdisplay.png"
+  },
+  "animationPosition" : [4,4],
+  
+  "inputNodes" : [ [ -1, -1 ], [ -1, 0 ], [ -1, 1 ], [ -1, 2 ], [ -1, -2 ] ],
+
+  "scripts" : [ "decdisplay.lua" ],
+  "scriptDelta" : 0
+}

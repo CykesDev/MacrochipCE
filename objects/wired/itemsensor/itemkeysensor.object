@@ -1,0 +1,57 @@
+{
+  "objectName" : "itemkeysensor",
+  "colonyTags" : ["wired"],
+  "printable" : false,
+  "rarity" : "Common",
+  "objectType" : "container",
+  "tooltipKind" : "container",
+  "description" : "After an item has been scanned, this switch only functions if the user has that item.",
+  "shortdescription" : "Item Key Switch",
+  "race" : "generic",
+  "category" : "wire",
+  "price" : 10,
+
+  "floranDescription" : "Thisss switch scans ssomething then works if user has that ssomething.",
+  "glitchDescription" : "Curious. After an item has been scanned, this switch works only if user has that item on their person.",
+
+  "inventoryIcon" : "itemkeysensoricon.png",
+
+  "orientations" : [
+    {
+      "image" : "itemkeysensor.png:default.empty",
+      "imagePosition" : [0, 0],
+
+      "spaceScan" : 0.1,
+
+      "bgAnchors" : [[-1, 0], [-1, -1], [-1, -1], [-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]],
+      "fgAnchors" : [[-1, 0], [-1, -1], [-1, -1], [-1, 0],         [1, 0], [-1, 1], [0, 1], [1, 1]],
+      "anchorAny" : true,
+
+      "direction" : "right"
+    }
+  ],
+
+  "scripts" : [ "/objects/wired/itemsensor/itemsensor.lua" ],
+  "lock" : true,
+  "scriptDelta" : 2,
+
+  "animation" : "/objects/wired/itemsensor/itemsensor.animation",
+  "animationCustom" : {
+    "sounds" : {
+      "error" : [ "/sfx/interface/clickon_error.ogg" ],
+      "on"    : [ "/sfx/interface/apexcoolcomputer_switchon.ogg" ],
+      "off"   : [ "/sfx/interface/apexcoolcomputer_switchoff.ogg" ]
+     }
+   },
+  "animationParts" : { "sensor" : "itemkeysensor.png" },
+  "animationPosition" : [0, 0],
+
+  "openSounds" : [ "/sfx/objects/apexcoolcomputer_switchoff.ogg" ],
+  "closeSounds" : [ "/sfx/objects/apexcoolcomputer_switchon.ogg" ],
+  "slotCount" : 1,
+  "uiConfig" : "/objects/wired/itemsensor/itemsensor.config",
+  "autoCloseCooldown" : 3600,
+  "frameCooldown" : 5,
+
+  "outputNodes" : [ [0, 0] ]
+}

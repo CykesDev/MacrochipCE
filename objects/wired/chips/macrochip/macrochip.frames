@@ -1,0 +1,15 @@
+{
+  "frameGrid" : {
+    "size" : [32, 16],
+    "dimensions" : [6, 7],
+    "names" : [
+      [ "default.1", "default.2", "default.3", "default.4", "default.5", "hidden" ],
+      [ "foundry.1", "foundry.2", "foundry.3", "foundry.4", "foundry.5" ],
+      [ "service.1", "service.2", "service.3", "service.4", "service.5" ],
+      [ "cool.1", "cool.2", "cool.3", "cool.4", "cool.5" ],
+      [ "avian.1", "avian.2", "avian.3", "avian.4", "avian.5","avian.6" ],
+      [ "avali.1", "avali.2", "avali.3", "avali.4", "avali.5","avali.6" ],
+      [ "station.1", "station.2", "station.3", "station.4", "station.5" ]
+    ]
+  }
+}

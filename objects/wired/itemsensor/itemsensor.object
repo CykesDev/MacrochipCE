@@ -1,0 +1,50 @@
+{
+  "objectName" : "itemsensor",
+  "colonyTags" : ["wired"],
+  "printable" : false,
+  "rarity" : "Common",
+  "objectType" : "container",
+  "tooltipKind" : "container",
+  "description" : "After an item has been scanned, this sensor looks for a nearby match.",
+  "shortdescription" : "Item Sensor",
+  "race" : "generic",
+  "category" : "wire",
+  "price" : 10,
+
+  "floranDescription" : "Thisss scans ssomething then looks for that ssomething.",
+  "glitchDescription" : "Curious. After an item has been scanned, this sensor looks for a nearby match.",
+
+  "inventoryIcon" : "itemsensoricon.png",
+
+  "orientations" : [
+    {
+      "image" : "itemsensor.png:default.empty",
+      "imagePosition" : [0, 0],
+
+      "spaceScan" : 0.1,
+
+      "bgAnchors" : [[-1, 0], [-1, -1], [-1, -1], [-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]],
+      "fgAnchors" : [[-1, 0], [-1, -1], [-1, -1], [-1, 0],         [1, 0], [-1, 1], [0, 1], [1, 1]],
+      "anchorAny" : true,
+
+      "direction" : "right"
+    }
+  ],
+
+  "scripts" : [ "/objects/wired/itemsensor/itemsensor.lua" ],
+  "scriptDelta" : 2,
+
+  "animation" : "/objects/wired/itemsensor/itemsensor.animation",
+  "animationCustom" : { "sounds" : { "error" : [ "/sfx/interface/clickon_error.ogg" ] } },
+  "animationParts" : { "sensor" : "itemsensor.png" },
+  "animationPosition" : [0, 0],
+
+  "openSounds" : [ "/sfx/objects/apexcoolcomputer_switchoff.ogg" ],
+  "closeSounds" : [ "/sfx/objects/apexcoolcomputer_switchon.ogg" ],
+  "slotCount" : 1,
+  "uiConfig" : "/objects/wired/itemsensor/itemsensor.config",
+  "autoCloseCooldown" : 3600,
+  "frameCooldown" : 5,
+
+  "outputNodes" : [ [0, 0] ]
+}

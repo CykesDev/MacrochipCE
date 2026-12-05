@@ -1,0 +1,771 @@
+local _GATES = {
+  ["and"] = function(pos,levels)
+    return {levels[1] and levels[2]}
+  end,
+  ["or"] = function(pos,levels)
+    return {levels[1] or levels[2]}
+  end,
+  ["not"] = function(pos,levels)
+    return {not levels[1]}
+  end,
+  ["nand"] = function(pos,levels)
+    return {not (levels[1] and levels[2])}
+  end,
+  ["nor"] = function(pos,levels)
+    return {not (levels[1] or levels[2])}
+  end,
+  ["xor"] = function(pos,levels)
+    return {levels[1] ~= levels[2]}
+  end,
+  ["xnor"] = function(pos,levels)
+    return {levels[1] == levels[2]}
+  end,
+  ["buffer"] = function(pos,levels)
+    return {levels[1]}
+  end,
+
+  ["maininput"] = function(pos)
+    local node = self.netlist[pos].node
+    if node > #self.mainInputs then return {false} end
+    return {self.mainInputs[node]}
+  end,
+  ["mainoutput"] = function(pos,levels)
+    local node = self.netlist[pos].node
+    if node > #self.mainOutputs then self.netlist[pos].node = 1 return end
+    self.mainOutputs[node] = levels[1] or self.mainOutputs[node]
+  end,
+  ["remoteinput"] = function(pos)
+    local remotePos = self.netlist[pos].remotePos
+    if not remotePos then return {false} end
+    if self.remoteInputs[remotePos] then
+      --world.loadUniqueId("Rin"..remoteIn.pos)
+      local worldRemoteInputs = world.getProperty("RemoteInputs")
+      return {worldRemoteInputs[remotePos].state}
+    else
+      self.netlist[pos].remotePos = nil
+      return {false}
+    end
+  end,
+  ["remoteoutput"] = function(pos,levels)
+    local remotePos = self.netlist[pos].remotePos
+    if not remotePos then return end
+    if not self.remoteOutputs[remotePos] then
+      self.netlist[pos].remotePos = nil
+      self.ROutsUsed[remotePos] = nil
+      return
+    end
+    self.ROutsUsed[remotePos] = remotePos
+    self.remoteOutputs[remotePos].newState = self.remoteOutputs[remotePos].newState or levels[1]
+  end,
+  ["multiremoteinput"] = function(pos,levels)
+    local remoteName = self.netlist[pos].remoteName
+    if not remoteName then return {false} end
+    local cat = self.netlist[pos].cat
+    local state = false
+    if not self.netlist[pos].matches or self.remotesChanged then
+      self.netlist[pos].matches = {}
+      for remotePos in pairs(self.remoteInputs) do
+        local remoteIn = self.remoteInputs[remotePos]
+        if remoteIn.name == remoteName and matchCategory(remoteIn.cat,cat) then
+          table.insert(self.netlist[pos].matches,remoteIn.pos)
+          state = self.worldRemoteInputs[remotePos].state or state
+        end
+      end
+    else
+      for i in pairs(self.netlist[pos].matches) do
+        local remotePos = self.netlist[pos].matches[i]
+        state = self.worldRemoteInputs[remotePos] and self.worldRemoteInputs[remotePos].state or state
+      end
+    end
+    return {state}
+  end,
+  ["multiremoteoutput"] = function(pos,levels)
+    local remoteName = self.netlist[pos].remoteName
+    if not remoteName then return {false} end
+    local cat = self.netlist[pos].cat
+    if not self.netlist[pos].matches or self.remotesChanged then
+      self.netlist[pos].matches = {}
+      for remotePos in pairs(self.remoteOutputs) do
+        local remoteOut = self.remoteOutputs[remotePos]
+        if remoteOut.name == remoteName and matchCategory(remoteOut.cat,cat) then
+          self.ROutsUsed[remotePos] = true
+          remoteOut.newState = remoteOut.newState or levels[1]
+          table.insert(self.netlist[pos].matches,remoteOut.pos)
+        end
+      end
+    else
+      for o in pairs(self.netlist[pos].matches) do
+        local remotePos = self.netlist[pos].matches[o]
+        local remoteOut = self.remoteOutputs[remotePos]
+        self.ROutsUsed[remotePos] = true
+        remoteOut.newState = remoteOut.newState or levels[1]
+      end
+    end
+  end,
+
+  ["dataflipflop"] = function(pos,levels)
+    -- levels = { Data,Clock,Set,Reset }
+    local Q,clk = self.netlist[pos].outputLevel[1],self.netlist[pos].clk
+    if levels[2] and not clk then Q = levels[1] end
+    if levels[4] then Q = false elseif levels[3] then Q = true end
+    return {Q,not Q},levels[2]
+  end,
+  ["toggleflipflop"] = function(pos,levels)
+    local Q,clk = self.netlist[pos].outputLevel[1],self.netlist[pos].clk
+    if levels[1] and not clk and levels[2] then Q = not Q end
+    return {Q,not Q},levels[2]
+  end,
+  ["invtoggleflipflop"] = function(pos,levels)
+    local Q,clk = self.netlist[pos].outputLevel[1],self.netlist[pos].clk
+    if not levels[1] and not clk and levels[2] then Q = not Q end
+    return {Q,not Q},levels[2]
+  end,
+  ["srlatch"] = function(pos,levels)
+    local Q = self.netlist[pos].outputLevel[1] or levels[1]
+    if levels[2] then Q = false end
+    return {Q,not Q}
+  end,
+  ["jkflipflop"] = function(pos,levels)
+    -- levels = { J,K,Clock,Set/Preset,Reset/Clear }
+    local Q,clk = self.netlist[pos].outputLevel[1],self.netlist[pos].clk
+    if levels[3] and not clk then
+      if levels[1] and levels[2] then
+        Q = not Q
+      elseif levels[1] then
+        Q = true
+      elseif levels[2] then
+        Q = false
+      end
+    end
+    local Set,Reset = isInputConnected(pos,4),isInputConnected(pos,5)
+    if Set or Reset then
+      if (Set and not levels[4]) and (not Reset or (Reset and levels[5])) then   -- Set/Preset on low
+        Q = true
+      elseif (not Set or (Set and levels[4])) and (Reset and not levels[5]) then -- Reset/Clear on low
+        Q = false
+      end
+    end
+    return {Q,not Q},levels[3]
+  end,
+
+  ["mux"] = function(pos,levels)
+    return {levels[(levels[3] and 1 or 2)]}
+  end,
+  ["mux4to1"] = function(pos,levels)
+    return {levels[4-(levels[5] and 2 or 0)-(levels[6] and 1 or 0)]}
+  end,
+  ["demux"] = function(pos,levels)
+    local Q = {false,false}
+    Q[(levels[2] and 1 or 2)] = levels[1]
+    return {Q[1],Q[2]}
+  end,
+  ["demux1to4"] = function(pos,levels)
+    local out = 4-(levels[2] and 2 or 0)-(levels[3] and 1 or 0)
+    local Q = {false,false,false,false}
+    Q[out] = levels[1] or false
+    return Q
+  end,
+
+  ["halfadder"] = function(pos,levels)
+    return {levels[1] ~= levels[2],levels[1] and levels[2]}
+  end,
+  ["halfsubtractor"] = function(pos,levels)
+    return {levels[1] ~= levels[2],not levels[1] and levels[2]}
+  end,
+  ["fulladder"] = function(pos,levels)
+    return {(levels[1] ~= levels[2]) ~= levels[3],
+             levels[1] and levels[2] or levels[2] and levels[3] or levels[1] and levels[3]}
+  end,
+  ["fullsubtractor"] = function(pos,levels)
+    local D,B
+    if levels[2]~=levels[3] then D = not levels[1] else D = levels[1] end
+    if levels[1]==levels[2] and levels[3]==levels[1] then B = levels[1] else B = not levels[1] end
+    return {D,B}
+  end,
+
+  ["3statebufferhigh"] = function(pos,levels)
+    return {levels[2] and levels[1]}
+  end,
+  ["3statebufferhighinverting"] = function(pos,levels)
+    return {levels[2] and not levels[1]}
+  end,
+  ["3statebufferlow"] = function(pos,levels)
+    return {not levels[2] and levels[1]}
+  end,
+  ["3statebufferlowinverting"] = function(pos,levels)
+    return {not levels[2] and not levels[1]}
+  end,
+
+  ["randomizer"] = function(pos,levels,dt)
+    local connected,inputConnected,outputsConnected = isConnected(pos)
+    local roll,clk = self.netlist[pos].roll,self.netlist[pos].clk
+    if type(clk) == "string" then self.netlist[pos].clk = false self.netlist[pos].interval = nil clk = false end
+    local outputs  = self.netlist[pos].outputLevel
+    if not outputsConnected or not inputConnected then
+      return {false,false,false,false,false,false},false,0
+    end
+    if levels[1] and not clk then
+      local r = {}
+      outputs = {false,false,false,false,false,false}
+      for n = 1,6 do
+        if isOutputConnected(pos,n) then table.insert(r,n) end
+      end
+      roll = r[math.random(#r)]
+      outputs[roll] = true
+      clk = true
+    elseif not levels[1] and clk then
+      clk = false
+    end
+    return outputs,clk,roll
+  end,
+
+  ["switch"] = function(pos,levels)
+    if type(self.netlist[pos].on)=="nil" then self.netlist[pos].on = false end
+    local enable,on = isInputConnected(pos,1),self.netlist[pos].on
+    return {not enable and on or (levels[1] and on)}
+  end,
+  ["button"] = function(pos,levels,dt)
+    local enable,clk,interval,on = isInputConnected(pos,1),self.netlist[pos].clk,self.netlist[pos].interval,self.netlist[pos].on
+    if on then clk = clk + dt end
+    if clk >= interval then on,clk = false,0 end
+    return {not enable and on or (levels[1] and on)},clk,on
+  end,
+
+  ["and3"] = function(pos,levels)
+    return {levels[1] and levels[2] and levels[3]}
+  end,
+  ["or3"] = function(pos,levels)
+    return {levels[1] or levels[2] or levels[3]}
+  end,
+  ["nand3"] = function(pos,levels)
+    return {not (levels[1] and levels[2] and levels[3])}
+  end,
+  ["nor3"] = function(pos,levels)
+    return {not (levels[1] or levels[2] or levels[3])}
+  end,
+  ["xor3"] = function(pos,levels)
+    return {(levels[1] and not levels[2] and not levels[3]) or
+            (not levels[1] and levels[2] and not levels[3]) or
+            (not levels[1] and not levels[2] and levels[3]) or
+            (levels[1] and levels[2] and levels[3])}
+  end,
+  ["xnor3"] = function(pos,levels)
+    return {(levels[1] and levels[2] and not levels[3]) or
+            (levels[1] and not levels[2] and levels[3]) or
+            (not levels[1] and levels[2] and levels[3]) or
+            (not (levels[1] and levels[2] and levels[3]))}
+  end,
+
+  ["4bitshiftreg"] = function(pos,levels,dt)
+    -- levels[1] = Clock, levels[2] = Shift Left, levels[3]-[6] = P1-4,levels[7] = Shift Right,
+    -- levels[8]-[9] = S0/S1, levels[10] = Clear
+    local clk,risingEdge = self.netlist[pos].clk
+    local srOut = self.netlist[pos].outputLevel
+    local outputs = {srOut[1],srOut[2],srOut[3],srOut[4]}
+    if levels[10] then -- reset
+      outputs = {false,false,false,false}
+    end
+    if levels[1] and not clk then
+      risingEdge,clk = true,true
+    elseif not levels[1] and clk then
+      clk = false
+    end
+    if levels[8] and levels[9] and risingEdge then -- parallel mode
+      outputs = {levels[3],levels[4],levels[5],levels[6]}
+    elseif not levels[8] and levels[9] and risingEdge then
+      outputs = {outputs[2],outputs[3],outputs[4],levels[7]}
+    elseif levels[8] and not levels[9] and risingEdge then
+      outputs = {levels[2],outputs[1],outputs[2],outputs[3]}
+    end
+    return outputs,clk
+  end,
+  ["8bitshiftreg"] = function(pos,levels,dt)
+    -- levels[1] = Clock, levels[2] = Shift Left, levels[3]-[10] = P1-8, levels[11] = Shift Right,
+    -- levels[12]-[13] = S0/S1, levels[14] = Clear
+    local clk,risingEdge = self.netlist[pos].clk
+    local srOut = self.netlist[pos].outputLevel
+    local outputs = {srOut[1],srOut[2],srOut[3],srOut[4],srOut[5],srOut[6],srOut[7],srOut[8]}
+    if levels[14] then -- clear
+      outputs = {false,false,false,false,false,false,false,false}
+    end
+    if levels[1] and not clk and not (levels[12] and levels[13]) then
+      risingEdge,clk = true,true
+    elseif not levels[1] and clk and not (levels[12] and levels[13])then
+      clk = false
+    end
+    if levels[12] and levels[13] then -- parallel mode
+      outputs = {levels[3],levels[4],levels[5],levels[6],levels[7],levels[8],levels[9],levels[10]}
+    elseif not levels[12] and levels[13] and risingEdge then
+      outputs = {outputs[2],outputs[3],outputs[4],outputs[5],outputs[6],outputs[7],outputs[8],levels[11]}
+    elseif levels[12] and not levels[13] and risingEdge then
+      outputs = {levels[2],outputs[1],outputs[2],outputs[3],outputs[4],outputs[5],outputs[6],outputs[7]}
+    end
+    return outputs,clk
+  end,
+
+  ["4to2encoder"] = function(pos,levels)
+    if not SUI.table.contains(levels,true) then return self.netlist[pos].outputLevel end
+    return encoder(levels,4,2)
+  end,
+  ["8to3encoder"] = function(pos,levels)
+    if not SUI.table.contains(levels,true) then return self.netlist[pos].outputLevel end
+    return encoder(levels,8,3)
+  end,
+  ["16to4encoder"] = function(pos,levels)
+    if not SUI.table.contains(levels,true) then return self.netlist[pos].outputLevel end
+    return encoder(levels,16,4)
+  end,
+  ["2to4decoder"] = function(pos,levels)
+    return decoder(levels,4,pos)
+  end,
+  ["3to8decoder"] = function(pos,levels)
+    return decoder(levels,8,pos)
+  end,
+  ["4to16decoder"] = function(pos,levels)
+    return decoder(levels,16,pos)
+  end,
+
+  ["timer"] = function(pos,levels,dt)
+    if not isOutputConnected(pos,1) then return {true},false,0 end
+    -- levels[1],[2],[3] = Enable,Reset,Pause
+    local clk,timer,interval,Q = self.netlist[pos].clk,self.netlist[pos].timer,self.netlist[pos].interval,self.netlist[pos].outputLevel[1]
+    local EC = isInputConnected(pos,1)
+    if (not EC or levels[1]) and not levels[2] and not levels[3] then
+      timer = timer + dt
+      if clk then Q,clk = true,false end
+    elseif (EC and not levels[1]) or levels[2] then
+      Q,clk,timer = false,true,0
+    end
+    if timer >= interval then
+      Q,timer = not self.netlist[pos].outputLevel[1],timer - interval
+    end
+    return {Q},clk,timer
+  end,
+  ["countdowntimer"] = function(pos,levels,dt)
+    local timer,interval = self.netlist[pos].timer,self.netlist[pos].interval
+    if levels[1] then
+      timer = interval
+    elseif timer > 0 then
+      timer = math.max(timer - dt,0)
+    end
+    return {timer > 0},timer
+  end,
+  ["delay"] = function(pos,levels)
+    local queue,index = self.netlist[pos].queue,self.netlist[pos].index
+    local outputLevel = queue:sub(index,index) == "1"
+    if index > self.netlist[pos].queueSize then
+      self.netlist[pos].index,index = 1,1
+    end
+    if outputLevel ~= levels[1] then
+      queue = table.concat({queue:sub(1,index-1),levels[1] and "1" or "0",queue:sub(index+1)})
+    end
+    local newIndex = index % self.netlist[pos].queueSize + 1
+    return {outputLevel},newIndex,queue
+  end,
+  ["edgedetector"] = function(pos,levels,dt)
+    local clk,pulse = self.netlist[pos].clk,self.netlist[pos].pulse
+    if levels[1] ~= clk then
+      clk = levels[1]
+      return {not levels[1],levels[1]},clk,0
+    elseif self.netlist[pos].pulse < 0.05 then
+      pulse = pulse + dt
+      return {self.netlist[pos].outputLevel[1],self.netlist[pos].outputLevel[2]},clk,pulse
+    else
+      return {false,false},clk,0.05
+    end
+  end,
+
+  ["16x4memory"] = function(pos,levels)
+    -- levels[1],[2],[3],[4] = D4-D1 Input
+    -- levels[5] = Chip Select,levels[6-9] = Address A4-A1,levels[10] = Read/Write
+    if not levels[5] then return {false,false,false,false} end
+    local address = (levels[6] and 8 or 0) + (levels[7] and 4 or 0) + (levels[8] and 2 or 0) + (levels[9] and 1 or 0) + 1
+    if not levels[10] then
+      return self.netlist[pos].memory[address]
+    else
+      return {false,false,false,false},address,{levels[1],levels[2],levels[3],levels[4]}
+    end
+  end,
+
+  ["hexdisplay"] = function(pos,levels)
+    local frame = "blank"
+    if not (isInputConnected(pos,5) and not levels[5]) then
+      frame = (levels[1] and 1 or 0)+(levels[2] and 2 or 0)+(levels[3] and 4 or 0)+(levels[4] and 8 or 0)
+    end
+    self.netlist[pos].clk = nil
+    return {},frame
+  end,
+
+  ["4bitsynccounter"] = function(pos,levels)
+    -- levels[1],[2] = Up, Down
+    -- levels[3] = Set to levels[4-7]
+    -- levels[8/9] = Set Min/Max
+    local value = self.netlist[pos].value or 0
+    local clk = self.netlist[pos].clk
+    local min, max = self.netlist[pos].min, self.netlist[pos].max
+    local outputs = self.netlist[pos].outputLevel
+    local cout,bout = outputs[5],outputs[6]
+    if levels[8] and not levels[9] then
+      -- min = 0 to 14/max-1
+      min = (levels[4] and 8 or 0)+(levels[5] and 4 or 0)+(levels[6] and 2 or 0)+(levels[7] and 1 or 0)
+      min = math.min(min,max-1)
+      cout,bout = false,false
+      if value < min then value = min end
+    elseif levels[9] and not levels[8] then
+      -- max == 1/min+1 to 15
+      max = (levels[4] and 8 or 0)+(levels[5] and 4 or 0)+(levels[6] and 2 or 0)+(levels[7] and 1 or 0)
+      max = math.max(min+1,max)
+      cout,bout = false,false
+      if value > max then value = max end
+    end
+    if levels[3] then
+      value = (levels[4] and 8 or 0)+(levels[5] and 4 or 0)+(levels[6] and 2 or 0)+(levels[7] and 1 or 0)
+      if value < min then
+        value = min
+      elseif value > max then
+        value = max
+      end
+      outputs = bits(value+1,4)
+      cout,bout = false,false
+    elseif levels[1] and not clk then
+      value = value + (levels[2] and -1 or 1)
+      if value < min then
+        value,bout,cout = max,true,false
+      elseif value > max then
+        value,bout,cout = min,false,true
+      else
+        cout,bout = false,false
+      end
+      clk = true
+      outputs = bits(value+1,4)
+    elseif not levels[1] and clk then
+      clk = false
+      cout,bout = false,false
+    end
+    return {outputs[1],outputs[2],outputs[3],outputs[4],cout,bout},clk,value,min,max
+  end,
+
+  ["4bitALU"] = function(pos,levels) -- '74181' chip
+    --[[
+     ALU Input Nodes      ALU Output Nodes
+      1-4  : A0-A3         1-4 : F0-F3
+      5-8  : B0-B3         5   : A = B
+      9    : M             6   : Generate
+      10-13: S3-S0         7   : Propagate
+      14   : Cn            8   : Cn+4
+    --]]
+    local a0,a1,a2,a3 = levels[1],levels[2],levels[3],levels[4]
+    local b0,b1,b2,b3 = levels[5],levels[6],levels[7],levels[8]
+    local mp = not levels[9]
+    local s0,s1,s2,s3 = levels[10],levels[11],levels[12],levels[13]
+    local cp = not levels[14]
+
+    local ap0 = not(a0 or (b0 and s0) or (s1 and not b0))
+    local bp0 = not(((not b0) and s2 and a0) or (a0 and b0 and s3))
+    local ap1 = not(a1 or (b1 and s0) or (s1 and not b1))
+    local bp1 = not(((not b1) and s2 and a1) or (a1 and b1 and s3))
+    local ap2 = not(a2 or (b2 and s0) or (s1 and not b2))
+    local bp2 = not(((not b2) and s2 and a2) or (a2 and b2 and s3))
+    local ap3 = not(a3 or (b3 and s0) or (s1 and not b3))
+    local bp3 = not(((not b3) and s2 and a3) or (a3 and b3 and s3))
+
+    local fp0 = not(cp and mp) ~= ((not ap0) and bp0)
+    local fp1 = (not((mp and ap0) or (mp and bp0 and cp))) ~= ((not ap1) and bp1)
+    local fp2 = (not((mp and ap1) or (mp and ap0 and bp1) or (mp and cp and bp0 and bp1))) ~= ((not ap2) and bp2)
+    local fp3 = (not((mp and ap2) or (mp and ap1 and bp2) or (mp and ap0 and bp1 and bp2) or (mp and cp and bp0 and bp1 and bp2))) ~= ((not ap3) and bp3)
+
+    local aeqb = fp0 and fp1 and fp2 and fp3
+    local pp = not(bp0 and bp1 and bp2 and bp3)
+    local gp = not((ap0 and bp1 and bp2 and bp3) or (ap1 and bp2 and bp3) or (ap2 and bp3) or ap3)
+    local cn4 = gp and not(cp and bp0 and bp1 and bp2 and bp3)
+
+    local S = (levels[13] and 1 or 0)+(levels[12] and 2 or 0)+(levels[11] and 4 or 0)+(levels[10] and 8 or 0)
+
+    return {fp0,fp1,fp2,fp3,aeqb,gp,pp,cn4},S.."."..(levels[9] and 0 or (cp and 1 or 2))
+  end,
+
+  ["4bitComparator"] = function(pos,levels)
+    for c = 4,1,-1 do
+      if levels[c] ~= levels[c+4] then
+        return {levels[c],false,not levels[c]}
+      end
+    end
+    if not(levels[9] or levels[10] or levels[11]) then return {false,true,false} end
+    return {levels[9],levels[10],levels[11]}
+  end,
+
+  ["bcddisplay"] = function(pos,levels)
+    -- levels[1] - [17] = 1 > 65536, levels[18] = two's complement
+    -- Neg  65536 32768/16384/8192/4096  2048/1024/512/256  128/64/32/16  8/4/2/1
+    local decimal = 0
+    if not levels[25] then
+      for i = 1,24 do
+        decimal = decimal + (levels[i] and 2^(i-1) or 0)
+      end
+      if decimal > 9999999 then decimal = "  Error" else decimal = string.format("%7d",decimal) end
+    else
+      local connected = false
+      for i = 24,1,-1 do
+        connected, neg = connected or (isInputConnected(pos,i) and i or false),false
+        if connected and i ~= connected then
+          if levels[connected] then -- negative
+            decimal = decimal - (not levels[i] and (2^(i-1)) or 0)
+          else
+            decimal = decimal + (levels[i] and (2^(i-1)) or 0)
+          end
+        end
+      end
+      if connected and connected > 1 and levels[connected] then decimal = decimal - 1 end
+      if decimal < -999999 or not connected or connected == 1 then decimal = " -Error" else decimal = string.format("%7d",decimal) end
+    end
+    local _,_,outs = isConnected(pos)
+    local outputLevels = {false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false}
+    if outs then
+      for n = 6,0,-1 do
+        local digit = decimal:sub(n+1,n+1)
+        if tonumber(digit) or digit == " " then
+          digit = tonumber(digit) or 10
+        elseif digit == "-" then
+          digit = 11
+        elseif digit == "E" then
+          digit = 12
+        elseif digit == "r" then
+          digit = 13
+        elseif digit == "o" then
+          digit = 14
+        end
+        -- outputs 1 to 28
+        outputLevels[25-(n*4)] = digit%2 == 1
+        outputLevels[26-(n*4)] = digit%4 > 1
+        outputLevels[27-(n*4)] = digit%8 > 3
+        outputLevels[28-(n*4)] = digit%16 > 7
+      end
+    end
+    return outputLevels,decimal
+  end,
+
+  ["4bitCLA"] = function(pos,levels)  -- '74182' chip - unused
+    local Cn = levels[1]
+    local P0,P1,P2,P3 = levels[2],levels[3],levels[4],levels[5]
+    local G0,G1,G2,G3 = levels[6],levels[7],levels[8],levels[9]
+
+    local PG = not (P3 and P2 and P1 and P0)
+    local GG = not (G3 or P3 and G2 or P3 and P2 and G1 or P3 and P2 and P1 and G0)
+
+    local CnX = ((P0 and G0) or (Cn and G0))
+    local CnY = ((P1 and G1) or (P0 and G0 and G1) or (Cn and G0 and G1))
+    local CnZ = ((P2 and G2) or (P1 and G1 and G2) or (P0 and G0 and G1 and G2) or (Cn and G0 and G1 and G2))
+    
+    local Cnx = G0 and (P0 or Cn)
+    local CnY = G1 and (P1 or CnX)
+    local CnZ = G2 and (P2 or CnY)
+    return {PG,GG,CnX,CnY,CnZ}
+  end
+}
+
+function netlistCalculation(dt)
+  local computed = {}
+
+  for pos in pairs(self.netlist) do
+    local name = self.netlist[pos].name
+    if _GATES[name] then
+      computed[pos] = {_GATES[name](pos,getInputLevels(pos),dt)}
+    else
+      --sb.logInfo("logicgates.lua: Couldn't find logics for "..name..".")
+    end
+  end
+
+  for pos in pairs(computed) do
+    local name = self.netlist[pos].name
+    local newOutputLevels,v1,v2,v3,v4 = table.unpack(computed[pos])
+    self.netlist[pos].outputLevel = newOutputLevels
+
+    local outputPins = self.netlist[pos].outputPins
+    for pin in ipairs(outputPins) do
+      self.pins[outputPins[pin]].level = newOutputLevels[pin]
+    end
+
+    if component[name].special then
+      if name == "randomizer" then
+        self.netlist[pos].clk,self.netlist[pos].roll = v1,v2
+      elseif name == "delay" then
+        self.netlist[pos].index = v1
+        if v2 then self.netlist[pos].queue = v2 end
+      elseif name == "timer" then
+        self.netlist[pos].clk = v1
+        self.netlist[pos].timer = v2
+      elseif name == "countdowntimer" then
+        self.netlist[pos].timer = v1
+      elseif name == "edgedetector" then
+        self.netlist[pos].clk = v1
+        self.netlist[pos].pulse = v2
+      elseif name == "16x4memory" then
+        if v1 then self.netlist[pos].memory[v1] = v2 end
+      elseif name == "hexdisplay" then
+        self.netlist[pos].frame = v1
+      elseif name == "bcddisplay" then
+        self.netlist[pos].decimal = v1
+        self.netlist[pos].enabled = v2
+      elseif name == "4bitsynccounter" then
+        self.netlist[pos].clk = v1
+        self.netlist[pos].value = v2
+        self.netlist[pos].min = v3
+        self.netlist[pos].max = v4
+      elseif name == "4bitALU" then
+        self.netlist[pos].func = v1
+      end
+    elseif type(v1) ~= "nil" then
+      self.netlist[pos].clk = v1
+      if type(v2) ~= "nil" then self.netlist[pos].on = v2 end
+    end
+  end
+end
+
+function getInputLevels(pos)
+  local inputPins,levels = self.netlist[pos].inputPins,{}
+  for i in ipairs(inputPins) do
+    -- self.pins[inputPins[i]] = {"node":"input","num":1,"level":false,"connections":{from={"1,10":1}},"OC":{"1,10":true},}
+    local level = false
+    local OC = self.pins[inputPins[i]].OC
+    local live = false
+    for connection in pairs(OC) do
+      if not self.pins[connection] then
+        OC[connection] = nil
+      elseif self.pins[connection].level then
+        live = true
+        level = level or live
+      end
+    end
+    self.pins[inputPins[i]].level = level
+    self.netlist[pos].inputLevel[i] = level
+    levels[i] = level
+  end
+  return levels
+end
+
+function isInputConnected(pos,node)
+  local inputPin = self.netlist[pos].inputPins[node]
+  return next(self.pins[inputPin].connections.from)
+end
+
+function isOutputConnected(pos,node)
+  local outputPin = self.netlist[pos].outputPins[node]
+  return next(self.pins[outputPin].connections.to)
+end
+
+function isConnected(pos)
+  local inputs,outputs
+  local inputPins = self.netlist[pos].inputPins
+  for i in ipairs(inputPins) do
+    if next(self.pins[inputPins[i]].connections.from) then inputs = true break end
+  end
+  local outputPins = self.netlist[pos].outputPins
+  for o in ipairs(outputPins) do
+    if next(self.pins[outputPins[o]].connections.to) then outputs = true break end
+  end
+  return (inputs or outputs),inputs,outputs
+end
+
+function encoder(levels,ni,no)
+  return bits(high(levels,ni),no)
+end
+
+function decoder(levels,no,pos)
+  local outputs = {}
+  for i = 1,no do outputs[i] = false end
+  if isInputConnected(pos,#levels) and not levels[#levels] then return outputs end -- enable connected.false
+  local r = 0
+  for i = 1,#levels-1 do
+    r = r | (levels[i] and 2^(i-1) or 0)
+  end
+  outputs[r+1] = true
+  return outputs
+end
+
+function high(v,x)
+  for i = x,1,-1 do
+    if v[i] then return i end
+  end
+  return 0
+end
+
+function bits(v,n)
+  local r = {}
+  for i=1,n do
+    r[i] = 0 < v-1 & (2^(i-1))
+  end
+  return r
+end
+
+function numberToBits(number,width)
+  -- least significant bit first
+  local width = width or 4
+  local bits = {}
+  local number,rem = number
+  for i=1,width do
+    number,rem = math.modf(number/2)
+    bits[i] = rem>=0.5
+  end
+  return bits
+end
+
+function bitsToNumber(bits,width)
+  local width = width or #bits
+  local number, n = 0, 1
+  for i=1,#bits do
+    if bits[i] then number = number + n end
+    n=n*2
+  end
+  return number
+end
+
+function reverseBits(bits)
+  local r = {}
+  for i=1,#bits do
+    r[#bits-i+1] = bits[i]
+  end
+  return r
+end
+
+function matchCategory(check,wanted)
+  if wanted == "(All)" or check == wanted then
+    return true
+  elseif check:sub(1,wanted:len()+1) == wanted.."/" then
+    return true
+  end
+  return false
+end
+
+function possibleCode()
+  local _0,_1 = false,true
+  -- encoding table: 1   2   3   4 | 5   6   7   8 | 9  10  11  12  13  14  15  16
+  local _enctbl = {{_0, _1, _0, _1, _0, _1, _0, _1, _0, _1, _0, _1, _0, _1, _0, _1}, -- 1
+                   {_0, _0, _1, _1, _0, _0, _1, _1, _0, _0, _1, _1, _0, _0, _1, _1}, -- 2
+                   {_0, _0, _0, _0, _1, _1, _1, _1, _0, _0, _0, _0, _1, _1, _1, _1}, -- 3
+                   {_0, _0, _0, _0, _0, _0, _0, _0, _1, _1, _1, _1, _1, _1, _1, _1}} -- 4
+
+  local encode = function (dec)
+  for i = #dec,1,-1 do
+    if dec[i] then
+      local r = {}
+      if #dec > 1 then r[1] = _enctbl[1][i] end
+      if #dec > 2 then r[2] = _enctbl[2][i] end
+      if #dec > 4 then r[3] = _enctbl[3][i] end
+      if #dec > 8 then r[3] = _enctbl[3][i] end
+      return r
+    end
+  end
+  return ({ [4]  = {_0,_0},
+            [8]  = {_0,_0,_0},
+            [16] = {_0,_0,_0,_0}
+         })[#dec]
+  end
+
+  local decode = function (enc)
+  local l,n,r = math.floor(2^#enc),0,{}
+  for i=1,#enc do n = n + (enc[i] and math.floor(2^(i-1)) or 0) end
+    n = n+1
+    for i=1,l do r[i] = i == n end
+    return r
+  end
+end

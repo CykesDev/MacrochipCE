@@ -1,0 +1,9 @@
+{
+  "frameGrid" : {
+    "size" : [9, 9],
+    "dimensions" : [4, 1],
+    "names" : [
+      [ "default", "hover", "selected", "selectedHover" ]
+    ]
+  }
+}

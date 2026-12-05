@@ -1,0 +1,43 @@
+{
+  "objectName" : "foundrynor",
+  "colonyTags" : ["foundry","wired"],
+  "rarity" : "Common",
+  "description" : "A 'NOR' logic gate. Requires both inputs to be 'off' to work.",
+  "shortdescription" : "Foundry NOR Gate",
+  "race" : "generic",
+
+  "category" : "wire",
+  "price" : 100,
+
+  "floranDescription" : "An 'NOR' ssswitch. Requires both inputs to be 'off' to work.",
+  "glitchDescription" : "Pleased. An 'NOR' logic gate. Requires both inputs to be 'off' to work.",
+
+  "inventoryIcon" : "foundrynor.png:default.1",
+  "orientations" : [
+    {
+      "image" : "foundrynor.png:<color>.off",
+      "imagePosition" : [-8, -8],
+
+      "spaceScan" : 0.1,
+      "anchors" : [ "background" ],
+
+      "direction" : "right"
+    }
+  ],
+
+  "scripts" : [ "/objects/wired/logic/logic.lua" ],
+  "scriptDelta" : 1,
+
+  "animation" : "/objects/wired/logic/logic.animation",
+
+  "animationParts" : {
+    "switch" : "foundrynor.png"
+  },
+  "animationPosition" : [-8, -8],
+
+  "inputNodes" : [ [-1, -1], [-1, 0] ],
+  "outputNodes" : [ [0, -1] ],
+
+  "gates" : 2,
+  "truthtable" : [ [ true, false ], [ false, false ] ]
+}
