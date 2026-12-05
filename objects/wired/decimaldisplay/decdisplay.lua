@@ -1,9 +1,7 @@
 function init(args)
-  if not storage.color then
-    storage.color = 1
-  end
-  object.setInteractive(not object.isInputNodeConnected(0) and not object.isInputNodeConnected(1) and
-      not object.isInputNodeConnected(2) and not object.isInputNodeConnected(3) and not object.isInputNodeConnected(4))
+  storage.color = storage.color or 1
+  setColor(storage.color)
+  object.setInteractive(true) -- colour can always be cycled by hand
   self.currentDisplay = table.concat({i(3),i(2),i(1),i(0)})
   setDisplay()
 end
@@ -28,8 +26,6 @@ end
 
 
 function onNodeConnectionChange(args)
-  object.setInteractive(not object.isInputNodeConnected(0) and not object.isInputNodeConnected(1) and
-      not object.isInputNodeConnected(2) and not object.isInputNodeConnected(3))
   self.currentDisplay = table.concat({i(3),i(2),i(1),i(0)})
   setDisplay()
 end
@@ -39,8 +35,11 @@ function onInputNodeChange(args)
   setDisplay()
 end
 
+-- The fifth input is Enable: when it is wired and low, the display is off.
+-- When it is not wired, the display is always on.
 function setDisplay()
-  animator.setAnimationState("displayState",self.currentDisplay)
+  local enabled = not object.isInputNodeConnected(4) or object.getInputNodeLevel(4)
+  animator.setAnimationState("displayState", enabled and self.currentDisplay or "off")
 end
 
 function i(node)

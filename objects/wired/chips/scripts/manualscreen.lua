@@ -503,14 +503,15 @@ function initManual(page,previous)
       { text = "^shadow;Arithmetic Logic Unit",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;The 4-bit ALU performs operations on\n"..
-               "its two 4-bit Input 'nibbles,' ^#6868c9;A^white; and B^white;.\n"..
-               "The operation used is decided by the\n"..
-               "state of its ^#6868c9;Select (S0-S3)^white; and its\n"..
-               "^#6868c9;Carry-in (Cn)^white; Inputs.\n"..
-               "Refer to the table on left. The table\n"..
-               "uses logic notation - an overscore is\n"..
-               "'Not', + is 'And', whilst a + symbol\n"..
-               "within a circle represents 'Or'.",
+               "its two 4-bit Inputs, ^#6868c9;A^white; and ^#6868c9;B^white;.\n"..
+               "The operation is chosen by its\n"..
+               "^#6868c9;Select (S3 to S0)^white; Inputs, top to bottom,\n"..
+               "and its ^#6868c9;Carry-in (Cn)^white; Input.\n"..
+               "See the table on the left. In its\n"..
+               "notation, an overscore means 'Not',\n"..
+               "+ means 'Or', letters side by side\n"..
+               "(AB) mean 'And', and a circled +\n"..
+               "means 'Exclusive Or'.",
                pos = {217+w,112+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 },
       { text = "^shadow;A3\nto\nA0\n\nB3\nto\nB0",
                pos = {239+w,167+h}, hAnchor = "right", vAnchor = "mid", size = 10, color = "#6868c9", zLevel = 2 },

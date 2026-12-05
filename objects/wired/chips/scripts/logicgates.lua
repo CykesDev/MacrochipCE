@@ -457,7 +457,7 @@ local _GATES = {
     local a0,a1,a2,a3 = levels[1],levels[2],levels[3],levels[4]
     local b0,b1,b2,b3 = levels[5],levels[6],levels[7],levels[8]
     local mp = not levels[9]
-    local s0,s1,s2,s3 = levels[10],levels[11],levels[12],levels[13]
+    local s0,s1,s2,s3 = levels[13],levels[12],levels[11],levels[10] -- pin 10 = S3 (MSB), pin 13 = S0 (LSB)
     local cp = not levels[14]
 
     local ap0 = not(a0 or (b0 and s0) or (s1 and not b0))

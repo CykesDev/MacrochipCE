@@ -36,7 +36,7 @@ _GATE = {
     local a0,a1,a2,a3 = levels[1],levels[2],levels[3],levels[4]
     local b0,b1,b2,b3 = levels[5],levels[6],levels[7],levels[8]
     local mp = not levels[9]
-    local s0,s1,s2,s3 = levels[10],levels[11],levels[12],levels[13]
+    local s0,s1,s2,s3 = levels[13],levels[12],levels[11],levels[10] -- pin 10 = S3 (MSB), pin 13 = S0 (LSB)
     local cp = not levels[14]
     
     local ap0 = not(a0 or (b0 and s0) or (s1 and not b0))
@@ -58,7 +58,7 @@ _GATE = {
     local gp = not((ap0 and bp1 and bp2 and bp3) or (ap1 and bp2 and bp3) or (ap2 and bp3) or ap3)
     local cn4 = not(gp and not(cp and bp0 and bp1 and bp2 and bp3))
     
-    return {fp0,fp1,fp2,fp3,aeqb,pp,gp,cn4},S.."."..(levels[9] and 0 or (cp and 1 or 2)
+    return {fp0,fp1,fp2,fp3,aeqb,pp,gp,cn4},S.."."..(levels[9] and 0 or (cp and 1 or 2))
   end
 }
 
@@ -335,28 +335,4 @@ ALU = {
             end
       }
   }
-}
-
-_GATE = {
-  ["4bitALU"] = function(pos,levels)
-    local Abits = {levels[1],levels[2],levels[3],levels[4]}
-    local A = (levels[1] and 1 or 0)+(levels[2] and 2 or 0)+(levels[3] and 4 or 0)+(levels[4] and 8 or 0)
-    local Bbits = {levels[5],levels[6],levels[7],levels[8]}
-    local B = (levels[5] and 1 or 0)+(levels[6] and 2 or 0)+(levels[7] and 4 or 0)+(levels[8] and 8 or 0)
-    local M = levels[9]
-    local S = (levels[13] and 1 or 0)+(levels[12] and 2 or 0)+(levels[11] and 4 or 0)+(levels[10] and 8 or 0)
-    local Cin = levels[14] and 1 or 0
-    local result = ALU.select[S][M and 1 or Cin](A,B,Abits,Bbits)
-    if type(result) ~= "table" then
-      if Cin == 1 and S == 3 then
-        result = {false,false,false,false,true,false,false}
-      else
-        result = ALU.numberToBits(result+Cin)
-      end
-    end
-  
-    if #result == 4 then result[5],result[6],result[7] = false,false,false end
-    if not(result[1] or result[2] or result[3] or result[4] or result[6] or result[7]) then result[5] = true end
-    return result,S.."."..(M and 0 or Cin+1)
-  end
 }
