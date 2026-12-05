@@ -100,8 +100,18 @@ function init()
   camoflague()
 end
 
+-- Sleep: once a whole tick changes nothing, the circuit has settled and every
+-- later tick would compute the same result, so evaluation stops until
+-- something outside the circuit changes (a main input, or an edit).
+-- Chips that read remote inputs stay awake, since those have no wake signal.
+function wake()
+  self.awake = true
+end
+
 function update(dt)
-  calcNetlist(dt)
+  if self.awake ~= false then
+    calcNetlist(dt)
+  end
 end
 
 function die()
@@ -199,6 +209,16 @@ end
 
 function onInputNodeChange(args)
   self.mainInputs[args.node+1]=args.level
+  wake()
+end
+
+function usesRemoteInputs()
+  for _, part in pairs(self.netlist or {}) do
+    if part.name == "remoteinput" or part.name == "multiremoteinput" then
+      return true
+    end
+  end
+  return false
 end
 
 function saveData(data)
@@ -222,6 +242,7 @@ function saveData(data)
     setMacrochipAnim()
     camoflague()
   end
+  wake()
 end
 
 function uploadData(init)
@@ -246,7 +267,13 @@ function calcNetlist(dt)
     self.mainOutputs[o] = false
   end
   self.ROutsUsed = {}
-  netlistCalculation(dt)
+  local previousOutputs = self.lastMainOutputs or {}
+  local changed = netlistCalculation(dt)
+  for o = 1,#self.mainOutputs do
+    if self.mainOutputs[o] ~= previousOutputs[o] then changed = true end
+  end
+  self.lastMainOutputs = {table.unpack(self.mainOutputs)}
+  self.awake = changed or usesRemoteInputs()
   self.remotesChanged = false
   for o = 1,#self.mainOutputs do
     object.setOutputNodeLevel(o-1,self.mainOutputs[o])

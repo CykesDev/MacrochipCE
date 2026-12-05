@@ -563,62 +563,92 @@ local _GATES = {
   end
 }
 
+-- Compare two values by content (scalars directly, tables key by key).
+local function sameValue(a, b)
+  if a == b then return true end
+  if type(a) ~= "table" or type(b) ~= "table" then return false end
+  for k, v in pairs(a) do
+    if not sameValue(v, b[k]) then return false end
+  end
+  for k in pairs(b) do
+    if a[k] == nil then return false end
+  end
+  return true
+end
+
+-- Evaluates every component once. All components read the pin levels left by
+-- the previous tick, then all write their results, so the circuit updates
+-- synchronously. Returns true if anything in the circuit changed this tick:
+-- an output level, a pin level, or any state a component keeps between ticks.
+-- A tick with no change means the circuit has settled (see calcNetlist).
 function netlistCalculation(dt)
   local computed = {}
+  local changed = false
 
   for pos in pairs(self.netlist) do
     local name = self.netlist[pos].name
     if _GATES[name] then
       computed[pos] = {_GATES[name](pos,getInputLevels(pos),dt)}
-    else
-      --sb.logInfo("logicgates.lua: Couldn't find logics for "..name..".")
     end
   end
 
   for pos in pairs(computed) do
-    local name = self.netlist[pos].name
+    local part = self.netlist[pos]
+    local name = part.name
     local newOutputLevels,v1,v2,v3,v4 = table.unpack(computed[pos])
-    self.netlist[pos].outputLevel = newOutputLevels
 
-    local outputPins = self.netlist[pos].outputPins
+    local function set(field, value)
+      if not sameValue(part[field], value) then changed = true end
+      part[field] = value
+    end
+
+    set("outputLevel", newOutputLevels)
+
+    local outputPins = part.outputPins
     for pin in ipairs(outputPins) do
-      self.pins[outputPins[pin]].level = newOutputLevels[pin]
+      local level = newOutputLevels and newOutputLevels[pin]
+      if self.pins[outputPins[pin]].level ~= level then changed = true end
+      self.pins[outputPins[pin]].level = level
     end
 
     if component[name].special then
       if name == "randomizer" then
-        self.netlist[pos].clk,self.netlist[pos].roll = v1,v2
+        set("clk", v1); set("roll", v2)
       elseif name == "delay" then
-        self.netlist[pos].index = v1
-        if v2 then self.netlist[pos].queue = v2 end
+        -- the read position moves every tick even when nothing is in flight,
+        -- so it does not count as a change; a queue holding both 0s and 1s
+        -- still has a signal travelling through it, so that does
+        part.index = v1
+        if v2 then set("queue", v2) end
+        local queue = part.queue or ""
+        if queue:find("1", 1, true) and queue:find("0", 1, true) then changed = true end
       elseif name == "timer" then
-        self.netlist[pos].clk = v1
-        self.netlist[pos].timer = v2
+        set("clk", v1); set("timer", v2)
       elseif name == "countdowntimer" then
-        self.netlist[pos].timer = v1
+        set("timer", v1)
       elseif name == "edgedetector" then
-        self.netlist[pos].clk = v1
-        self.netlist[pos].pulse = v2
+        set("clk", v1); set("pulse", v2)
       elseif name == "16x4memory" then
-        if v1 then self.netlist[pos].memory[v1] = v2 end
+        if v1 then
+          if part.memory[v1] ~= v2 then changed = true end
+          part.memory[v1] = v2
+        end
       elseif name == "hexdisplay" then
-        self.netlist[pos].frame = v1
+        set("frame", v1)
       elseif name == "bcddisplay" then
-        self.netlist[pos].decimal = v1
-        self.netlist[pos].enabled = v2
+        set("decimal", v1); set("enabled", v2)
       elseif name == "4bitsynccounter" then
-        self.netlist[pos].clk = v1
-        self.netlist[pos].value = v2
-        self.netlist[pos].min = v3
-        self.netlist[pos].max = v4
+        set("clk", v1); set("value", v2); set("min", v3); set("max", v4)
       elseif name == "4bitALU" then
-        self.netlist[pos].func = v1
+        set("func", v1)
       end
     elseif type(v1) ~= "nil" then
-      self.netlist[pos].clk = v1
-      if type(v2) ~= "nil" then self.netlist[pos].on = v2 end
+      set("clk", v1)
+      if type(v2) ~= "nil" then set("on", v2) end
     end
   end
+
+  return changed
 end
 
 function getInputLevels(pos)

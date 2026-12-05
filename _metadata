@@ -1,0 +1,9 @@
+{
+  "name" : "MacrochipCommunityEdition",
+  "friendlyName" : "Macrochip: Community Edition",
+  "author" : "EmpathicEye",
+  "version" : "0.1.0",
+  "priority" : 100,
+  "description" : "A community-maintained spiritual successor to Storm_UK's Macrochip. Build virtual circuits inside Macrochips, now with bug fixes and more tools to come. Replaces Macrochip and the Macrochip Patch; do not run them together.",
+  "requires" : []
+}
