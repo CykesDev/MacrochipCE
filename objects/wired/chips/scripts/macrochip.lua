@@ -8,7 +8,18 @@ require "/objects/wired/chips/scripts/remotenodes.lua"
 require "/objects/wired/chips/scripts/logicgates.lua"
 require "/objects/wired/chips/scripts/pins.lua"
 
+-- Reads a setting from /macrochipce.config, falling back to a default if the
+-- file or the setting is missing.
+function getSetting(name, default)
+  local ok, settings = pcall(root.assetJson, "/macrochipce.config")
+  if ok and type(settings) == "table" and settings[name] ~= nil then
+    return settings[name]
+  end
+  return default
+end
+
 function init()
+  self.sleepEnabled = getSetting("sleepEnabled", false)
   self.pos = table.concat({math.floor(object.position()[1]),",",math.floor(object.position()[2])})
   object.setUniqueId("MChip"..self.pos)
   --sb.logInfo(object.uniqueId())
@@ -100,10 +111,11 @@ function init()
   camoflague()
 end
 
--- Sleep: once a whole tick changes nothing, the circuit has settled and every
--- later tick would compute the same result, so evaluation stops until
--- something outside the circuit changes (a main input, or an edit).
--- Chips that read remote inputs stay awake, since those have no wake signal.
+-- Sleep (experimental, off unless "sleepEnabled" is true in macrochipce.config):
+-- once a whole tick changes nothing, the circuit has settled and every later
+-- tick would compute the same result, so evaluation stops until something
+-- outside the circuit changes (a main input, or an edit). Chips that read
+-- remote inputs stay awake, since those have no wake signal.
 function wake()
   self.awake = true
 end
@@ -273,7 +285,7 @@ function calcNetlist(dt)
     if self.mainOutputs[o] ~= previousOutputs[o] then changed = true end
   end
   self.lastMainOutputs = {table.unpack(self.mainOutputs)}
-  self.awake = changed or usesRemoteInputs()
+  self.awake = (not self.sleepEnabled) or changed or usesRemoteInputs()
   self.remotesChanged = false
   for o = 1,#self.mainOutputs do
     object.setOutputNodeLevel(o-1,self.mainOutputs[o])

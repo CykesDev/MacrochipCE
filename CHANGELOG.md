@@ -23,7 +23,8 @@ Experimental (under evaluation, not yet tested in game):
   (no output, pin, timer, counter or in-flight delay), the chip stops
   re-evaluating until a main input changes or the circuit is edited. Chips
   that use remote inputs stay awake, since remote inputs have no wake signal.
-  Circuit behaviour is unchanged.
+  Circuit behaviour is unchanged. Off by default; turn it on with
+  `"sleepEnabled" : true` in `macrochipce.config`.
 
 Other:
 - Renamed to Macrochip: Community Edition.

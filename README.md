@@ -11,9 +11,18 @@ original. It works on its own and does not require any other mod.
 
 - **Bug fixes** for the 4-bit ALU, its manual page, and the decimal and
   hexadecimal displays. See `CHANGELOG.md`.
-- **Experimental, under evaluation:** chips that stop re-evaluating once their
-  circuit has settled, to reduce CPU use. Not yet tested in game; it may change
-  or be removed before release.
+- **Experimental, under evaluation, off by default:** chips that stop
+  re-evaluating once their circuit has settled, to reduce CPU use. Not yet
+  tested in game; it may change or be removed before release. See Settings.
+
+## Settings
+
+Settings live in `macrochipce.config` at the root of the mod. Edit the file,
+or make a small mod with a `macrochipce.config.patch`, then restart Starbound.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `sleepEnabled` | `false` | Experimental. Idle chips stop re-evaluating until an input changes or the circuit is edited. When `false`, chips behave exactly like the original Macrochip. |
 
 ## Relationship to the original mods
 
