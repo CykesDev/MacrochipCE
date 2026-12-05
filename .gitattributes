@@ -1,0 +1,36 @@
+# Macrochip: Community Edition: line endings and binary files.
+
+# Every text file is stored AND checked out with LF line endings, on every OS.
+# Starbound reads LF and CRLF alike; LF keeps diffs clean for contributors.
+* text=auto eol=lf
+
+# Windows scripts are the exception: CRLF is required.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# --- Starbound assets: JSON-based text files ---------------------------------
+*.lua        text
+*.object     text
+*.item       text
+*.recipe     text
+*.animation  text
+*.frames     text
+*.config     text
+*.patch      text
+*.tooltip    text
+*.json       text
+*.md         text
+*.txt        text
+_metadata    text
+
+# --- Binary files ------------------------------------------------------------
+# Kept in normal Git (no LFS): the whole mod is under 1 MB, and plain Git keeps
+# forking and contributing simple.
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.ogg    binary
+*.wav    binary
+*.pak    binary
+*.zip    binary

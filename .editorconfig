@@ -1,0 +1,31 @@
+# Macrochip: Community Edition: editor settings (read by Visual Studio, VS Code,
+# Rider and most editors). Keeps editors writing LF, matching .gitattributes.
+root = true
+
+[*]
+end_of_line = lf
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# --- Markdown: trailing spaces can mean a line break ---
+[*.md]
+trim_trailing_whitespace = false
+
+# --- Starbound Lua scripts ---
+[*.lua]
+indent_size = 2
+
+# --- Starbound JSON-based assets ---
+[{*.object,*.item,*.recipe,*.animation,*.frames,*.config,*.patch,*.tooltip,*.json,_metadata}]
+indent_size = 2
+
+# --- Windows scripts ---
+[*.{bat,cmd}]
+end_of_line = crlf
+
+# --- Git configuration files ---
+[{.gitignore,.gitattributes,.editorconfig}]
+indent_size = 4

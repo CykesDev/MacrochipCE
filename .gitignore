@@ -1,0 +1,30 @@
+# Macrochip: Community Edition
+
+# Personal top-level notes stay local; the shared docs are listed explicitly.
+/*.md
+!/README.md
+!/CHANGELOG.md
+!/NOTICE.md
+!/LICENSE.md
+
+# Local task notes stay out of the shared repo.
+/Tasks/
+
+# Packed builds (.pak files made with asset_packer) stay out of the repo.
+/Builds/
+*.pak
+
+# Archives
+*.zip
+
+# Visual Studio / VS Code / Rider
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
