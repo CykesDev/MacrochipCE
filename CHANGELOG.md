@@ -55,10 +55,10 @@ Developer tools:
   Chips run every tick with sleep forced off, and log to `starbound.log` a
   snapshot on load and after each edit, every input change, every change in
   the circuit, when each chip would sleep and what would wake it, and any
-  mismatch (a change that sleep would have frozen). `tools/verify_report.py`
-  turns the log into a per-chip report. With `sleepLevel` set to `"high"`,
-  verification checks timed sleep instead: every clock must match its predicted value on
-  every tick, and every clock event must land on its predicted tick.
+  mismatch (a change that sleep would have frozen). With `sleepLevel` set to
+  `"high"`, verification checks timed sleep instead: every clock must match
+  its predicted value on every tick, and every clock event must land on its
+  predicted tick.
 
 Other:
 - Renamed to Macrochip: Community Edition.
