@@ -22,7 +22,8 @@ or make a small mod with a `macrochipce.config.patch`, then restart Starbound.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `sleepEnabled` | `false` | Experimental. Idle chips stop re-evaluating until an input changes or the circuit is edited. When `false`, chips behave exactly like the original Macrochip. |
+| `sleepLevel` | `"high"` | How hard chips work to save server performance while idle, like a graphics preset. `"off"`: every chip evaluates every tick, exactly like the original Macrochip. `"low"`: a chip pauses once nothing in its circuit is changing (about 30% less chip work in testing). `"high"`: chips whose only activity is running timers, countdowns or delays advance just those, and fully idle chips are not updated at all (about 88% less chip work in testing). Circuit behaviour is the same at every level. |
+| `sleepVerify` | `false` | Developer tool for testing sleep. Every chip runs every tick and logs to `starbound.log` when it would sleep and wake at the chosen `sleepLevel`, and any change that sleep would have missed. Summarise the log with `tools/verify_report.py`. Slow, with a large log; leave off for normal play. |
 
 ## Relationship to the original mods
 

@@ -18,8 +18,39 @@ function getSetting(name, default)
   return default
 end
 
+-- Sleep level, like a graphics preset: "off", "low" or "high" (see
+-- macrochipce.config). Configs from before sleepLevel existed used two
+-- switches, sleepEnabled (now "low") and timedSleep (now "high").
+SLEEP_LEVELS = {off = true, low = true, high = true}
+function getSleepLevel()
+  local level = getSetting("sleepLevel", nil)
+  if level == nil then
+    if getSetting("timedSleep", false) then return "high" end
+    if getSetting("sleepEnabled", false) then return "low" end
+    -- old configs with both switches off asked for the original behaviour
+    if getSetting("sleepEnabled", nil) == false or getSetting("timedSleep", nil) == false then return "off" end
+    return "high"
+  end
+  if not SLEEP_LEVELS[level] then
+    sb.logWarn("[MCE] Unknown sleepLevel %s in macrochipce.config, using \"off\"", sb.printJson(level))
+    return "off"
+  end
+  return level
+end
+
 function init()
-  self.sleepEnabled = getSetting("sleepEnabled", false)
+  self.sleepLevel = getSleepLevel()
+  self.sleepEnabled = self.sleepLevel == "low"
+  self.timedSleep = self.sleepLevel == "high"
+  -- Verification mode runs every chip every tick (sleep forced off) and logs
+  -- when each chip would sleep and wake at the chosen sleep level, so sleep
+  -- can be checked against the real behaviour of real circuits. See
+  -- verifyTick below.
+  self.sleepVerify = getSetting("sleepVerify", false)
+  self.shadowTimed = self.timedSleep
+  if self.sleepVerify then self.sleepEnabled, self.timedSleep = false, false end
+  self.tick = 0
+  self.state = "active"
   self.pos = table.concat({math.floor(object.position()[1]),",",math.floor(object.position()[2])})
   object.setUniqueId("MChip"..self.pos)
   --sb.logInfo(object.uniqueId())
@@ -41,6 +72,7 @@ function init()
       end
 	  storage.labelData = savedData.labelData or {}
 	  storage.circuitName = savedData.circuitName or randCircuitName()
+	  storage.pane = savedData.pane
 	  storage.hide,storage.camo = savedData.hide or false, savedData.camo or false
       storage.skin = savedData.skin or "default"
 	else
@@ -109,20 +141,57 @@ function init()
   matSpaces()
   setMacrochipAnim()
   camoflague()
+
+  if self.sleepVerify then
+    self.shadow = "active"
+    verifyLog("snap", {cause = "load", world = world.type(), state = verifyState()})
+    verifyNoteWake({c = "load"})
+  end
 end
 
--- Sleep (experimental, off unless "sleepEnabled" is true in macrochipce.config):
--- once a whole tick changes nothing, the circuit has settled and every later
--- tick would compute the same result, so evaluation stops until something
--- outside the circuit changes (a main input, or an edit). Chips that read
--- remote inputs stay awake, since those have no wake signal.
+-- Sleep. A chip is in one of four states:
+--   active  the whole circuit is evaluated every tick, like the original
+--   asleep  (sleepLevel "low") a tick changed nothing at all, so the circuit
+--           has settled; nothing is evaluated until something wakes it
+--   timed   (sleepLevel "high") a tick changed nothing but running clocks, so
+--           only the clocks are advanced each tick; the circuit is evaluated
+--           again on the tick a clock reaches its event
+--   deep    (sleepLevel "high") a tick changed nothing and no clock is running,
+--           so the engine stops calling the chip entirely
+-- Main input changes and edits wake a chip from any state. Chips that read
+-- remote inputs never sleep, since remote inputs have no wake signal.
 function wake()
-  self.awake = true
+  if self.state == "deep" then script.setUpdateDelta(1) end
+  self.state = "active"
 end
 
 function update(dt)
-  if self.awake ~= false then
-    calcNetlist(dt)
+  self.tick = self.tick + 1
+  if self.sleepVerify then verifyPreTick(dt) end
+  local state = self.state
+  if state == "timed" then
+    for _, c in ipairs(self.clocks) do
+      if clockFires(c, dt) then state = "active" break end
+    end
+    if state == "timed" then
+      for _, c in ipairs(self.clocks) do
+        clockAdvance(c, dt)
+        clockStore(c)
+      end
+      return
+    end
+  elseif state ~= "active" then
+    return
+  end
+  calcNetlist(dt)
+end
+
+-- Called when the chip unloads (world shutdown, chunk unload, or removal).
+-- In verification mode it closes this chip's record, so a chip that slept
+-- quietly until the end still has its full run counted.
+function uninit()
+  if self.sleepVerify then
+    verifyLog("end", {state = self.shadow or "active"})
   end
 end
 
@@ -145,7 +214,8 @@ function die()
         pins = storage.pins,
         wiring = storage.wiring,
         labelData = storage.labelData,
-        circuitName = storage.circuitName
+        circuitName = storage.circuitName,
+        pane = storage.pane
       }
     })
   else
@@ -222,6 +292,9 @@ end
 function onInputNodeChange(args)
   self.mainInputs[args.node+1]=args.level
   wake()
+  if self.sleepVerify then
+    verifyNoteWake({c = "input", node = args.node + 1, level = args.level})
+  end
 end
 
 function usesRemoteInputs()
@@ -255,6 +328,10 @@ function saveData(data)
     camoflague()
   end
   wake()
+  if self.sleepVerify then
+    verifyLog("snap", {cause = "edit", state = verifyState()})
+    verifyNoteWake({c = "edit"})
+  end
 end
 
 function uploadData(init)
@@ -273,6 +350,19 @@ function uploadData(init)
   return data
 end
 
+-- Which state a chip enters after a full evaluation.
+function nextState(timed, plain, changed, real, remote)
+  if remote then return "active" end
+  if timed then
+    if real then return "active" end
+    if not changed then return "deep" end
+    -- only clocks changed; deep if none of them is still running
+    return #findClocks() > 0 and "timed" or "deep"
+  end
+  if plain and not changed then return "asleep" end
+  return "active"
+end
+
 function calcNetlist(dt)
   self.worldRemoteInputs = world.getProperty("RemoteInputs",{})
   for o = 1,#self.mainOutputs do
@@ -280,12 +370,25 @@ function calcNetlist(dt)
   end
   self.ROutsUsed = {}
   local previousOutputs = self.lastMainOutputs or {}
-  local changed = netlistCalculation(dt)
+  local changes = self.sleepVerify and {} or nil
+  local changed, real = netlistCalculation(dt, changes)
   for o = 1,#self.mainOutputs do
-    if self.mainOutputs[o] ~= previousOutputs[o] then changed = true end
+    if self.mainOutputs[o] ~= previousOutputs[o] then
+      changed, real = true, true
+      if changes then
+        changes[#changes + 1] = {p = "main", c = "mainoutput", f = "out" .. o, o = previousOutputs[o] or false, v = self.mainOutputs[o]}
+      end
+    end
   end
   self.lastMainOutputs = {table.unpack(self.mainOutputs)}
-  self.awake = (not self.sleepEnabled) or changed or usesRemoteInputs()
+  local remote = usesRemoteInputs()
+  self.state = nextState(self.timedSleep, self.sleepEnabled, changed, real, remote)
+  if self.state == "timed" then
+    self.clocks = findClocks()
+  elseif self.state == "deep" then
+    script.setUpdateDelta(0)
+  end
+  if self.sleepVerify then verifyTick(changed, real, changes, remote) end
   self.remotesChanged = false
   for o = 1,#self.mainOutputs do
     object.setOutputNodeLevel(o-1,self.mainOutputs[o])
@@ -405,4 +508,122 @@ end
 function getXY(pos)
   x,y = pos:match("([^,]+),([^,]+)")
   return tonumber(x),tonumber(y)
+end
+
+-- Verification mode ("sleepVerify" : true in macrochipce.config).
+-- Every line goes to starbound.log as "[MCE] {json}" with:
+--   e  event: snap | in | chg | sleep | wake | mis | end
+--   t  world time in milliseconds (can read 0 during load), k  this chip's
+--      tick count since it loaded (the precise clock)
+--   id chip position "x,y" (unique per world), n  circuit name
+-- Events:
+--   snap  full circuit state, on load and after every edit (cause: load | edit)
+--   in    a main input changed (node, level)
+--   chg   everything that changed in one tick (d = list of changes)
+--   sleep the chip would go to sleep from here (state: asleep | timed | deep)
+--   wake  something woke a would-be-asleep chip (causes, asleep since tick s)
+--   evt   a clock reached its event and woke a chip in timed sleep
+--   end   the chip unloaded (state = its shadow state at that moment)
+--   mis   MISMATCH: the circuit changed in a way the chip's sleep state did
+--         not predict (any change while asleep or deep; a non-clock change,
+--         or a clock off its predicted value, in timed sleep).
+-- Each change in d: p = component position (or "main" / a pin id),
+--   c = component name, f = field, o = old value, v = new value.
+function verifyLog(event, fields)
+  local line = {e = event, t = math.floor(world.time() * 1000), k = self.tick, id = self.pos, n = storage.circuitName}
+  for key, value in pairs(fields or {}) do line[key] = value end
+  sb.logInfo("[MCE] %s", sb.printJson(line))
+end
+
+function verifyState()
+  return {netlist = self.netlist, pins = self.pins, mainInputs = self.mainInputs, mainOutputs = self.mainOutputs}
+end
+
+function verifyNoteWake(cause)
+  if cause.c == "input" then
+    verifyLog("in", {node = cause.node, level = cause.level})
+  end
+  self.verifyWakes = self.verifyWakes or {}
+  self.verifyWakes[#self.verifyWakes + 1] = cause
+end
+
+-- Verification keeps a shadow state that follows exactly the rule real
+-- sleep uses (level "high" if set, level "low" otherwise),
+-- while the chip itself still evaluates every tick.
+-- Runs before each tick's evaluation: applies wakes, and for a chip in shadow
+-- timed sleep, predicts whether a clock fires this tick (if not, advances
+-- the shadow clocks so they can be checked against the real ones).
+function verifyPreTick(dt)
+  local wakes = self.verifyWakes
+  self.verifyWakes = nil
+  if wakes and self.shadow ~= "active" then
+    verifyLog("wake", {causes = wakes, s = self.shadowSince, state = self.shadow})
+    self.shadow = "active"
+  end
+  self.shadowEvent = false
+  if self.shadow == "timed" then
+    for _, c in ipairs(self.shadowClocks) do
+      if clockFires(c, dt) then self.shadowEvent = true break end
+    end
+    if not self.shadowEvent then
+      for _, c in ipairs(self.shadowClocks) do clockAdvance(c, dt) end
+    end
+  end
+end
+
+local function sameClock(expected, actual)
+  if type(expected) == "table" then
+    if type(actual) ~= "table" or #actual ~= #expected then return false end
+    for i = 1, #expected do if expected[i] ~= actual[i] then return false end end
+    return true
+  end
+  return expected == actual
+end
+
+-- Runs after each tick's evaluation: checks the tick against the shadow
+-- state's prediction, then decides the next shadow state.
+function verifyTick(changed, real, changes, remote)
+  local state = self.shadow
+  if state == "timed" then
+    if self.shadowEvent then
+      verifyLog("evt", {s = self.shadowSince})
+      if #changes > 0 then verifyLog("chg", {d = changes}) end
+      self.shadow = "active"
+    elseif real then
+      verifyLog("mis", {d = changes, s = self.shadowSince, state = "timed"})
+      self.shadow = "active"
+    else
+      local wrong = {}
+      for _, c in ipairs(self.shadowClocks) do
+        local actual = clockActual(c)
+        local expected = c.kind == "delay" and c.lefts or c.v
+        if not sameClock(expected, actual) then
+          wrong[#wrong + 1] = {p = c.pos, c = c.kind, f = "clock", o = expected, v = actual}
+        end
+      end
+      if #wrong > 0 then
+        verifyLog("mis", {d = wrong, s = self.shadowSince, state = "timed"})
+        self.shadow = "active"
+      elseif #changes > 0 then
+        verifyLog("chg", {d = changes})
+      end
+    end
+  elseif state ~= "active" then
+    if changed then
+      verifyLog("mis", {d = changes, s = self.shadowSince, state = state})
+      self.shadow = "active"
+    end
+  elseif #changes > 0 then
+    verifyLog("chg", {d = changes})
+  end
+
+  if self.shadow == "active" then
+    local nextS = nextState(self.shadowTimed, not self.shadowTimed, changed, real, remote)
+    if nextS ~= "active" then
+      self.shadow = nextS
+      self.shadowSince = self.tick
+      if nextS == "timed" then self.shadowClocks = findClocks() end
+      verifyLog("sleep", {state = nextS})
+    end
+  end
 end

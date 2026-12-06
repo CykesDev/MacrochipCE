@@ -350,17 +350,39 @@ local _GATES = {
     end
     return {timer > 0},timer
   end,
+  -- The delay outputs its input from exactly queueSize ticks earlier.
+  -- It keeps only the changes still travelling through it: pending is a list
+  -- of {left = ticks until it reaches the output, level = the new level},
+  -- oldest first, and last is the most recent input level it saw.
   ["delay"] = function(pos,levels)
-    local queue,index = self.netlist[pos].queue,self.netlist[pos].index
-    local outputLevel = queue:sub(index,index) == "1"
-    if index > self.netlist[pos].queueSize then
-      self.netlist[pos].index,index = 1,1
+    local part = self.netlist[pos]
+    local size = part.queueSize or 2
+    local out = part.outputLevel[1] or false
+    local pending, last = part.pending or {}, part.last or false
+    if part.queue then
+      -- a string queue from an older save, or one the editor just reset
+      pending, last = delayFromQueue(part.queue, part.index or 1, out)
     end
-    if outputLevel ~= levels[1] then
-      queue = table.concat({queue:sub(1,index-1),levels[1] and "1" or "0",queue:sub(index+1)})
+
+    local nextPending = pending
+    if #pending > 0 then
+      nextPending = {}
+      for i, entry in ipairs(pending) do
+        nextPending[i] = {left = entry.left - 1, level = entry.level}
+      end
+      while nextPending[1] and nextPending[1].left <= 0 do
+        out = nextPending[1].level
+        table.remove(nextPending, 1)
+      end
     end
-    local newIndex = index % self.netlist[pos].queueSize + 1
-    return {outputLevel},newIndex,queue
+
+    local input = levels[1] or false
+    if input ~= last then
+      if nextPending == pending then nextPending = {} end
+      nextPending[#nextPending + 1] = {left = size, level = input}
+      last = input
+    end
+    return {out}, nextPending, last
   end,
   ["edgedetector"] = function(pos,levels,dt)
     local clk,pulse = self.netlist[pos].clk,self.netlist[pos].pulse
@@ -563,6 +585,30 @@ local _GATES = {
   end
 }
 
+-- Converts a delay's old string queue (one character per tick, read at
+-- index) into pending changes, so a signal already in flight survives.
+-- Reading forward from index gives the outputs of the next #queue ticks.
+function delayFromQueue(queue, index, out)
+  local size = #queue
+  local pending, prev = {}, out
+  local level = false
+  for j = 0, size - 1 do
+    if index > size then
+      -- the old delay outputs low once, then restarts at position 1
+      level = j > 0 and queue:sub(j + 1, j + 1) == "1"
+    else
+      local at = (index - 1 + j) % size + 1
+      level = queue:sub(at, at) == "1"
+    end
+    if level ~= prev then
+      pending[#pending + 1] = {left = j + 1, level = level}
+      prev = level
+    end
+  end
+  -- the newest input written is the one that comes out last
+  return pending, level
+end
+
 -- Compare two values by content (scalars directly, tables key by key).
 local function sameValue(a, b)
   if a == b then return true end
@@ -581,9 +627,25 @@ end
 -- synchronously. Returns true if anything in the circuit changed this tick:
 -- an output level, a pin level, or any state a component keeps between ticks.
 -- A tick with no change means the circuit has settled (see calcNetlist).
-function netlistCalculation(dt)
+-- If a changes table is passed (verification mode), every change is recorded
+-- in it as {p = position, c = component, f = field, o = old, v = new}.
+--
+-- Returns two flags. changed: anything changed at all. real: something other
+-- than a running clock changed. A running clock (a timer counting, a
+-- countdown running down, an edge detector timing its pulse, a held button,
+-- a change travelling through a delay) changes every tick without affecting
+-- any output until its event, so a tick where only clocks changed is quiet.
+local CLOCK_FIELDS = {
+  timer = {timer = true},
+  countdowntimer = {timer = true},
+  edgedetector = {pulse = true},
+  button = {clk = true},
+  delay = {pending = true}
+}
+
+function netlistCalculation(dt, changes)
   local computed = {}
-  local changed = false
+  local changed, real = false, false
 
   for pos in pairs(self.netlist) do
     local name = self.netlist[pos].name
@@ -597,8 +659,13 @@ function netlistCalculation(dt)
     local name = part.name
     local newOutputLevels,v1,v2,v3,v4 = table.unpack(computed[pos])
 
+    local clockFields = CLOCK_FIELDS[name]
     local function set(field, value)
-      if not sameValue(part[field], value) then changed = true end
+      if not sameValue(part[field], value) then
+        changed = true
+        if not (clockFields and clockFields[field]) then real = true end
+        if changes then changes[#changes + 1] = {p = pos, c = name, f = field, o = part[field], v = value} end
+      end
       part[field] = value
     end
 
@@ -607,7 +674,10 @@ function netlistCalculation(dt)
     local outputPins = part.outputPins
     for pin in ipairs(outputPins) do
       local level = newOutputLevels and newOutputLevels[pin]
-      if self.pins[outputPins[pin]].level ~= level then changed = true end
+      if self.pins[outputPins[pin]].level ~= level then
+        changed, real = true, true
+        if changes then changes[#changes + 1] = {p = outputPins[pin], c = "pin", f = "level", o = self.pins[outputPins[pin]].level, v = level} end
+      end
       self.pins[outputPins[pin]].level = level
     end
 
@@ -615,13 +685,21 @@ function netlistCalculation(dt)
       if name == "randomizer" then
         set("clk", v1); set("roll", v2)
       elseif name == "delay" then
-        -- the read position moves every tick even when nothing is in flight,
-        -- so it does not count as a change; a queue holding both 0s and 1s
-        -- still has a signal travelling through it, so that does
-        part.index = v1
-        if v2 then set("queue", v2) end
-        local queue = part.queue or ""
-        if queue:find("1", 1, true) and queue:find("0", 1, true) then changed = true end
+        -- a change still travelling through the delay counts down every
+        -- tick, so pending differs from tick to tick while one is in flight
+        set("pending", v1); set("last", v2)
+        if part.queue then
+          -- just converted from a string queue (an old save or an editor
+          -- reset): the delay's state was replaced, so this tick counts
+          part.queue, part.index = nil, nil
+          changed, real = true, true
+          if changes then changes[#changes + 1] = {p = pos, c = name, f = "converted", v = true} end
+        end
+        if #v1 > 0 then
+          -- a change is still travelling through the delay
+          changed = true
+          if changes then changes[#changes + 1] = {p = pos, c = name, f = "inFlight", v = #v1} end
+        end
       elseif name == "timer" then
         set("clk", v1); set("timer", v2)
       elseif name == "countdowntimer" then
@@ -630,7 +708,10 @@ function netlistCalculation(dt)
         set("clk", v1); set("pulse", v2)
       elseif name == "16x4memory" then
         if v1 then
-          if part.memory[v1] ~= v2 then changed = true end
+          if part.memory[v1] ~= v2 then
+            changed, real = true, true
+            if changes then changes[#changes + 1] = {p = pos, c = name, f = "memory" .. v1, o = part.memory[v1], v = v2} end
+          end
           part.memory[v1] = v2
         end
       elseif name == "hexdisplay" then
@@ -648,7 +729,101 @@ function netlistCalculation(dt)
     end
   end
 
-  return changed
+  return changed, real
+end
+
+-- Running clocks, for timed sleep. Each check below repeats exactly what the
+-- component's gate does, so a clock advanced here holds the same value the
+-- gate would have produced, and fires on the same tick.
+
+-- Lists every clock that will change next tick while the inputs stay as
+-- they are. Called only after a quiet tick (no real change).
+function findClocks()
+  local clocks = {}
+  for pos, part in pairs(self.netlist) do
+    local name, L = part.name, part.inputLevel or {}
+    if name == "timer" then
+      if isOutputConnected(pos,1) and (not isInputConnected(pos,1) or L[1]) and not L[2] and not L[3] then
+        clocks[#clocks + 1] = {pos = pos, kind = "timer", v = part.timer, limit = part.interval, flag = part.clk}
+      end
+    elseif name == "countdowntimer" then
+      if not L[1] and (part.timer or 0) > 0 then
+        clocks[#clocks + 1] = {pos = pos, kind = "countdown", v = part.timer}
+      end
+    elseif name == "edgedetector" then
+      local out = part.outputLevel or {}
+      if (part.pulse or 0) < 0.05 or out[1] or out[2] or part.pulse ~= 0.05 then
+        clocks[#clocks + 1] = {pos = pos, kind = "edge", v = part.pulse or 0}
+      end
+    elseif name == "button" then
+      if part.on then
+        clocks[#clocks + 1] = {pos = pos, kind = "button", v = part.clk, limit = part.interval}
+      end
+    elseif name == "delay" then
+      if part.pending and #part.pending > 0 then
+        local lefts = {}
+        for i, entry in ipairs(part.pending) do lefts[i] = entry.left end
+        clocks[#clocks + 1] = {pos = pos, kind = "delay", lefts = lefts}
+      end
+    end
+  end
+  return clocks
+end
+
+-- Would this clock's gate change something other than the clock this tick?
+function clockFires(c, dt)
+  local kind = c.kind
+  if kind == "timer" then return c.flag or c.v + dt >= c.limit end
+  if kind == "countdown" then return not (math.max(c.v - dt, 0) > 0) end
+  if kind == "edge" then return not (c.v < 0.05) end
+  if kind == "button" then return c.v + dt >= c.limit end
+  if kind == "delay" then return c.lefts[1] - 1 <= 0 end
+  return true
+end
+
+-- Advances a clock by one tick, exactly as its gate would.
+function clockAdvance(c, dt)
+  local kind = c.kind
+  if kind == "timer" or kind == "edge" or kind == "button" then
+    c.v = c.v + dt
+  elseif kind == "countdown" then
+    c.v = math.max(c.v - dt, 0)
+  elseif kind == "delay" then
+    for i = 1, #c.lefts do c.lefts[i] = c.lefts[i] - 1 end
+  end
+end
+
+-- Writes a clock's value back into its component.
+function clockStore(c)
+  local part = self.netlist[c.pos]
+  if not part then return end
+  local kind = c.kind
+  if kind == "timer" or kind == "countdown" then
+    part.timer = c.v
+  elseif kind == "edge" then
+    part.pulse = c.v
+  elseif kind == "button" then
+    part.clk = c.v
+  elseif kind == "delay" then
+    local pending = {}
+    for i, entry in ipairs(part.pending) do pending[i] = {left = c.lefts[i], level = entry.level} end
+    part.pending = pending
+  end
+end
+
+-- The value a clock's component currently holds (verification mode).
+function clockActual(c)
+  local part = self.netlist[c.pos]
+  if not part then return nil end
+  local kind = c.kind
+  if kind == "timer" or kind == "countdown" then return part.timer end
+  if kind == "edge" then return part.pulse end
+  if kind == "button" then return part.clk end
+  if kind == "delay" then
+    local lefts = {}
+    for i, entry in ipairs(part.pending or {}) do lefts[i] = entry.left end
+    return lefts
+  end
 end
 
 function getInputLevels(pos)
