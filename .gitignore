@@ -8,10 +8,13 @@
 !/LICENSE.md
 
 # Local task notes stay out of the shared repo.
-/Tasks/
+/tasks/
+
+# Local developer tools stay out of the shared repo.
+/tools/
 
 # Packed builds (.pak files made with asset_packer) stay out of the repo.
-/Builds/
+/builds/
 *.pak
 
 # Archives
