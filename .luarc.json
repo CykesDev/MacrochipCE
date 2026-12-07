@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+  "runtime.version": "Lua 5.3",
+  "diagnostics.globals": [
+    "sb", "root", "world", "entity", "script", "self", "storage", "config",
+    "object", "animator", "message", "status", "player", "pane", "widget",
+    "interface", "mcontroller", "activeItem", "item", "vehicle", "npc",
+    "monster", "effect", "tech", "celestial", "localAnimator", "chat",
+    "util", "vec2", "rect", "poly", "copy", "contains", "shallowCopy",
+    "init", "update", "uninit", "die", "onInteraction", "onInputNodeChange",
+    "onNodeConnectionChange", "containerCallback"
+  ],
+  "diagnostics.disable": ["lowercase-global"],
+  "workspace.ignoreDir": [".vs", ".git", "tools", "tasks", "builds"]
+}

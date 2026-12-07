@@ -31,3 +31,6 @@
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Shortcut to Mod Environment for Starbound
+*.lnk
