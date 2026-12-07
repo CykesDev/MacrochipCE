@@ -7,7 +7,7 @@ function init()
     local currentDefaults = status.statusProperty(modName.."Defaults")
     if currentDefaults == nil then
       --sb.logInfo("Setting initial defaults for mod "..modName.." to "..sb.printJson(initialDefaults))
-      status.setStatusProperty(modName.."Defaults",defaults)
+      status.setStatusProperty(modName.."Defaults",initialDefaults)
       return initialDefaults
     end
     return currentDefaults
