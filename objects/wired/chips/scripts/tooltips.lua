@@ -6,49 +6,49 @@ tooltipData = {
       desc = "A Main Input corresponds to one of the Input nodes of the Macrochip object itself, as designated."
     },
   ["and"] = {
-      name = "AND", type = "Logic Gate", iec = true,
+      name = "AND", type = "Logic Gate", iec = true, printed = true,
       image = "and.png",
       nodes = { inputs = {left = "A\nB"}, outputs = {right = "Q"} },
       desc = "An AND logic gates ^#cc6464;Q^white; Output is true if both the ^#6868c9;A^white; and ^#6868c9;B^white; Inputs are true."
     },
   ["not"] = {
-      name = "NOT", type = "Logic Gate", iec = true,
+      name = "NOT", type = "Logic Gate", iec = true, printed = true,
       image = "not.png",
       nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "A NOT logic gate inverts its Input, so the ^#cc6464;Q^white; Output is the opposite of ^#6868c9;A^white;."
     },
   ["buffer"] = {
-      name = "BUFFER", type = "Logic Gate", iec = true,
+      name = "BUFFER", type = "Logic Gate", iec = true, printed = true,
       image = "buffer.png",
       nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "Not a NOT. A buffers ^#cc6464;Q^white; Output is the same as its ^#6868c9;A^white; Input."
     },
   ["or"] = {
-      name = "OR", type = "Logic Gate", iec = true,
+      name = "OR", type = "Logic Gate", iec = true, printed = true,
       image = "or.png",
       nodes = { inputs = {left = "A\nB"}, outputs = {right = "Q"} },
       desc = "An OR logic gate ^#cc6464;Q^white; Output is true if either of the ^#6868c9;A^white; or ^#6868c9;B^white; Inputs are true."
     },
   ["nand"] = {
-      name = "NAND", type = "Logic Gate", iec = true,
+      name = "NAND", type = "Logic Gate", iec = true, printed = true,
       image = "nand.png",
       nodes = { inputs = {left = "A\nB"}, outputs = {right = "Q"} },
       desc = "A NAND (Not AND) logic gate ^#cc6464;Q^white; Output is true if the ^#6868c9;A^white; and ^#6868c9;B^white; Inputs are not both true."
     },
   ["nor"] = {
-      name = "NOR", type = "Logic Gate", iec = true,
+      name = "NOR", type = "Logic Gate", iec = true, printed = true,
       image = "nor.png",
       nodes = { inputs = {left = "A\nB"}, outputs = {right = "Q"} },
       desc = "A NOR (Not OR) logic gate ^#cc6464;Q^white; Output is true if the ^#6868c9;A^white; and ^#6868c9;B^white; Inputs are both false."
     },
   ["xor"] = {
-      name = "XOR", type = "Logic Gate", iec = true,
+      name = "XOR", type = "Logic Gate", iec = true, printed = true,
       image = "xor.png",
       nodes = { inputs = {left = "A\nB"}, outputs = {right = "Q"} },
       desc = "A XOR (Exclusive OR) logic gate ^#cc6464;Q^white; Output is true if the ^#6868c9;A^white; and ^#6868c9;B^white; Inputs differ."
     },
   ["xnor"] = {
-      name = "XNOR", type = "Logic Gate", iec = true,
+      name = "XNOR", type = "Logic Gate", iec = true, printed = true,
       image = "xnor.png",
       nodes = { inputs = {left = "A\nB"}, outputs = {right = "Q"} },
       desc = "An XNOR (Exclusive Not OR) logic gate ^#cc6464;Q^white; Output is true if the ^#6868c9;A^white; and ^#6868c9;B^white; Inputs have the same value."
@@ -278,37 +278,37 @@ tooltipData = {
       desc = "A simple indicator LED light that may be useful in tests. On or off based on the state of its ^#6868c9;A^white; Input."
     },
   ["and3"] = {
-      name = "3-Input AND", type = "Logic Gate", iec = true,
+      name = "3-Input AND", type = "Logic Gate", iec = true, printed = true,
       image = "and3.png",
       nodes = { inputs = {left = "A\nB\nC"}, outputs = {right = "Q"} },
       desc = "An 3-Input AND logic gate ^#cc6464;Q^white; Output is true only if all three Inputs are true."
     },
   ["or3"] = {
-      name = "3-Input OR", type = "Logic Gate", iec = true,
+      name = "3-Input OR", type = "Logic Gate", iec = true, printed = true,
       image = "or3.png",
       nodes = { inputs = {left = "A\nB\nC"}, outputs = {right = "Q"} },
       desc = "A 3-Input OR gates ^#cc6464;Q^white; Output is true if any of the ^#6868c9;A^white;, ^#6868c9;B^white; or ^#6868c9;C^white; Inputs are true."
     },
   ["nand3"] = {
-      name = "3-Input NAND", type = "Logic Gate", iec = true,
+      name = "3-Input NAND", type = "Logic Gate", iec = true, printed = true,
       image = "nand3.png",
       nodes = { inputs = {left = "A\nB\nC"}, outputs = {right = "Q"} },
       desc = "A 3-Input NAND (Not AND) ^#cc6464;Q^white; Output is true if at least one of the ^#6868c9;A^white;, ^#6868c9;B^white; and ^#6868c9;C^white; Inputs is false."
     },
   ["nor3"] = {
-      name = "3-Input NOR", type = "Logic Gate", iec = true,
+      name = "3-Input NOR", type = "Logic Gate", iec = true, printed = true,
       image = "nor3.png",
       nodes = { inputs = {left = "A\nB\nC"}, outputs = {right = "Q"} },
       desc = "A 3-Input NOR (Not OR) gates ^#cc6464;Q^white; Output is true if the ^#6868c9;A^white;, ^#6868c9;B^white; and ^#6868c9;C^white; Inputs are all false."
     },
   ["xor3"] = {
-      name = "3-Input XOR", type = "Logic Gate", iec = true,
+      name = "3-Input XOR", type = "Logic Gate", iec = true, printed = true,
       image = "xor3.png",
       nodes = { inputs = {left = "A\nB\nC"}, outputs = {right = "Q"} },
       desc = "A 3-Input XOR (Exclusive OR) gates ^#cc6464;Q^white; Output is true if just one of the ^#6868c9;A^white;, ^#6868c9;B^white; and ^#6868c9;C^white; Inputs is true or all three are true."
     },
   ["xnor3"] = {
-      name = "3-Input XNOR", type = "Logic Gate", iec = true,
+      name = "3-Input XNOR", type = "Logic Gate", iec = true, printed = true,
       image = "xnor3.png",
       nodes = { inputs = {left = "A\nB\nC"}, outputs = {right = "Q"} },
       desc = "A 3-Input XNOR (Exclusive Not OR) gates ^#cc6464;Q^white; Output is true if two of the ^#6868c9;A^white;, ^#6868c9;B^white; and ^#6868c9;C^white; Inputs are true or all are false."
@@ -470,9 +470,25 @@ function componentTooltip()
   local size = root.imageSize(image)
   local imageOffset, nodeOffset = component.imageOffset or 0, component.nodeOffset or 0
   tooltip.componentImage.size = size
-  if component.iec then
-    tooltip.componentImage.size = {tooltip.componentImage.size[1],tooltip.componentImage.size[2]*0.5}
-    image = table.concat({image,self.iec and ":iec" or ":default"})
+  if component.iec or component.printed then
+    -- A sheet of style rows: default, iec, printed (top to bottom). Show the
+    -- row for the current icon style (0 = ANSI/IEEE, 1 = IEC 60617,
+    -- 2 = IC blocks), or the default row when the component has no art in
+    -- that style, or its sheet has no row for it yet.
+    local frame = root.imageSize(image..":default")
+    local rows = math.floor(size[2] / frame[2] + 0.5)
+    local style = self.defaults and self.defaults.iconstyle or 0
+    local variant = "default"
+    if style == 2 and component.printed and rows >= 3 then
+      variant = "printed"
+    elseif style == 1 and component.iec and rows >= 2 then
+      variant = "iec"
+    end
+    image = image..":"..variant
+    tooltip.componentImage.size = frame
+    -- Node labels were laid out against the original two-row sheet; keep
+    -- that height so their offsets still line up, however many rows there are.
+    size = {frame[1], frame[2] * 2}
   end
   tooltip.componentImage.file = image
   tooltip.componentImage.position = vec2.add(tooltip.componentImage.position,{0,-imageOffset})
