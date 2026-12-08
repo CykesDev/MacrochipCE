@@ -25,7 +25,7 @@ function init()
   self.remoteIn,self.remoteOut = 1,1
   self.remInputCat,self.remOutputCat = 1,1
 
-  local initialDefaults = {wizard=true,iec=false,greynodes=true}
+  local initialDefaults = {wizard=true,iec=false,iconstyle=0,greynodes=true}
   local getDefaults = world.sendEntityMessage(player.id(),"getDefaults","macrochip",initialDefaults)
   if getDefaults:finished() and getDefaults:succeeded() then
     self.defaults = getDefaults:result()
@@ -49,7 +49,12 @@ function update(dt)
   elseif not self.lastgrab then
     self.lastgrab = getInputs:succeeded()
   elseif self.lastgrab then
-    loadData(getInputs:result())
+    local data = getInputs:result()
+    if data.mainInputs then
+      previewInputs(data.mainInputs)
+      data.mainInputs = nil
+    end
+    loadData(data)
     self.lastgrab = nil
   end
 
@@ -58,7 +63,7 @@ function update(dt)
   mouse.position()
   self.ROutsUsed = {}
   self.worldRemoteInputs = world.getProperty("RemoteInputs",{})
-  netlistCalculation(dt)
+  previewStep(dt)
 
   if self.screen == "board" then
     drawBoard()
@@ -105,6 +110,8 @@ function initialUpload()
     self.offset,self.drag = {x = -self.pane.width/2,y = -self.pane.height/2},{x = 0,y = 0}
     self.initialized = true
     SUI.screen.board.element.options_skin.selectedFrame = self.skin
+    self.newDelta, self.newRest = self.updateDelta, self.restInterval
+    showTiming()
     SUI.screen.board.element.options_winsize.selectedFrame = self.pane.width.."x"..self.pane.height
     SUI.screen.board.element.options_winsize_small.selected = self.pane.width == 400
     SUI.screen.board.element.options_winsize_medium.selected = self.pane.width == 500
@@ -146,6 +153,8 @@ function canvasClickEvent(pos,button,buttonDown)
 end
 
 function saveData(data)
+  -- an edit ends a rest at once, on the chip and in the preview
+  self.previewRestUntil, self.previewCounter, self.previewAsleep = nil, 0, false
   local data = data or {netlist = self.netlist, pins = self.pins, wiring = self.wiring}
   world.sendEntityMessage(pane.sourceEntity(),"saveData",data)
 end
@@ -280,4 +289,93 @@ function sortRemoteOutputs()
   if self.remOutputCat > #self.remoteOutputCats then self.remOutputCat = #self.remoteOutputCats end
   --sb.logInfo("Remote outputs: "..sb.printJson(self.remoteOutputsList))
   --sb.logInfo("Remote outcats: "..sb.printJson(self.remoteOutputCats))
+end
+
+-- The editor runs its own copy of the circuit as a preview. It follows the
+-- chip's accepted update delta and rest interval the same way the chip does
+-- (macrochip.lua): one evaluation every update delta ticks, a rest after the
+-- circuit settles, and main input changes queued whenever the chip would
+-- queue them. At delta 1 and rest 0 it runs every frame, as it always did.
+function previewTiming()
+  local delta, rest = self.updateDelta or 2, self.restInterval or 0.25
+  self.stepTicks = delta
+  return delta, rest
+end
+
+function previewInputs(levels)
+  local delta, rest = previewTiming()
+  self.previewQueue = self.previewQueue or {}
+  if not self.mainInputs or (delta == 1 and rest == 0) then
+    self.mainInputs, self.previewQueue = levels, {}
+    self.previewSeen = {table.unpack(levels)}
+    return
+  end
+  self.previewSeen = self.previewSeen or {table.unpack(self.mainInputs)}
+  for i, level in ipairs(levels) do
+    if level ~= self.previewSeen[i] then
+      self.previewQueue[#self.previewQueue + 1] = {node = i, level = level}
+      self.previewSeen[i] = level
+    end
+  end
+end
+
+function previewSleeps()
+  if self.previewSleepLevel == nil then
+    local ok, settings = pcall(root.assetJson, "/macrochipce.config")
+    local level = ok and type(settings) == "table" and settings.sleepLevel
+    if level == nil and ok and type(settings) == "table" then
+      level = (settings.timedSleep and "high") or (settings.sleepEnabled and "low")
+        or ((settings.timedSleep == false or settings.sleepEnabled == false) and "off") or nil
+    end
+    self.previewSleepLevel = level or "high"
+  end
+  return self.previewSleepLevel ~= "off"
+end
+
+function previewUsesRemotes()
+  for _, part in pairs(self.netlist or {}) do
+    if part.name == "remoteinput" or part.name == "multiremoteinput" then return true end
+  end
+  return false
+end
+
+function previewStep(dt)
+  local delta, rest = previewTiming()
+  if delta == 1 and rest == 0 and #(self.previewQueue or {}) == 0 then
+    self.previewRestUntil = nil
+    netlistCalculation(dt)
+    return
+  end
+  self.previewClock = (self.previewClock or 0) + dt
+  local queue = self.previewQueue or {}
+  if self.previewRestUntil then
+    if self.previewClock < self.previewRestUntil then return end
+    self.previewRestUntil, self.previewCounter = nil, 0
+    -- a sleeping chip goes back to sleep after its rest when nothing waits
+    if #queue == 0 and previewSleeps() then self.previewAsleep = true end
+  end
+  if self.previewAsleep then
+    if #queue == 0 then return end
+    -- an input wakes a sleeping chip, which responds at once
+    self.previewAsleep, self.previewCounter = false, 0
+  end
+  self.previewCounter = (self.previewCounter or 0) - 1
+  if self.previewCounter > 0 then return end
+  self.previewCounter = delta
+
+  -- one queued change per input per evaluation, in arrival order
+  local touched, n = {}, 0
+  for _, event in ipairs(queue) do
+    if touched[event.node] then break end
+    touched[event.node] = true
+    self.mainInputs[event.node] = event.level
+    n = n + 1
+  end
+  for _ = 1, n do table.remove(queue, 1) end
+
+  local changed = netlistCalculation(delta / 60)
+  if #queue > 0 then changed = true end
+  if rest > 0 and not changed and not previewUsesRemotes() then
+    self.previewRestUntil = self.previewClock + math.max(delta, math.ceil(rest * 60 - 1e-9)) / 60
+  end
 end

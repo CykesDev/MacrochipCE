@@ -125,71 +125,88 @@ function initBoard()
     zLevel = 5,pos = {0,0},selection = "options",
     images = {
               { png = self.dir.."options/options.png",offset = {0,-10},zLevel = 3 },
-              { png = self.dir.."components/and.png:default.0",offset = {80,107},scale = 0.5,zLevel = 4 },
-              { png = self.dir.."components/and.png:iec.0",offset = {80,91},scale = 0.5,zLevel = 4 },
+              { png = self.dir.."components/and.png:default.0",offset = {18,87},scale = 0.5,zLevel = 4 },
+              { png = self.dir.."components/and.png:iec.0",offset = {50,87},scale = 0.5,zLevel = 4 },
+              { png = self.dir.."components/and.png:printed.0",offset = {82,87},scale = 0.5,zLevel = 4 },
              },
     texts = {
-              { text = "OPTIONS",pos = {83,182},hAnchor = "mid",vAnchor = "mid",
+              { text = "OPTIONS",pos = {83,217},hAnchor = "mid",vAnchor = "mid",
                 size = 16,color = "white",shadow = "black",zLevel = 4 },
-              { text = "Enter new Circuit name here.",pos = {9,148},hAnchor = "left",vAnchor = "bottom",
+              { text = "Enter new Circuit name here.",pos = {9,183},hAnchor = "left",vAnchor = "bottom",
                 size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
-              { text = "Wizard",pos = {19,124},hAnchor = "left",vAnchor = "bottom",
+              { text = "Enable Wizard",pos = {19,128},hAnchor = "left",vAnchor = "bottom",
                 size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
-              { text = "Grey Nodes",pos = {19,114},hAnchor = "left",vAnchor = "bottom",
+              { text = "Grey Nodes",pos = {99,128},hAnchor = "left",vAnchor = "bottom",
                 size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
-              { text = "HIDE",pos = {19,104},hAnchor = "left",vAnchor = "bottom",
+              { text = "Invisible",pos = {19,118},hAnchor = "left",vAnchor = "bottom",
                 size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
-              { text = "CAMO",pos = {19,94},hAnchor = "left",vAnchor = "bottom",
+              { text = "Disguised",pos = {99,118},hAnchor = "left",vAnchor = "bottom",
                 size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
-              { text = "Icons",pos = {83,124},hAnchor = "mid",vAnchor = "bottom",
+              { text = "Update Delta",pos = {41,157},hAnchor = "mid",vAnchor = "bottom",
                 size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
-              { text = "SKIN",pos = {131,124},hAnchor = "mid",vAnchor = "bottom",
+              { text = "Rest Interval",pos = {121,157},hAnchor = "mid",vAnchor = "bottom",
                 size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
-              { text = "Window Size",pos = {78,76},hAnchor = "left",vAnchor = "bottom",
+              { text = "Component Icons",pos = {13,104},hAnchor = "left",vAnchor = "bottom",
                 size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
-              { text = "Large",pos = {92,63},hAnchor = "left",vAnchor = "bottom",
+              { text = "Skin",pos = {131,104},hAnchor = "mid",vAnchor = "bottom",
                 size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
-              { text = "Medium",pos = {92,53},hAnchor = "left",vAnchor = "bottom",
+              { text = "Editor Window Size",pos = {74,74},hAnchor = "left",vAnchor = "bottom",
                 size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
-              { text = "Small",pos = {92,43},hAnchor = "left",vAnchor = "bottom",
+              { text = "Large",pos = {88,63},hAnchor = "left",vAnchor = "bottom",
+                size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
+              { text = "Medium",pos = {88,53},hAnchor = "left",vAnchor = "bottom",
+                size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
+              { text = "Small",pos = {88,43},hAnchor = "left",vAnchor = "bottom",
                 size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 }
             },
-    mouseOver = {0,0,162,207},visible = false,
-    draggable = {7,15,self.pane.width-175,self.pane.height-200},
-    offset = {(self.pane.width/2)-80,(self.pane.height/2)-95}
+    mouseOver = {0,0,162,242},visible = false,
+    draggable = {7,15,self.pane.width-175,self.pane.height-235},
+    offset = {(self.pane.width/2)-80,(self.pane.height/2)-112}
   })
-  SUI.addElement("options_standardstyle",{
-    selected = not self.defaults.iec,
-    parent = "optionswindow",zLevel = 6,pos = {67,111},
+  SUI.addElement("options_default",{
+    selected = not (self and self.defaults and (self.defaults.iconstyle == 1 or self.defaults.iconstyle == 2)),
+    parent = "optionswindow",zLevel = 6,pos = {8,91},
     images = {
                { png = self.dir.."options/radiobutton.png",
                  frames = { hover = true,selected = true,selectedHover = true },
                  zLevel = 1 }
              },
-    selectPeers = { "options_iec" },
+    selectPeers = { "options_iec", "options_printed" },
     mouseOver = {0,0,9,9},visible = false,
     sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" }
   })
   SUI.addElement("options_iec",{
-    selected = self.defaults.iec,
-    parent = "optionswindow",zLevel = 6,pos = {67,96},
+    selected = (self and self.defaults and self.defaults.iconstyle == 1) or false,
+    parent = "optionswindow",zLevel = 6,pos = {40,91},
     images = {
                { png = self.dir.."options/radiobutton.png",
                  frames = { hover = true,selected = true,selectedHover = true },
                  zLevel = 1 }
              },
-    selectPeers = { "options_standardstyle" },
+    selectPeers = { "options_default", "options_printed" },
+    mouseOver = {0,0,9,9},visible = false,
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" }
+  })
+  SUI.addElement("options_printed",{
+    selected = (self and self.defaults and self.defaults.iconstyle == 2) or false,
+    parent = "optionswindow",zLevel = 6,pos = {72,91},
+    images = {
+               { png = self.dir.."options/radiobutton.png",
+                 frames = { hover = true,selected = true,selectedHover = true },
+                 zLevel = 1 }
+             },
+    selectPeers = { "options_default", "options_iec" },
     mouseOver = {0,0,9,9},visible = false,
     sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" }
   })
   SUI.addElement("options_skin",{
-    parent = "optionswindow",zLevel = 6,pos = {115,107},
+    parent = "optionswindow",zLevel = 6,pos = {115,88},
     images = {{ png = self.dir.."options/skins.png",zLevel = 1 }},
     visible = false,
     selectedFrame = self.skin
   })
   SUI.addElement("options_skinleft",{
-    parent = "optionswindow",zLevel = 6,pos = {105,108},
+    parent = "optionswindow",zLevel = 6,pos = {105,89},
     images = {
                { png = self.dir.."options/arrowleft.png",
                  frames = { hover = true,selected = true },
@@ -200,7 +217,7 @@ function initBoard()
     sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",click = "/sfx/interface/clickon_success.ogg" }
   })
   SUI.addElement("options_skinright",{
-    parent = "optionswindow",zLevel = 6,pos = {149,108},
+    parent = "optionswindow",zLevel = 6,pos = {149,89},
     images = {
                { png     = self.dir.."options/arrowright.png",
                  frames = { hover = true,selected = true },
@@ -210,8 +227,73 @@ function initBoard()
     mouseOver = {0,0,8,14},visible = false,
     sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",click = "/sfx/interface/clickon_success.ogg" }
   })
+  -- TIMING: update delta and rest interval, saved with the chip on ACCEPT
+  SUI.addElement("options_delta",{
+    parent = "optionswindow",zLevel = 6,pos = {15,145},
+    images = {{ png = self.dir.."options/valuebox.png",zLevel = 1 }},
+    texts = {
+               { text = "",pos = {26,2},hAnchor = "mid",vAnchor = "bottom",
+                 size = 8,color = "white",shadow = "black",shadowOffset = {0,-1},zLevel = 2 }
+            },
+    visible = false,
+    text = ""
+  })
+  SUI.addElement("options_delta_left",{
+    parent = "optionswindow",zLevel = 6,pos = {6,144},
+    images = {
+               { png = self.dir.."options/arrowleft.png",
+                 frames = { hover = true,selected = true },
+                 zLevel = 1
+               }
+             },
+    mouseOver = {0,0,8,14},visible = false,
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",click = "/sfx/interface/clickon_success.ogg" }
+  })
+  SUI.addElement("options_delta_right",{
+    parent = "optionswindow",zLevel = 6,pos = {68,144},
+    images = {
+               { png = self.dir.."options/arrowright.png",
+                 frames = { hover = true,selected = true },
+                 zLevel = 1
+               }
+             },
+    mouseOver = {0,0,8,14},visible = false,
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",click = "/sfx/interface/clickon_success.ogg" }
+  })
+  SUI.addElement("options_rest",{
+    parent = "optionswindow",zLevel = 6,pos = {95,145},
+    images = {{ png = self.dir.."options/valuebox.png",zLevel = 1 }},
+    texts = {
+               { text = "",pos = {26,2},hAnchor = "mid",vAnchor = "bottom",
+                 size = 8,color = "white",shadow = "black",shadowOffset = {0,-1},zLevel = 2 }
+            },
+    visible = false,
+    text = ""
+  })
+  SUI.addElement("options_rest_left",{
+    parent = "optionswindow",zLevel = 6,pos = {86,144},
+    images = {
+               { png = self.dir.."options/arrowleft.png",
+                 frames = { hover = true,selected = true },
+                 zLevel = 1
+               }
+             },
+    mouseOver = {0,0,8,14},visible = false,
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",click = "/sfx/interface/clickon_success.ogg" }
+  })
+  SUI.addElement("options_rest_right",{
+    parent = "optionswindow",zLevel = 6,pos = {148,144},
+    images = {
+               { png = self.dir.."options/arrowright.png",
+                 frames = { hover = true,selected = true },
+                 zLevel = 1
+               }
+             },
+    mouseOver = {0,0,8,14},visible = false,
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",click = "/sfx/interface/clickon_success.ogg" }
+  })
   SUI.addElement("options_circuitName",{
-    parent = "optionswindow",zLevel = 6,pos = {82,161},
+    parent = "optionswindow",zLevel = 6,pos = {82,196},
     texts = {
                { text = "<No circuit name assigned>",hAnchor = "mid",vAnchor = "bottom",
                  size = 10,color = "lightgray",shadow = "black",shadowOffset = {0,-1},zLevel = 1
@@ -221,7 +303,7 @@ function initBoard()
     text = "<No circuit name assigned>"
   })
   SUI.addElement("options_rename",{
-    parent = "optionswindow",zLevel = 6,pos = {11,137},entry = "",maxLength = 24,
+    parent = "optionswindow",zLevel = 6,pos = {11,172},entry = "",maxLength = 24,
     texts = {
                { text = "",hint = "ENTER NEW NAME",pos = {0,0},hAnchor = "left",vAnchor = "bottom",
                  size = 8,color = {255,255,255},hovercolor = {204,204,255},
@@ -233,7 +315,7 @@ function initBoard()
   })
   SUI.addElement("options_wizard",{
     selected = self.defaults.wizard,
-    parent = "optionswindow",zLevel = 6,pos = {8,124},
+    parent = "optionswindow",zLevel = 6,pos = {8,128},
     images = {
                { png = self.dir.."options/checkbox.png",
                  frames = { hover = true,selected = true,selectedHover = true },
@@ -244,7 +326,7 @@ function initBoard()
   })
   SUI.addElement("options_greynodes",{
     selected = self.defaults.greynodes,
-    parent = "optionswindow",zLevel = 6,pos = {8,114},
+    parent = "optionswindow",zLevel = 6,pos = {88,128},
     images = {
                { png = self.dir.."options/checkbox.png",
                  frames = { hover = true,selected = true,selectedHover = true },
@@ -255,7 +337,7 @@ function initBoard()
   })
   SUI.addElement("options_hide",{
     selected = self.hide,
-    parent = "optionswindow",zLevel = 6,pos = {8,104},
+    parent = "optionswindow",zLevel = 6,pos = {8,118},
     images = {
                { png = self.dir.."options/checkbox.png",
                  frames = { hover = true,selected = true,selectedHover = true },
@@ -267,7 +349,7 @@ function initBoard()
   })
   SUI.addElement("options_camo",{
     selected = self.camo,
-    parent = "optionswindow",zLevel = 6,pos = {8,94},
+    parent = "optionswindow",zLevel = 6,pos = {88,118},
     images = {
                { png = self.dir.."options/checkbox.png",
                  frames = { hover = true,selected = true,selectedHover = true },
@@ -278,14 +360,14 @@ function initBoard()
     sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" }
   })
   SUI.addElement("options_winsize",{
-    parent = "optionswindow",zLevel = 6,pos = {7,40},
+    parent = "optionswindow",zLevel = 6,pos = {7,38},
     images = {{ png = self.dir.."options/winsize.png",zLevel = 1 }},
     selectedFrame = self.pane.width.."x"..self.pane.height,
     visible = false
   })
   SUI.addElement("options_winsize_large",{
-    selected = self.defaults.iec,
-    parent = "optionswindow",zLevel = 6,pos = {80,63},
+    --selected = self.defaults.iec,
+    parent = "optionswindow",zLevel = 6,pos = {74,63},
     images = {
                { png = self.dir.."options/radiobutton.png",
                  frames = { hover = true,selected = true,selectedHover = true },
@@ -296,8 +378,8 @@ function initBoard()
     sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" }
   })
   SUI.addElement("options_winsize_medium",{
-    selected = self.defaults.iec,
-    parent = "optionswindow",zLevel = 6,pos = {80,53},
+    --selected = self.defaults.iec,
+    parent = "optionswindow",zLevel = 6,pos = {74,53},
     images = {
                { png = self.dir.."options/radiobutton.png",
                  frames = { hover = true,selected = true,selectedHover = true },
@@ -308,8 +390,8 @@ function initBoard()
     sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" }
   })
   SUI.addElement("options_winsize_small",{
-    selected = self.defaults.iec,
-    parent = "optionswindow",zLevel = 6,pos = {80,43},
+    --selected = self.defaults.iec,
+    parent = "optionswindow",zLevel = 6,pos = {74,43},
     images = {
                { png = self.dir.."options/radiobutton.png",
                  frames = { hover = true,selected = true,selectedHover = true },
@@ -351,6 +433,44 @@ function initBoard()
   action("inspect")
   self.boardLoaded = true
   --sb.logInfo(SUI.table.dump(SUI.screen["board"].element))
+end
+
+-- Menu icon for component menu entry i, in the current icon style.
+-- Only images with style variants (an iec or printed frame) take a frame
+-- name; the others are single images, or already name their own frame.
+function componentMenuImage(i)
+  local item = self.compMenuItems[i]
+  local image = "/objects/wired/chips/console/components/"..item.image
+  if i == 3 or i == 6 then image = "/objects/wired/chips/console/tooltips/"..item.image end
+  local comp = component[item.name]
+  local style = self.defaults.iconstyle or (self.defaults.iec and 1 or 0)
+  local variant
+  if style == 2 and comp.printed then
+    variant = "printed"
+  elseif style == 1 and comp.iec then
+    variant = "iec"
+  elseif comp.iec or comp.printed then
+    variant = "default"
+  end
+  if variant then
+    image = image..":"..variant.."."..(item.rtr and "1" or "0")
+  end
+  return image
+end
+
+-- Swap the menu icons to the current icon style without rebuilding the menu.
+function refreshComponentMenu()
+  if not self.compMenuItems then return end
+  local images = {}
+  for i,item in ipairs(self.compMenuItems) do images[item.name] = componentMenuImage(i) end
+  for _,part in ipairs(SUI.screen.board.parts) do
+    local image = images[part.elementName]
+    if image and part.png then
+      part.png = image
+      if part.hover then part.hover.png = image.."?border=2;00FF0088" end
+      if part.inactive then part.inactive.png = image.."?multiply=77777780" end
+    end
+  end
 end
 
 function initComponentMenu()
@@ -447,13 +567,9 @@ function initComponentMenu()
     compItems[4].inactive = true
   end
 
+  self.compMenuItems = compItems
   for i in ipairs(compItems) do
-    local image = "/objects/wired/chips/console/components/"..compItems[i].image
-    if i == 3 or i == 6 then image = "/objects/wired/chips/console/tooltips/"..compItems[i].image end
-    if component[compItems[i].name].iec then
-      image = image..(self.defaults.iec and ":iec." or ":default.")
-      image = image..(compItems[i].rtr and "1" or "0")
-    end
+    local image = componentMenuImage(i)
 
     local area = {component[compItems[i].name].area()}
     if compItems[i].rtr then -- 'rotate to right'
@@ -528,10 +644,15 @@ function drawBoard()
       end
       local imagePos = vec2.add({cx,cy},anchor)
       local image = table.concat({self.dir,"components/",name,".png"})
-      if component[name].iec then
-        image = table.concat({image,self.defaults.iec and ":iec."..ori or ":default."..ori})
-      elseif component[name].ori then
-        image = table.concat({image,":default.",ori})
+      -- same rule as the component menu: a frame name only for images that
+      -- have style variants or orientations
+      local style = self.defaults.iconstyle or (self.defaults.iec and 1 or 0)
+      if style == 2 and component[name].printed then
+        image = table.concat({image,":printed.",ori or 0})
+      elseif style == 1 and component[name].iec then
+        image = table.concat({image,":iec.",ori or 0})
+      elseif component[name].ori or component[name].iec or component[name].printed then
+        image = table.concat({image,":default.",ori or 0})
       end
       if name == "randomizer" then image = table.concat({self.dir,"components/randomizer.png:6.",ori}) end
       if name == "timer" or name == "switchbank" then image = image..":0" end
@@ -1014,11 +1135,26 @@ function drawComponents()
     if rect.overlap({x+ax,y+ay,aw,ah},{math.ceil(self.offset.x*0.2),math.ceil(self.offset.y*0.2),self.pane.width*0.2,self.pane.height*0.2}) then
       local cx,cy = x*5-self.offset.x,y*5-self.offset.y
       local image,anchor = table.concat({self.dir,"components/",name,".png"}),{component[name].anchor()}
-      if component[name].iec then
-        image = image..(self.defaults.iec and ":iec" or ":default")
-        if ori then image = table.concat({image,".",ori}) end
+      if (self.defaults.iconstyle == 2) then
+        if component[name].printed then
+          image = image..(":printed")
+          if ori then
+            image = table.concat({image,".",ori})
+          end
+        elseif ori then
+          image = table.concat({image,":default.",ori})
+        end
+      elseif (self.defaults.iconstyle == 1) then
+        if component[name].iec then
+          image = image..(":iec")
+          if ori then
+            image = table.concat({image,".",ori})
+          end
+        elseif ori then
+          image = table.concat({image,":default.",ori})
+        end
       elseif ori then
-        image = table.concat({image,":default.",ori})
+        image = table.concat({image,":default."..ori})
       end
       if ori == 1 or ori == 3 then anchor = {anchor[2],anchor[1]} end
       local imagePos = vec2.add({cx,cy},anchor)
@@ -1293,6 +1429,16 @@ function mouse.clickEvent.board(position,button,buttonDown)
         pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
         saveData({skin = self.skin})
         return
+      elseif SUI.focus == "options_delta_left" or SUI.focus == "options_delta_right" then
+        self.newDelta = stepTiming(UPDATE_DELTAS,self.newDelta,SUI.focus == "options_delta_left" and -1 or 1)
+        showTiming()
+        pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+        return
+      elseif SUI.focus == "options_rest_left" or SUI.focus == "options_rest_right" then
+        self.newRest = stepTiming(REST_INTERVALS,self.newRest,SUI.focus == "options_rest_left" and -1 or 1)
+        showTiming()
+        pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+        return
       elseif SUI.focus:sub(1,16) == "options_winsize_" then
         local newSize, newWidth, newHeight = SUI.focus:sub(17)
         if SUI.isSelected("options_winsize_"..newSize) then return end
@@ -1320,12 +1466,17 @@ function mouse.clickEvent.board(position,button,buttonDown)
         SUI.toggleElement("options")
         SUI.toggleElement("optionswindow")
         action(self.oldAction)
-        saveData({circuitName = self.circuitName, pane = self.newSize})
+        self.updateDelta, self.restInterval = self.newDelta, self.newRest
+        self.previewRestUntil, self.previewCounter, self.previewAsleep = nil, 0, false
+        saveData({circuitName = self.circuitName, pane = self.newSize,
+                  updateDelta = self.updateDelta, restInterval = self.restInterval})
         return
       elseif SUI.focus == "options_cancel" then
         pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
         self.circuitName = self.oldName
         self.newSize = self.oldSize
+        self.newDelta, self.newRest = self.updateDelta, self.restInterval
+        showTiming()
         SUI.screen.board.element["options_rename"].entry = ""
         SUI.editTextfield = nil
         SUI.toggleElement("options")
@@ -1455,10 +1606,29 @@ function mouse.clickEvent.board(position,button,buttonDown)
       elseif SUI.focus == "options_camo" then
         self.camo = SUI.toggleElement("options_camo")
         saveData({camo = self.camo})
-      elseif SUI.focus == "options_standardstyle" or SUI.focus == "options_iec" then
-        if SUI.isSelected(SUI.focus) then return end
-        self.defaults.iec = not self.defaults.iec
+      elseif SUI.focus == "options_default" then
+        if SUI.isSelected(SUI.focus) then
+          return
+        end
+        self.defaults.iconstyle = 0
         SUI.selectElement(SUI.focus)
+        refreshComponentMenu()
+        world.sendEntityMessage(player.id(),"setDefaults","macrochip",self.defaults)
+      elseif SUI.focus == "options_iec" then
+        if SUI.isSelected(SUI.focus) then
+          return
+        end
+        self.defaults.iconstyle = 1
+        SUI.selectElement(SUI.focus)
+        refreshComponentMenu()
+        world.sendEntityMessage(player.id(),"setDefaults","macrochip",self.defaults)
+      elseif SUI.focus == "options_printed" then
+        if SUI.isSelected(SUI.focus) then
+          return
+        end
+        self.defaults.iconstyle = 2
+        SUI.selectElement(SUI.focus)
+        refreshComponentMenu()
         world.sendEntityMessage(player.id(),"setDefaults","macrochip",self.defaults)
       elseif SUI.focus == "options_greynodes" then
         self.defaults.greynodes = SUI.toggleElement("options_greynodes")
@@ -2321,4 +2491,58 @@ function currentKeyVal(t,key,v)
     if t[i][key] == v then return i end
   end
   return 0
+end
+
+-- Chip timing shown in the Options panel. The same lists as the chip uses
+-- (macrochip.lua); a value the list does not hold snaps to the nearest one.
+UPDATE_DELTAS = {1, 2, 3, 4, 5, 6, 11, 16, 21, 31, 46, 61}
+REST_INTERVALS = {0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 5}
+
+-- Arrows step through the list and wrap around at either end.
+function stepTiming(list, value, dir)
+  local index = 1
+  for i, v in ipairs(list) do
+    if v <= (value or list[1]) + 1e-9 then index = i end
+  end
+  return list[(index - 1 + dir) % #list + 1]
+end
+
+-- The defaults from macrochipce.config, as the chip reads them, so values
+-- faster than the defaults can be shown in red and the rest in green.
+function timingDefaultsClient()
+  if not self.timingDefaults then
+    local ok, settings = pcall(root.assetJson, "/macrochipce.config")
+    settings = ok and type(settings) == "table" and settings or {}
+    local delta, rest = 2, 0.25
+    if type(settings.defaultUpdateDelta) == "number" then
+      for _, v in ipairs(UPDATE_DELTAS) do
+        if v == settings.defaultUpdateDelta + 1 then delta = v end
+      end
+    end
+    for _, v in ipairs(REST_INTERVALS) do
+      if v == settings.defaultRestInterval then rest = v end
+    end
+    self.timingDefaults = {delta = delta, rest = rest}
+  end
+  return self.timingDefaults.delta, self.timingDefaults.rest
+end
+
+-- In the Options panel the update delta shows as ticks waited (0 ticks is
+-- the fastest) and the rest interval in seconds, including "0 s".
+function showTiming()
+  local delta, rest = self.newDelta or 2, self.newRest or 0.25
+  local defaultDelta, defaultRest = timingDefaultsClient()
+  local element = SUI.screen.board.element
+  local waited = delta - 1
+  element.options_delta.text = waited == 1 and "1 tick" or waited.." ticks"
+  element.options_rest.text = (string.format("%.2f", rest):gsub("0+$", ""):gsub("%.$", "")).." s"
+  setTextColor("options_delta", delta < defaultDelta and {255,96,96} or {96,224,96})
+  setTextColor("options_rest", rest < defaultRest and {255,96,96} or {96,224,96})
+end
+
+-- An element's text parts live in the screen's part list, not on the element.
+function setTextColor(elementName, color)
+  for _, part in ipairs(SUI.screen.board.parts or {}) do
+    if part.elementName == elementName and part.text then part.color = color end
+  end
 end

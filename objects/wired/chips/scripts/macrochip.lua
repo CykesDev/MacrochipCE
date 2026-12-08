@@ -38,6 +38,50 @@ function getSleepLevel()
   return level
 end
 
+-- Per-chip timing, saved with the chip. The update delta is how many ticks
+-- pass between evaluations while the chip is active; the rest interval is how
+-- long a settled chip waits before it responds again. New chips, and chips
+-- saved before these settings existed, use the defaults from
+-- macrochipce.config.
+-- Update deltas are stored as the engine's value (ticks per evaluation) and
+-- shown to players as ticks waited between evaluations (one less): 1 is shown
+-- as 0 ticks, or "Instant".
+UPDATE_DELTAS = {1, 2, 3, 4, 5, 6, 11, 16, 21, 31, 46, 61}
+MAX_QUEUED_INPUTS = 128
+REST_INTERVALS = {0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 5}
+
+function validTiming(value, list, fallback)
+  for _, v in ipairs(list) do
+    if v == value then return value end
+  end
+  return fallback
+end
+
+-- The config gives the default update delta as players see it (ticks waited).
+function timingDefaults()
+  local waited = getSetting("defaultUpdateDelta", 1)
+  local delta = validTiming(type(waited) == "number" and waited + 1 or nil, UPDATE_DELTAS, 2)
+  local rest = validTiming(getSetting("defaultRestInterval", 0.25), REST_INTERVALS, 0.25)
+  return delta, rest
+end
+
+-- Applies the chip's timing. Verification mode checks sleep against a chip
+-- that evaluates every tick, so it always runs with delta 1 and no rest.
+function applyTiming()
+  local defaultDelta, defaultRest = timingDefaults()
+  storage.updateDelta = validTiming(storage.updateDelta, UPDATE_DELTAS, defaultDelta)
+  storage.restInterval = validTiming(storage.restInterval, REST_INTERVALS, defaultRest)
+  self.stepTicks, self.rest = storage.updateDelta, storage.restInterval
+  if self.sleepVerify then self.stepTicks, self.rest = 1, 0 end
+  -- inputs are queued whenever the chip does not look at them every tick,
+  -- so a pulse shorter than a rest or an update delta is never lost
+  self.queueInputs = self.stepTicks > 1 or self.rest > 0
+  self.restTicks = math.max(self.stepTicks, math.ceil(self.rest * 60 - 1e-9))
+  self.inputQueue = self.inputQueue or {}
+  if not self.queueInputs and #self.inputQueue > 0 then applyInputQueue(true) end
+  if self.state ~= "deep" then script.setUpdateDelta(self.stepTicks) end
+end
+
 function init()
   self.sleepLevel = getSleepLevel()
   self.sleepEnabled = self.sleepLevel == "low"
@@ -73,6 +117,7 @@ function init()
 	  storage.labelData = savedData.labelData or {}
 	  storage.circuitName = savedData.circuitName or randCircuitName()
 	  storage.pane = savedData.pane
+	  storage.updateDelta, storage.restInterval = savedData.updateDelta, savedData.restInterval
 	  storage.hide,storage.camo = savedData.hide or false, savedData.camo or false
       storage.skin = savedData.skin or "default"
 	else
@@ -84,6 +129,7 @@ function init()
 	end
   end
   storage.pane = storage.pane or {width = 500, height = 350}
+  applyTiming()
 
   self.mainInputs = storage.state
   self.mainOutputs = {}
@@ -158,18 +204,70 @@ end
 --           again on the tick a clock reaches its event
 --   deep    (sleepLevel "high") a tick changed nothing and no clock is running,
 --           so the engine stops calling the chip entirely
--- Main input changes and edits wake a chip from any state. Chips that read
--- remote inputs never sleep, since remote inputs have no wake signal.
-function wake()
-  if self.state == "deep" then script.setUpdateDelta(1) end
+--   resting a settled chip with a rest interval waits that long before it
+--           responds again; input changes during a rest are queued and
+--           handled when it ends, and edits end it at once
+-- Main input changes and edits wake a chip from any other state. Chips that
+-- read remote inputs never sleep or rest, since remote inputs have no wake
+-- signal.
+function wake(cause)
+  if self.state == "resting" and cause ~= "edit" then return end
+  if self.state == "deep" or self.state == "resting" then
+    script.setUpdateDelta(self.stepTicks)
+  end
   self.state = "active"
+end
+
+-- Applies queued main input changes in arrival order, one change per input
+-- per evaluation, so every pulse reaches the circuit even when it was shorter
+-- than the time between evaluations. With all set, applies everything.
+function applyInputQueue(all)
+  local queue = self.inputQueue
+  if #queue == 0 then return end
+  local touched, n = {}, 0
+  for _, event in ipairs(queue) do
+    if not all and touched[event.node] then break end
+    touched[event.node] = true
+    self.mainInputs[event.node] = event.level
+    n = n + 1
+  end
+  for _ = 1, n do table.remove(queue, 1) end
+end
+
+-- The end of a rest. Queued inputs are handled now. With nothing queued, a
+-- sleeping chip goes back to sleep, and a chip without sleep checks again.
+-- Returns true when the chip should evaluate this update.
+function endRest()
+  script.setUpdateDelta(self.stepTicks)
+  if #self.inputQueue == 0 then
+    if self.timedSleep then
+      self.state = "deep"
+      script.setUpdateDelta(0)
+      return false
+    elseif self.sleepEnabled then
+      self.state = "asleep"
+      return false
+    end
+  end
+  self.state = "active"
+  return true
 end
 
 function update(dt)
   self.tick = self.tick + 1
   if self.sleepVerify then verifyPreTick(dt) end
   local state = self.state
-  if state == "timed" then
+  if state == "resting" then
+    -- the engine can call a little early after an update delta change, so
+    -- the rest is timed by the world clock; call again when it is over
+    local left = self.restUntil - world.time()
+    if left > 0.5 / 60 then
+      script.setUpdateDelta(math.max(1, math.ceil(left * 60 - 0.5)))
+      return
+    end
+    if endRest() then calcNetlist(self.stepTicks / 60) end
+    return
+  elseif state == "timed" then
     for _, c in ipairs(self.clocks) do
       if clockFires(c, dt) then state = "active" break end
     end
@@ -202,8 +300,8 @@ function die()
   if object.inputNodeCount() == 12 then objName, chipName = "megamacrochip", "Megamacrochip" end
   if next(storage.netlist) then
     local circuitNamed = ""
-    if storage.circuitName ~= "" then circuitNamed = " Holds circuit data titled ^darkcyan;"..storage.circuitName.."^white;." end
-    local shortdesc, desc = "Programmed "..chipName, "A ^darkcyan;programmed^white; "..(chipName == "Megamacrochip" and "oversized " or "")..chipName.."."..circuitNamed
+    if storage.circuitName ~= "" then circuitNamed = "\nData: ^darkcyan;"..storage.circuitName.."^white;" end
+    local shortdesc, desc = "Programmed "..chipName, "A ^darkcyan;programmed^white; "..(chipName == "Megamacrochip" and "oversized " or "")..chipName.."."..circuitNamed..timingLines()
     if object.inputNodeCount() <= 1 then shortdesc = "Prog. Remote Macrochip" end
     if object.inputNodeCount() == 2 then shortdesc = "Prog. Minimacrochip" end
     if object.inputNodeCount() == 12 then shortdesc = "Prog. Megamacrochip" end
@@ -215,7 +313,9 @@ function die()
         wiring = storage.wiring,
         labelData = storage.labelData,
         circuitName = storage.circuitName,
-        pane = storage.pane
+        pane = storage.pane,
+        updateDelta = storage.updateDelta,
+        restInterval = storage.restInterval
       }
     })
   else
@@ -290,8 +390,21 @@ function getInputs()
 end
 
 function onInputNodeChange(args)
-  self.mainInputs[args.node+1]=args.level
-  wake()
+  if self.queueInputs then
+    local queue = self.inputQueue
+    queue[#queue + 1] = {node = args.node + 1, level = args.level}
+    -- inputs changing faster than the chip evaluates, for a long time: merge
+    -- the oldest changes so the queue (and the delay it adds) stays bounded
+    if #queue > MAX_QUEUED_INPUTS then
+      while #queue > MAX_QUEUED_INPUTS / 2 do
+        local event = table.remove(queue, 1)
+        self.mainInputs[event.node] = event.level
+      end
+    end
+  else
+    self.mainInputs[args.node+1]=args.level
+  end
+  wake("input")
   if self.sleepVerify then
     verifyNoteWake({c = "input", node = args.node + 1, level = args.level})
   end
@@ -314,6 +427,10 @@ function saveData(data)
   self.netlist = storage.netlist
   self.pins = storage.pins
   self.wiring = storage.wiring
+  if data.updateDelta ~= nil or data.restInterval ~= nil then
+    applyTiming()
+    setMacrochipAnim()
+  end
   if data.netlist or data.skin then
     setMacrochipAnim()
   end
@@ -327,7 +444,7 @@ function saveData(data)
     setMacrochipAnim()
     camoflague()
   end
-  wake()
+  wake("edit")
   if self.sleepVerify then
     verifyLog("snap", {cause = "edit", state = verifyState()})
     verifyNoteWake({c = "edit"})
@@ -344,7 +461,9 @@ function uploadData(init)
     circuitName = storage.circuitName,
     hide = storage.hide,
     camo = storage.camo,
-    skin = storage.skin
+    skin = storage.skin,
+    updateDelta = storage.updateDelta,
+    restInterval = storage.restInterval
   }
   if init then data.pane = storage.pane end
   return data
@@ -364,6 +483,7 @@ function nextState(timed, plain, changed, real, remote)
 end
 
 function calcNetlist(dt)
+  if self.queueInputs then applyInputQueue() end
   self.worldRemoteInputs = world.getProperty("RemoteInputs",{})
   for o = 1,#self.mainOutputs do
     self.mainOutputs[o] = false
@@ -382,7 +502,15 @@ function calcNetlist(dt)
   end
   self.lastMainOutputs = {table.unpack(self.mainOutputs)}
   local remote = usesRemoteInputs()
-  self.state = nextState(self.timedSleep, self.sleepEnabled, changed, real, remote)
+  -- queued inputs still to apply count as a change, so the chip keeps going
+  if #self.inputQueue > 0 then changed, real = true, true end
+  if self.rest > 0 and not changed and not remote then
+    self.state = "resting"
+    self.restUntil = world.time() + self.restTicks / 60
+    script.setUpdateDelta(self.restTicks)
+  else
+    self.state = nextState(self.timedSleep, self.sleepEnabled, changed, real, remote)
+  end
   if self.state == "timed" then
     self.clocks = findClocks()
   elseif self.state == "deep" then
@@ -422,39 +550,35 @@ function matSpaces()
   end
 end
 
-function setMacrochipAnim()
-  animator.setGlobalTag("skin",storage.skin)
-  local chipname = "macrochip"
-  if object.outputNodeCount() <= 1 then chipname = "remote macrochip" end
-  if object.outputNodeCount() == 2 then chipname = "minimacrochip" end
-  if object.outputNodeCount() == 12 then chipname = "megamacrochip"
-    animator.setGlobalTag("facing",object.direction() == -1 and "left" or "right")
-  end
-  if not storage.camo then
-    if next(storage.netlist) and next(storage.wiring) then
-      local working = "working"
-      if self.skin == "avali" or self.skin == "avian" or (object.outputNodeCount() == 12 and self.skin == "station") then
-        working = "working6"
-      end
-      animator.setAnimationState("chipState", storage.hide and "hidden" or working)
-      local descEnd = storage.circuitName ~= "" and ", running circuitry titled ^darkcyan;"..storage.circuitName.."^white;." or "."
-      object.setConfigParameter("description","A programmed "..chipname..descEnd)
-      object.setConfigParameter("glitchDescription","Pleased. A programmed "..chipname..descEnd)
-      object.setConfigParameter("floranDescription","A "..chipname.." is doing ssmart circuit ssstuff"..descEnd)
-      object.setConfigParameter("retainObjectParametersInItem",true)
-    else
-      animator.setAnimationState("chipState", storage.hide and "hidden" or "idle")
-      object.setConfigParameter("description","A programmable "..chipname..".")
-      object.setConfigParameter("glitchDescription","Pleased. A programmable "..chipname..".")
-      object.setConfigParameter("floranDescription","A macrochip for doing ssmart circuit ssstuff.")
-      object.setConfigParameter("retainObjectParametersInItem",false)
-    end
-  else
-    object.setConfigParameter("description","This wall conceals a "..chipname..".")
-    object.setConfigParameter("glitchDescription","Pleased. A "..chipname.." has been hidden behind this wall.")
-    object.setConfigParameter("floranDescription","A "..chipname.." for ssmart circuit ssstuff is hidden behind thiss wall.")
-    animator.setAnimationState("chipState", "hidden")
-  end
+-- Scan and item text for a chip whose timing differs from the defaults.
+-- Scan and item text: the chip's timing, one setting per line. Values faster
+-- than the defaults (more costly) show in red, the defaults and slower in green.
+function timingLines()
+  local defaultDelta, defaultRest = timingDefaults()
+  local delta = storage.updateDelta or defaultDelta
+  local rest = storage.restInterval or defaultRest
+  local function shade(below) return below and "^red;" or "^green;" end
+  return "\nUpdate Delta: "..shade(delta < defaultDelta)..formatDelta(delta, true).."^white;"
+    .."\nRest Interval: "..shade(rest < defaultRest)..formatRest(rest, true).."^white;"
+end
+
+-- An update delta as players see it: ticks waited between evaluations.
+-- Outside the editor's Options panel, no waiting reads as "Instant".
+function formatDelta(delta, words)
+  local waited = delta - 1
+  if waited == 0 and words then return "Instant" end
+  return waited == 1 and "1 tick" or waited.." ticks"
+end
+
+-- A rest interval in seconds; outside the Options panel, none reads "None".
+function formatRest(rest, words)
+  if rest == 0 and words then return "None" end
+  return formatSeconds(rest).." s"
+end
+
+function formatSeconds(value)
+  local text = string.format("%.2f", value):gsub("0+$", ""):gsub("%.$", "")
+  return text
 end
 
 function setMacrochipAnim()
@@ -472,16 +596,16 @@ function setMacrochipAnim()
         working = "working6"
       end
       animator.setAnimationState("chipState", storage.hide and "hidden" or working)
-      local descEnd = storage.circuitName ~= "" and ", running circuitry titled ^darkcyan;"..storage.circuitName.."^white;." or "."
+      local descEnd = "."..(storage.circuitName ~= "" and "\nData: ^darkcyan;"..storage.circuitName.."^white;" or "")..timingLines()
       object.setConfigParameter("description","A programmed "..chipname..descEnd)
       object.setConfigParameter("glitchDescription","Pleased. A programmed "..chipname..descEnd)
       object.setConfigParameter("floranDescription","A "..chipname.." is doing ssmart circuit ssstuff"..descEnd)
       object.setConfigParameter("retainObjectParametersInItem",true)
     else
       animator.setAnimationState("chipState", storage.hide and "hidden" or "idle")
-      object.setConfigParameter("description","A programmable "..chipname..".")
-      object.setConfigParameter("glitchDescription","Pleased. A programmable "..chipname..".")
-      object.setConfigParameter("floranDescription","A macrochip for doing ssmart circuit ssstuff.")
+      object.setConfigParameter("description","A programmable "..chipname.."."..timingLines())
+      object.setConfigParameter("glitchDescription","Pleased. A programmable "..chipname.."."..timingLines())
+      object.setConfigParameter("floranDescription","A macrochip for doing ssmart circuit ssstuff."..timingLines())
       object.setConfigParameter("retainObjectParametersInItem",false)
     end
   else

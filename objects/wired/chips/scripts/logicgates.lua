@@ -350,7 +350,8 @@ local _GATES = {
     end
     return {timer > 0},timer
   end,
-  -- The delay outputs its input from exactly queueSize ticks earlier.
+  -- The delay outputs its input from exactly queueSize ticks earlier (at an
+  -- update delta above 1, on the first evaluation at or after that tick).
   -- It keeps only the changes still travelling through it: pending is a list
   -- of {left = ticks until it reaches the output, level = the new level},
   -- oldest first, and last is the most recent input level it saw.
@@ -364,11 +365,13 @@ local _GATES = {
       pending, last = delayFromQueue(part.queue, part.index or 1, out)
     end
 
+    -- ticks per evaluation, so a delay keeps its real time at any update delta
+    local step = self.stepTicks or 1
     local nextPending = pending
     if #pending > 0 then
       nextPending = {}
       for i, entry in ipairs(pending) do
-        nextPending[i] = {left = entry.left - 1, level = entry.level}
+        nextPending[i] = {left = entry.left - step, level = entry.level}
       end
       while nextPending[1] and nextPending[1].left <= 0 do
         out = nextPending[1].level
@@ -777,7 +780,7 @@ function clockFires(c, dt)
   if kind == "countdown" then return not (math.max(c.v - dt, 0) > 0) end
   if kind == "edge" then return not (c.v < 0.05) end
   if kind == "button" then return c.v + dt >= c.limit end
-  if kind == "delay" then return c.lefts[1] - 1 <= 0 end
+  if kind == "delay" then return c.lefts[1] - (self.stepTicks or 1) <= 0 end
   return true
 end
 
@@ -789,7 +792,7 @@ function clockAdvance(c, dt)
   elseif kind == "countdown" then
     c.v = math.max(c.v - dt, 0)
   elseif kind == "delay" then
-    for i = 1, #c.lefts do c.lefts[i] = c.lefts[i] - 1 end
+    for i = 1, #c.lefts do c.lefts[i] = c.lefts[i] - (self.stepTicks or 1) end
   end
 end
 

@@ -11,9 +11,10 @@ original. It works on its own and does not require any other mod.
 
 - **Bug fixes** for the 4-bit ALU, its manual page, and the decimal and
   hexadecimal displays. See `CHANGELOG.md`.
-- **Experimental, under evaluation, off by default:** chips that stop
-  re-evaluating once their circuit has settled, to reduce CPU use. Not yet
-  tested in game; it may change or be removed before release. See Settings.
+- **Performance:** idle chips sleep, and chips whose only activity is
+  counting timers, countdowns or delays advance just those (about 88% less
+  chip work in testing). Each chip can also be given its own update delta and
+  rest interval in the editor's Options panel. See Settings and Chip timing.
 
 ## Settings
 
@@ -23,7 +24,41 @@ or make a small mod with a `macrochipce.config.patch`, then restart Starbound.
 | Setting | Default | What it does |
 |---|---|---|
 | `sleepLevel` | `"high"` | How hard chips work to save server performance while idle, like a graphics preset. `"off"`: every chip evaluates every tick, exactly like the original Macrochip. `"low"`: a chip pauses once nothing in its circuit is changing (about 30% less chip work in testing). `"high"`: chips whose only activity is running timers, countdowns or delays advance just those, and fully idle chips are not updated at all (about 88% less chip work in testing). Circuit behaviour is the same at every level. |
+| `defaultUpdateDelta` | `1` | Ticks a chip waits between evaluations while active, for chips without their own setting. 0 ("Instant") is the original behaviour. |
+| `defaultRestInterval` | `0.25` | Seconds a chip waits after its circuit settles before it responds again, for chips without their own setting. 0 is the original behaviour. |
 | `sleepVerify` | `false` | Developer tool for testing sleep. Every chip runs every tick and logs to `starbound.log` when it would sleep and wake at the chosen `sleepLevel`, and any change that sleep would have missed. Slow, with a large log; leave off for normal play. |
+
+## Chip timing
+
+Each chip has two timing settings in the editor's Options panel (the gear
+icon), applied with **ACCEPT** and saved with the chip, so they stay when the
+chip is picked up and placed again. Chips without their own settings use the
+defaults above.
+
+- **Update Delta** (0, 1, 2, 3, 4, 5, 10, 15, 20, 30, 45 or 60 ticks; 60
+  ticks is one second): how many ticks an active chip waits between
+  evaluations. 0 ("Instant") evaluates every tick, like the original mod;
+  the default of 1 tick evaluates every other tick for about half the work.
+  Signals move one gate per evaluation, so higher values make a circuit
+  slower to respond and cheaper to run. Times you set (timers, countdowns,
+  delays) keep their real length; an event lands on the first evaluation at
+  or after its time, and nothing can happen faster than one evaluation. A
+  very fast clock (a 0.05 s timer, say) therefore runs at most once per
+  evaluation; set that chip to 0 ticks if it needs every tick.
+- **Rest Interval** (0 to 5 s): once a chip's circuit has settled, it waits
+  this long before it responds again. Input changes during a rest are queued
+  in order and handled when the rest ends, so no pulse is lost; changes you
+  make in the editor end a rest at once. A chip with running timers,
+  countdowns or delays never counts as settled, so its timing is unaffected.
+  Chips that use remote inputs never rest.
+
+Whenever a chip does not evaluate every tick (an update delta above 1 or a
+rest above 0), its main input changes are queued and applied one change per
+input per evaluation. If an input changes faster than that for a long time,
+the oldest queued changes are merged once 128 are waiting. A chip's timing
+is shown in its scan text and item description: "Instant" and "None" mean no
+waiting, values faster than the defaults show in red, and the defaults or
+slower in green.
 
 ## Relationship to the original mods
 

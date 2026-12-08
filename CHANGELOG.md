@@ -50,6 +50,32 @@ Settings:
   Configs that still use the old settings keep working. The default is
   `"high"`; set `"off"` for the original behaviour.
 
+Chip timing:
+- Each chip has an update delta (ticks between evaluations while active) and a
+  rest interval (how long a settled chip waits before it responds again), set
+  in the editor's Options panel and saved with the chip. Defaults come from
+  `defaultUpdateDelta` (1 tick) and `defaultRestInterval` (0.25 s) in
+  `macrochipce.config`.
+- When a chip does not evaluate every tick, main input changes are queued and
+  applied in order, so pulses shorter than a rest or an update delta are not
+  lost.
+- Delays keep their real time at any update delta.
+- The update delta is shown as ticks waited between evaluations: 0 ticks
+  ("Instant") is every tick, as in the original mod. The default is 1 tick
+  (every other tick), about half the work while a chip is active.
+- A chip's scan and item text always show its timing, one setting per line,
+  with "Instant" and "None" for no waiting; values faster than the defaults
+  show in red, the defaults and slower in green (also in the Options panel).
+- Scan and item text say "Data: <circuit name>".
+- The timing arrows in the Options panel wrap around at either end.
+- The editor's live preview follows the chip's timing: it evaluates every
+  update delta, rests after the circuit settles and queues input changes,
+  so what you see in the editor matches the chip in the world (to within
+  one update and one rest, since the editor cannot know the exact tick the
+  chip is on).
+- The Options panel is taller, with a new row for the timing settings, and
+  some labels are reworded.
+
 Developer tools:
 - Verification mode for sleep (`"sleepVerify" : true` in `macrochipce.config`).
   Chips run every tick with sleep forced off, and log to `starbound.log` a
@@ -58,7 +84,10 @@ Developer tools:
   mismatch (a change that sleep would have frozen). With `sleepLevel` set to
   `"high"`, verification checks timed sleep instead: every clock must match
   its predicted value on every tick, and every clock event must land on its
-  predicted tick.
+  predicted tick. Verification runs every chip with update delta 1 and no
+  rest, whatever their own timing settings.
 
 Other:
 - Renamed to Macrochip: Community Edition.
+- Removed a duplicate copy of `setMacrochipAnim` from `macrochip.lua` (present
+  since the original mod; both copies were identical).
