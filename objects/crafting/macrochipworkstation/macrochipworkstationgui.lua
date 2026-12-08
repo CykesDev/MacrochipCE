@@ -1,4 +1,5 @@
 require "/scripts/Storm_UI/table.lua"
+require "/objects/wired/chips/scripts/timing.lua"
 
 function init()
   self.ID = pane.sourceEntity()
@@ -311,20 +312,20 @@ function downloadToChip(unnamed)
     save = self.storedCircuits[listPosition].data
     circuitName = save.circuitName
   end
-  local desc = "A ^darkcyan;programmed^white; %s. Holds circuit data titled ^darkcyan;%s^white;."
+  -- the same text a programmed chip item gets when it is picked up
+  local details = (circuitName ~= "" and "\nData: ^darkcyan;"..circuitName.."^white;" or "")
+    ..timingText(save.updateDelta, save.restInterval)
+  local chipKind
   if self.item.name == "macrochip" then
-    shortDesc = "Programmed Macrochip"
-    desc = string.format(desc,"Macrochip",circuitName)
+    shortDesc, chipKind = "Programmed Macrochip", "Macrochip"
   elseif self.item.name == "minimacrochip" then
-    shortDesc = "Prog. Minimacrochip"
-    desc = string.format(desc,"Minimacrochip",circuitName)
+    shortDesc, chipKind = "Prog. Minimacrochip", "Minimacrochip"
   elseif self.item.name == "remotemacrochip" then
-    shortDesc = "Prog. Remote Macrochip"
-    desc = string.format(desc,"Remote Macrochip",circuitName)
+    shortDesc, chipKind = "Prog. Remote Macrochip", "Remote Macrochip"
   elseif self.item.name == "megamacrochip" then
-    shortDesc = "Prog. Megamacrochip"
-    desc = string.format(desc,"oversized Macrochip",circuitName)
+    shortDesc, chipKind = "Prog. Megamacrochip", "oversized Megamacrochip"
   end
+  local desc = "A ^darkcyan;programmed^white; "..(chipKind or "Macrochip").."."..details
   newChip.parameters = {
     shortdescription = shortDesc, description = desc,
     savedData = save

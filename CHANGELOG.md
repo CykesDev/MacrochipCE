@@ -71,6 +71,11 @@ Chip timing:
   Timed Sleep or Deep Sleep. Active shows as soon as the chip evaluates its
   circuit and stays until it has been quiet for a second, so a busy chip
   reads as Active; the other states show after a quiet second.
+- Circuit Datasticks and circuits stored in the Macrochip Workstation keep
+  their timing, and a chip written from either gets it back. Datasticks show
+  the timing under the circuit name; a chip written at the workstation gets
+  the same text as a picked-up chip. Circuits stored before this use the
+  defaults.
 - The timing arrows in the Options panel wrap around at either end.
 - The editor's live preview follows the chip's timing: it evaluates every
   update delta, rests after the circuit settles and queues input changes,

@@ -10,6 +10,7 @@ require "/objects/wired/chips/scripts/logicgates.lua"
 require "/objects/wired/chips/scripts/wiring.lua"
 require "/objects/wired/chips/scripts/labels.lua"
 require "/objects/wired/chips/scripts/pins.lua"
+require "/objects/wired/chips/scripts/timing.lua"
 
 function init()
   self.canvas = widget.bindCanvas("mainCanvas")
@@ -125,15 +126,15 @@ end
 
 function vcdataEject(alt)
   if self.eject and os.clock() < self.eject then return end
-  local circuitNamed = ""
-  if self.circuitName ~= "" then circuitNamed = "^darkcyan;["..self.circuitName.."]^white;" end
-  local desc = "A read-only datastick from a macrochip.\n"..circuitNamed
+  local desc = datastickDescription(self.circuitName, self.updateDelta, self.restInterval)
   local savedData = {
       circuitName = self.circuitName,
       netlist = self.netlist,
       pins = self.pins,
       wiring = self.wiring,
-      labelData = self.labelData
+      labelData = self.labelData,
+      updateDelta = self.updateDelta,
+      restInterval = self.restInterval
     }
   pane.playSound("/sfx/objects/chest_small_open.ogg",0,0.4)
   world.spawnItem("vcdatastick",self.position,1,{ description = desc, savedData = savedData })
@@ -142,6 +143,13 @@ function vcdataEject(alt)
     sb.logInfo(vctext)
   end
   self.eject = os.clock()+10
+end
+
+-- Item text for a written Circuit Datastick: the circuit's name and timing.
+function datastickDescription(circuitName, updateDelta, restInterval)
+  local named = circuitName ~= "" and "^darkcyan;"..circuitName.."^white;" or "^gray;<Unassigned>^white;"
+  return "A read-only Datastick designed to hold digital logic data for a Macrochip.\n\nStored Data Identification:\n"
+    ..named..timingText(updateDelta, restInterval)
 end
 
 function canvasKeyEvent(key,isKeyDown)

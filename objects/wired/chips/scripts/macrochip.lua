@@ -7,16 +7,8 @@ require "/objects/wired/chips/scripts/components.lua"
 require "/objects/wired/chips/scripts/remotenodes.lua"
 require "/objects/wired/chips/scripts/logicgates.lua"
 require "/objects/wired/chips/scripts/pins.lua"
-
--- Reads a setting from /macrochipce.config, falling back to a default if the
--- file or the setting is missing.
-function getSetting(name, default)
-  local ok, settings = pcall(root.assetJson, "/macrochipce.config")
-  if ok and type(settings) == "table" and settings[name] ~= nil then
-    return settings[name]
-  end
-  return default
-end
+-- getSetting and the timing helpers
+require "/objects/wired/chips/scripts/timing.lua"
 
 -- Sleep level, like a graphics preset: "off", "low" or "high" (see
 -- macrochipce.config). Configs from before sleepLevel existed used two
@@ -38,17 +30,8 @@ function getSleepLevel()
   return level
 end
 
--- Per-chip timing, saved with the chip. The update delta is how many ticks
--- pass between evaluations while the chip is active; the rest interval is how
--- long a settled chip waits before it responds again. New chips, and chips
--- saved before these settings existed, use the defaults from
--- macrochipce.config.
--- Update deltas are stored as the engine's value (ticks per evaluation) and
--- shown to players as ticks waited between evaluations (one less): 1 is shown
--- as 0 ticks, or "Instant".
-UPDATE_DELTAS = {1, 2, 3, 4, 5, 6, 11, 16, 21, 31, 46, 61}
+-- Per-chip timing (update delta and rest interval) is described in timing.lua.
 MAX_QUEUED_INPUTS = 128
-REST_INTERVALS = {0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 5}
 
 -- Status shown in scans. A chip's state can change every few ticks, so a
 -- quiet state (resting or asleep) is only shown once the chip has gone
@@ -63,21 +46,6 @@ STATUS_COLORS = {
   Active = "^green;", Resting = "^yellow;", Asleep = "^cyan;",
   ["Timed Sleep"] = "^cyan;", ["Deep Sleep"] = "^cyan;"
 }
-
-function validTiming(value, list, fallback)
-  for _, v in ipairs(list) do
-    if v == value then return value end
-  end
-  return fallback
-end
-
--- The config gives the default update delta as players see it (ticks waited).
-function timingDefaults()
-  local waited = getSetting("defaultUpdateDelta", 1)
-  local delta = validTiming(type(waited) == "number" and waited + 1 or nil, UPDATE_DELTAS, 2)
-  local rest = validTiming(getSetting("defaultRestInterval", 0.25), REST_INTERVALS, 0.25)
-  return delta, rest
-end
 
 -- Applies the chip's timing. Verification mode checks sleep against a chip
 -- that evaluates every tick, so it always runs with delta 1 and no rest.
@@ -605,35 +573,9 @@ function matSpaces()
   end
 end
 
--- Scan and item text for a chip whose timing differs from the defaults.
--- Scan and item text: the chip's timing, one setting per line. Values faster
--- than the defaults (more costly) show in red, the defaults and slower in green.
+-- Scan and item text: this chip's timing (see timingText in timing.lua).
 function timingLines()
-  local defaultDelta, defaultRest = timingDefaults()
-  local delta = storage.updateDelta or defaultDelta
-  local rest = storage.restInterval or defaultRest
-  local function shade(below) return below and "^red;" or "^green;" end
-  return "\nUpdate Delta: "..shade(delta < defaultDelta)..formatDelta(delta, true).."^white;"
-    .."\nRest Interval: "..shade(rest < defaultRest)..formatRest(rest, true).."^white;"
-end
-
--- An update delta as players see it: ticks waited between evaluations.
--- Outside the editor's Options panel, no waiting reads as "Instant".
-function formatDelta(delta, words)
-  local waited = delta - 1
-  if waited == 0 and words then return "Instant" end
-  return waited == 1 and "1 tick" or waited.." ticks"
-end
-
--- A rest interval in seconds; outside the Options panel, none reads "None".
-function formatRest(rest, words)
-  if rest == 0 and words then return "None" end
-  return formatSeconds(rest).." s"
-end
-
-function formatSeconds(value)
-  local text = string.format("%.2f", value):gsub("0+$", ""):gsub("%.$", "")
-  return text
+  return timingText(storage.updateDelta, storage.restInterval)
 end
 
 function chipName()

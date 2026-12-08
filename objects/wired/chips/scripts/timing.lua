@@ -1,0 +1,69 @@
+-- Chip timing helpers, shared by the chip, the editor and the Macrochip
+-- Workstation so every place shows a circuit's timing the same way.
+--
+-- Each chip has an update delta (how many ticks pass between evaluations
+-- while it is active) and a rest interval (how long a settled chip waits
+-- before it responds again). Both are saved with the chip, on datasticks and
+-- in workstation slots. New chips, and circuits saved before these settings
+-- existed, use the defaults from macrochipce.config.
+-- Update deltas are stored as the engine's value (ticks per evaluation) and
+-- shown to players as ticks waited between evaluations (one less): 1 is shown
+-- as 0 ticks, or "Instant".
+UPDATE_DELTAS = {1, 2, 3, 4, 5, 6, 11, 16, 21, 31, 46, 61}
+REST_INTERVALS = {0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 5}
+
+-- Reads a setting from /macrochipce.config, falling back to a default if the
+-- file or the setting is missing.
+function getSetting(name, default)
+  local ok, settings = pcall(root.assetJson, "/macrochipce.config")
+  if ok and type(settings) == "table" and settings[name] ~= nil then
+    return settings[name]
+  end
+  return default
+end
+
+function validTiming(value, list, fallback)
+  for _, v in ipairs(list) do
+    if v == value then return value end
+  end
+  return fallback
+end
+
+-- The config gives the default update delta as players see it (ticks waited).
+function timingDefaults()
+  local waited = getSetting("defaultUpdateDelta", 1)
+  local delta = validTiming(type(waited) == "number" and waited + 1 or nil, UPDATE_DELTAS, 2)
+  local rest = validTiming(getSetting("defaultRestInterval", 0.25), REST_INTERVALS, 0.25)
+  return delta, rest
+end
+
+-- Scan and item text: a circuit's timing, one setting per line. Missing or
+-- unknown values read as the defaults. Values faster than the defaults (more
+-- costly) show in red, the defaults and slower in green.
+function timingText(delta, rest)
+  local defaultDelta, defaultRest = timingDefaults()
+  delta = validTiming(delta, UPDATE_DELTAS, defaultDelta)
+  rest = validTiming(rest, REST_INTERVALS, defaultRest)
+  local function shade(below) return below and "^red;" or "^green;" end
+  return "\nUpdate Delta: "..shade(delta < defaultDelta)..formatDelta(delta, true).."^white;"
+    .."\nRest Interval: "..shade(rest < defaultRest)..formatRest(rest, true).."^white;"
+end
+
+-- An update delta as players see it: ticks waited between evaluations.
+-- Outside the editor's Options panel, no waiting reads as "Instant".
+function formatDelta(delta, words)
+  local waited = delta - 1
+  if waited == 0 and words then return "Instant" end
+  return waited == 1 and "1 tick" or waited.." ticks"
+end
+
+-- A rest interval in seconds; outside the Options panel, none reads "None".
+function formatRest(rest, words)
+  if rest == 0 and words then return "None" end
+  return formatSeconds(rest).." s"
+end
+
+function formatSeconds(value)
+  local text = string.format("%.2f", value):gsub("0+$", ""):gsub("%.$", "")
+  return text
+end
