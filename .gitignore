@@ -20,6 +20,9 @@
 # Archives
 *.zip
 
+# GIMP illustration files stay out of the shared repo.
+*.xcf
+
 # Visual Studio / VS Code / Rider
 .vs/
 .vscode/
