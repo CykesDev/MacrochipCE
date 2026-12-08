@@ -58,7 +58,7 @@ component = {
         inputPosition = {{-3,0}}, outputPosition = {{3,0}},
         inputName = {"A"}, outputName = {"Q"},
         area = {-3,-2,6,4}, anchor = {-15,-15},
-        iec = true, ori = 0
+        iec = true, printed = true, ori = 0
       },
     ["buffer"] = {
         data = {
@@ -67,7 +67,7 @@ component = {
         inputPosition = {{-3,0}}, outputPosition = {{3,0}},
         inputName = {"A"}, outputName = {"Q"},
         area = {-3,-2,6,4}, anchor = {-15,-15},
-        iec = true, ori = 0
+        iec = true, printed = true, ori = 0
       },
     ["and"] = {
         data = {
@@ -76,7 +76,7 @@ component = {
         inputPosition = {{-3,-1},{-3,1}}, outputPosition = {{3,0}},
         inputName = {"B","A"}, outputName = {"Q"},
         area = {-3,-2,6,4}, anchor = {-15,-15},
-        iec = true, ori = 0
+        iec = true, printed = true, ori = 0
       },
     ["nand"] = {
         data = {
@@ -85,7 +85,7 @@ component = {
         inputPosition = {{-3,-1},{-3,1}}, outputPosition = {{3,0}},
         inputName = {"B","A"}, outputName = {"Q"},
         area = {-3,-2,6,4}, anchor = {-15,-15},
-        iec = true, ori = 0
+        iec = true, printed = true, ori = 0
       },
     ["or"] = {
         data = {
@@ -94,7 +94,7 @@ component = {
         inputPosition = {{-3,-1},{-3,1}}, outputPosition = {{3,0}},
         inputName = {"B","A"}, outputName = {"Q"},
         area = {-3,-2,6,4}, anchor = {-15,-15},
-        iec = true, ori = 0
+        iec = true, printed = true, ori = 0
       },
     ["nor"] = {
         data = {
@@ -103,7 +103,7 @@ component = {
         inputPosition = {{-3,-1},{-3,1}}, outputPosition = {{3,0}},
         inputName = {"B","A"}, outputName = {"Q"},
         area = {-3,-2,6,4}, anchor = {-15,-15},
-        iec = true, ori = 0
+        iec = true, printed = true, ori = 0
       },
     ["xor"] = {
         data = {
@@ -112,7 +112,7 @@ component = {
         inputPosition = {{-3,-1},{-3,1}}, outputPosition = {{3,0}},
         inputName = {"B","A"}, outputName = {"Q"},
         area = {-3,-2,6,4}, anchor = {-15,-15},
-        iec = true, ori = 0
+        iec = true, printed = true, ori = 0
       },
     ["xnor"] = {
         data = {
@@ -121,7 +121,7 @@ component = {
         inputPosition = {{-3,-1},{-3,1}}, outputPosition = {{3,0}},
         inputName = {"B","A"}, outputName = {"Q"},
         area = {-3,-2,6,4}, anchor = {-15,-15},
-        iec = true, ori = 0
+        iec = true, printed = true, ori = 0
       },
     ["and3"] = {
         data = {
@@ -130,7 +130,7 @@ component = {
         inputPosition = {{-3,-2},{-3,0},{-3,2}}, outputPosition = {{3,0}},
         inputName = {"C","B","A"}, outputName = {"Q"},
         area = {-3,-3,6,6}, anchor = {-15,-15},
-        iec = true, ori = 0
+        iec = true, printed = true, ori = 0
       },
     ["nand3"] = {
         data = {
@@ -139,7 +139,7 @@ component = {
         inputPosition = {{-3,-2},{-3,0},{-3,2}}, outputPosition = {{3,0}},
         inputName = {"C","B","A"}, outputName = {"Q"},
         area = {-3,-3,6,6}, anchor = {-15,-15},
-        iec = true, ori = 0
+        iec = true, printed = true, ori = 0
       },
     ["or3"] = {
         data = {
@@ -148,7 +148,7 @@ component = {
         inputPosition = {{-3,-2},{-3,0},{-3,2}}, outputPosition = {{3,0}},
         inputName = {"C","B","A"}, outputName = {"Q"},
         area = {-3,-3,6,6}, anchor = {-15,-15},
-        iec = true, ori = 0
+        iec = true, printed = true, ori = 0
     },
     ["nor3"] = {
         data = {
@@ -157,7 +157,7 @@ component = {
         inputPosition = {{-3,-2},{-3,0},{-3,2}}, outputPosition = {{3,0}},
         inputName = {"C","B","A"}, outputName = {"Q"},
         area = {-3,-3,6,6}, anchor = {-15,-15},
-        iec = true, ori = 0
+        iec = true, printed = true, ori = 0
     },
     ["xor3"] = {
         data = {
@@ -166,7 +166,7 @@ component = {
         inputPosition = {{-3,-2},{-3,0},{-3,2}}, outputPosition = {{3,0}},
         inputName = {"C","B","A"}, outputName = {"Q"},
         area = {-3,-3,6,6}, anchor = {-15,-15},
-        iec = true, ori = 0
+        iec = true, printed = true, ori = 0
       },
     ["xnor3"] = {
         data = {
@@ -175,7 +175,7 @@ component = {
         inputPosition = {{-3,-2},{-3,0},{-3,2}}, outputPosition = {{3,0}},
         inputName = {"C","B","A"}, outputName = {"Q"},
         area = {-3,-3,6,6}, anchor = {-15,-15},
-        iec = true, ori = 0
+        iec = true, printed = true, ori = 0
       },
     ["3statebufferhigh"] = {
         data = {
