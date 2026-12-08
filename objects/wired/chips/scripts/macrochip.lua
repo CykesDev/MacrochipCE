@@ -50,6 +50,20 @@ UPDATE_DELTAS = {1, 2, 3, 4, 5, 6, 11, 16, 21, 31, 46, 61}
 MAX_QUEUED_INPUTS = 128
 REST_INTERVALS = {0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 5}
 
+-- Status shown in scans. A chip's state can change every few ticks, so a
+-- quiet state (resting or asleep) is only shown once the chip has gone
+-- STATUS_HOLD seconds without evaluating; any evaluation shows Active at
+-- once (see updateStatus).
+STATUS_HOLD = 1
+STATUS_LABELS = {
+  active = "Active", resting = "Resting", asleep = "Asleep",
+  timed = "Timed Sleep", deep = "Deep Sleep"
+}
+STATUS_COLORS = {
+  Active = "^green;", Resting = "^yellow;", Asleep = "^cyan;",
+  ["Timed Sleep"] = "^cyan;", ["Deep Sleep"] = "^cyan;"
+}
+
 function validTiming(value, list, fallback)
   for _, v in ipairs(list) do
     if v == value then return value end
@@ -95,6 +109,7 @@ function init()
   if self.sleepVerify then self.sleepEnabled, self.timedSleep = false, false end
   self.tick = 0
   self.state = "active"
+  self.statusShown, self.statusCandidate, self.statusSince = "Active", "Active", world.time()
   self.pos = table.concat({math.floor(object.position()[1]),",",math.floor(object.position()[2])})
   object.setUniqueId("MChip"..self.pos)
   --sb.logInfo(object.uniqueId())
@@ -254,6 +269,11 @@ function endRest()
 end
 
 function update(dt)
+  updateChip(dt)
+  updateStatus()
+end
+
+function updateChip(dt)
   self.tick = self.tick + 1
   if self.sleepVerify then verifyPreTick(dt) end
   local state = self.state
@@ -282,6 +302,40 @@ function update(dt)
     return
   end
   calcNetlist(dt)
+end
+
+-- Shows the chip's status in scans. Runs after every update.
+-- Active wins: a chip that evaluated its circuit in the last STATUS_HOLD
+-- seconds shows Active at once, however briefly it was awake, so a busy chip
+-- that keeps dropping into a rest or a sleep between evaluations still reads
+-- as Active. Any other state shows once the chip has gone STATUS_HOLD
+-- seconds without evaluating and has stayed in that state as long.
+-- A resting or deep sleeping chip is not updated often enough (a deep
+-- sleeping one not at all) to notice when that time is up, so it is called
+-- back once when it is; a deep sleeping chip then goes straight back to sleep.
+function updateStatus()
+  local now = world.time()
+  if self.evaluated then self.evaluated, self.lastEval = false, now end
+  local state = STATUS_LABELS[self.state]
+  if state ~= self.statusCandidate then
+    self.statusCandidate, self.statusSince = state, now
+  end
+  local quietSince = math.max(self.statusSince, self.lastEval or -math.huge)
+  local due = quietSince + STATUS_HOLD - now
+  local label = state
+  if self.lastEval and due > 0.5 / 60 then label = "Active" end
+  if label ~= self.statusShown and (label == "Active" or due <= 0.5 / 60) then
+    self.statusShown = label
+    setDescription()
+  end
+  -- call back when a different status is due
+  local ticks = math.max(1, math.ceil(due * 60 - 0.5))
+  if self.state == "deep" then
+    script.setUpdateDelta(self.statusShown ~= state and ticks or 0)
+  elseif self.state == "resting" and self.statusShown ~= state then
+    local left = math.ceil((self.restUntil - now) * 60 - 0.5)
+    if ticks < left then script.setUpdateDelta(ticks) end
+  end
 end
 
 -- Called when the chip unloads (world shutdown, chunk unload, or removal).
@@ -483,6 +537,7 @@ function nextState(timed, plain, changed, real, remote)
 end
 
 function calcNetlist(dt)
+  self.evaluated = true -- for the status shown in scans
   if self.queueInputs then applyInputQueue() end
   self.worldRemoteInputs = world.getProperty("RemoteInputs",{})
   for o = 1,#self.mainOutputs do
@@ -581,38 +636,59 @@ function formatSeconds(value)
   return text
 end
 
+function chipName()
+  if object.outputNodeCount() <= 1 then return "remote macrochip" end
+  if object.outputNodeCount() == 2 then return "minimacrochip" end
+  if object.outputNodeCount() == 12 then return "megamacrochip" end
+  return "macrochip"
+end
+
+function isProgrammed()
+  return next(storage.netlist) ~= nil and next(storage.wiring) ~= nil
+end
+
 function setMacrochipAnim()
   animator.setGlobalTag("skin",storage.skin)
-  local chipname = "macrochip"
-  if object.outputNodeCount() <= 1 then chipname = "remote macrochip" end
-  if object.outputNodeCount() == 2 then chipname = "minimacrochip" end
-  if object.outputNodeCount() == 12 then chipname = "megamacrochip"
+  if object.outputNodeCount() == 12 then
     animator.setGlobalTag("facing",object.direction() == -1 and "left" or "right")
   end
   if not storage.camo then
-    if next(storage.netlist) and next(storage.wiring) then
+    if isProgrammed() then
       local working = "working"
       if self.skin == "avali" or self.skin == "avian" or (object.outputNodeCount() == 12 and self.skin == "station") then
         working = "working6"
       end
       animator.setAnimationState("chipState", storage.hide and "hidden" or working)
-      local descEnd = "."..(storage.circuitName ~= "" and "\nData: ^darkcyan;"..storage.circuitName.."^white;" or "")..timingLines()
-      object.setConfigParameter("description","A programmed "..chipname..descEnd)
-      object.setConfigParameter("glitchDescription","Pleased. A programmed "..chipname..descEnd)
-      object.setConfigParameter("floranDescription","A "..chipname.." is doing ssmart circuit ssstuff"..descEnd)
       object.setConfigParameter("retainObjectParametersInItem",true)
     else
       animator.setAnimationState("chipState", storage.hide and "hidden" or "idle")
+      object.setConfigParameter("retainObjectParametersInItem",false)
+    end
+  else
+    animator.setAnimationState("chipState", "hidden")
+  end
+  setDescription()
+end
+
+-- The scan text. Programmed chips also show their status (see updateStatus).
+function setDescription()
+  local chipname = chipName()
+  if not storage.camo then
+    if isProgrammed() then
+      local status = self.statusShown and "\nStatus: "..(STATUS_COLORS[self.statusShown] or "")..self.statusShown.."^white;" or ""
+      local descEnd = "."..(storage.circuitName ~= "" and "\nData: ^darkcyan;"..storage.circuitName.."^white;" or "")..status..timingLines()
+      object.setConfigParameter("description","A programmed "..chipname..descEnd)
+      object.setConfigParameter("glitchDescription","Pleased. A programmed "..chipname..descEnd)
+      object.setConfigParameter("floranDescription","A "..chipname.." is doing ssmart circuit ssstuff"..descEnd)
+    else
       object.setConfigParameter("description","A programmable "..chipname.."."..timingLines())
       object.setConfigParameter("glitchDescription","Pleased. A programmable "..chipname.."."..timingLines())
       object.setConfigParameter("floranDescription","A macrochip for doing ssmart circuit ssstuff."..timingLines())
-      object.setConfigParameter("retainObjectParametersInItem",false)
     end
   else
     object.setConfigParameter("description","This wall conceals a "..chipname..".")
     object.setConfigParameter("glitchDescription","Pleased. A "..chipname.." has been hidden behind this wall.")
     object.setConfigParameter("floranDescription","A "..chipname.." for ssmart circuit ssstuff is hidden behind thiss wall.")
-    animator.setAnimationState("chipState", "hidden")
   end
 end
 

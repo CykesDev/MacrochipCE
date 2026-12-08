@@ -67,6 +67,10 @@ Chip timing:
   with "Instant" and "None" for no waiting; values faster than the defaults
   show in red, the defaults and slower in green (also in the Options panel).
 - Scan and item text say "Data: <circuit name>".
+- Scans of programmed chips show their status: Active, Resting, Asleep,
+  Timed Sleep or Deep Sleep. Active shows as soon as the chip evaluates its
+  circuit and stays until it has been quiet for a second, so a busy chip
+  reads as Active; the other states show after a quiet second.
 - The timing arrows in the Options panel wrap around at either end.
 - The editor's live preview follows the chip's timing: it evaluates every
   update delta, rests after the circuit settles and queues input changes,
