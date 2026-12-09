@@ -4,7 +4,7 @@
   "printable" : false,
   "rarity" : "Legendary",
   "description" : "A workstation specifically designed for macrochip data management.",
-  "shortdescription" : "^orange;Macrochip Workstation^white;",
+  "shortdescription" : "^orange;Macrochip CE Workstation^white;",
   "race" : "generic",
   "category" : "Virtual Circuit Manager",
   "price" : 1250,

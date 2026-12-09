@@ -1,5 +1,5 @@
 -- Circuit text and timing helpers, shared by the chip, the editor and the
--- Macrochip Workstation so every place describes a circuit the same way.
+-- Macrochip CE Workstation so every place describes a circuit the same way.
 --
 -- Each chip has an update delta (how many ticks pass between evaluations
 -- while it is active) and a rest interval (how long a settled chip waits
@@ -41,12 +41,26 @@ end
 -- unknown values read as the defaults. Values faster than the defaults (more
 -- costly) show in red, the defaults and slower in green.
 function timingText(delta, rest)
+  local deltaText, restText = timingValues(delta, rest)
+  return "\nUpdate Delta: "..deltaText.."\nRest Interval: "..restText
+end
+
+-- A circuit's update delta and rest interval as coloured text ("1 tick",
+-- "Instant", "0.25 s", "None"), for anywhere they are shown on their own,
+-- such as the workstation's circuit table.
+function timingValues(delta, rest)
   local defaultDelta, defaultRest = timingDefaults()
   delta = validTiming(delta, UPDATE_DELTAS, defaultDelta)
   rest = validTiming(rest, REST_INTERVALS, defaultRest)
   local function shade(below) return below and "^red;" or "^green;" end
-  return "\nUpdate Delta: "..shade(delta < defaultDelta)..formatDelta(delta, true).."^white;"
-    .."\nRest Interval: "..shade(rest < defaultRest)..formatRest(rest, true).."^white;"
+  return shade(delta < defaultDelta)..formatDelta(delta, true).."^white;",
+    shade(rest < defaultRest)..formatRest(rest, true).."^white;"
+end
+
+-- Whether saved circuit data is a sub-circuit rather than a full circuit.
+-- Sub-circuits do not exist yet; they will set subCircuit = true.
+function isSubCircuit(savedData)
+  return type(savedData) == "table" and savedData.subCircuit == true
 end
 
 -- The details every chip (scans and items) and Datastick description shares,

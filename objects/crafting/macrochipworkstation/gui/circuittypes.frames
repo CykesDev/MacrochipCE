@@ -1,0 +1,10 @@
+{
+  "frameGrid" : {
+    "size" : [11, 10],
+    "dimensions" : [1, 2],
+    "names" : [
+      [ "subcircuit" ],
+      [ "circuit" ]
+    ]
+  }
+}

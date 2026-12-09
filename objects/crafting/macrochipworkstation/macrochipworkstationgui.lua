@@ -136,6 +136,23 @@ function validItem(valid,item)
   enableButtons()
 end
 
+-- The circuit table's detail columns for one row: circuit type, update delta
+-- and rest interval. savedData is nil for an empty slot, which leaves them blank.
+CIRCUIT_TYPE_ICON = "/objects/crafting/macrochipworkstation/gui/circuittypes.png"
+function setRowDetails(listItem, savedData)
+  local row = string.format("%s.%s.", self.circuitList, listItem)
+  local deltaText, restText, typeIcon = "", "", ""
+  if savedData then
+    deltaText, restText = timingValues(savedData.updateDelta, savedData.restInterval)
+    local frame = CIRCUIT_TYPE_ICON..(isSubCircuit(savedData) and ":subcircuit" or ":circuit")
+    -- until the icon art exists, leave the marker empty instead of erroring
+    if pcall(root.imageSize, frame) then typeIcon = frame end
+  end
+  widget.setText(row.."updateDelta", deltaText)
+  widget.setText(row.."restInterval", restText)
+  widget.setImage(row.."circuitType", typeIcon)
+end
+
 function sortCircuitList()
   widget.clearListItems(self.circuitList)
   local named,unnamed = {},{}
@@ -163,6 +180,7 @@ function sortCircuitList()
     widget.setText(string.format("%s.%s.circuitNumber", self.circuitList, listItem), i)
     widget.setText(string.format("%s.%s.circuitName", self.circuitList, listItem), circuit.name)
     widget.setData(string.format("%s.%s", self.circuitList, listItem), {name = circuit.name, listPosition = i})
+    setRowDetails(listItem, circuit.data)
     --widget.setImage(string.format("%s.%s.broadcastIcon", self.circuitList, listItem), "/objects/crafting/macrochipworkstation/gui/broadcasticon.png:"..(circuit.broadcast and "true" or "false"))
     i = i + 1
   end
@@ -268,11 +286,13 @@ function doUpload()
   self.storedCircuits[data.listPosition] = { name = circuitName, data = currentChip.savedData }
   widget.setText(string.format("%s.%s.circuitName", self.circuitList, listItem), circuitName)
   widget.setData(string.format("%s.%s", self.circuitList, listItem), { name = circuitName, listPosition = data.listPosition, savedData = currentChip.savedData })
+  setRowDetails(listItem, currentChip.savedData)
   if data.listPosition < 20 then
     local addEmptyItem = widget.addListItem(self.circuitList)
     widget.setText(string.format("%s.%s.circuitNumber", self.circuitList, addEmptyItem), data.listPosition+1)
     widget.setText(string.format("%s.%s.circuitName", self.circuitList, addEmptyItem), "^gray;<Empty>")
     widget.setData(string.format("%s.%s", self.circuitList, addEmptyItem), { name = "^gray;<Empty>", listPosition = data.listPosition+1 })
+    setRowDetails(addEmptyItem, nil)
     self.storedCircuits[data.listPosition+1] = { name = "^gray;<Empty>" }
   end
   if self.item.name == "vcdatastick" then
@@ -401,6 +421,7 @@ function confirmedYes(about)
     self.storedCircuits[data.listPosition] = {name = circuitName, data = currentChip.savedData}
     widget.setText(string.format("%s.%s.circuitName", self.circuitList, listItem), circuitName)
     widget.setData(string.format("%s.%s", self.circuitList, listItem), {name = circuitName, listPosition = data.listPosition, savedData = currentChip.savedData})
+    setRowDetails(listItem, currentChip.savedData)
     widget.playSound("/sfx/interface/nav_computer_on.ogg", 0, 1)
     saveData()
   elseif about == "downloadOverwrite" then
