@@ -4,6 +4,7 @@
   "price" : 0,
   "category" : "Macrochip Data",
   "inventoryIcon" : "vcdatastick.png",
+  "tooltipKind" : "macrochip",
   "description" : "A read-only Datastick designed to hold digital logic data for a Macrochip.\n\nStored Data Identification:\n^gray;No Data Written^white;",
   "shortdescription" : "Circuit Datastick",
 
