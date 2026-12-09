@@ -17,6 +17,14 @@ Fixes:
   colour can be cycled by hand at any time, even when wired; the fifth input
   acts as Enable (when wired and low, the display turns off), matching the
   Macrochip Patch.
+- 3-input OR, IEC style: two of its four rotations showed the nodes on the
+  wrong sides; the art now matches the real nodes.
+- The component menu now switches to the new icon style as soon as it is
+  chosen, instead of after reopening the editor.
+- Component tooltips in the editor now show the chosen icon style (they always
+  showed the default art).
+- Random circuit names can now use every character, and names made in quick
+  succession no longer repeat.
 
 Performance:
 - Chips rest when idle. After a tick in which nothing in the circuit changes
@@ -66,7 +74,11 @@ Chip timing:
 - A chip's scan and item text always show its timing, one setting per line,
   with "Instant" and "None" for no waiting; values faster than the defaults
   show in red, the defaults and slower in green (also in the Options panel).
-- Scan and item text say "Data: <circuit name>".
+- Chip scans, chip items, Circuit Datasticks and chips written at the
+  workstation share one layout: their own opening sentence, then "Stored Data
+  Identification" with the circuit name ("No Data Written" for a blank chip),
+  then the timing. Scans also show the status, and blank chips read
+  "No Circuitry".
 - Scans of programmed chips show their status: Active, Resting, Asleep,
   Timed Sleep or Deep Sleep. Active shows as soon as the chip evaluates its
   circuit and stays until it has been quiet for a second, so a busy chip
@@ -84,6 +96,17 @@ Chip timing:
   chip is on).
 - The Options panel is taller, with a new row for the timing settings, and
   some labels are reworded.
+
+Interface:
+- New "IC blocks" component icon style (printed chips), alongside the default
+  ANSI/IEEE and IEC 60617 styles, for all logic gates, in the editor, the
+  component menu and component tooltips. The IEC style is redrawn in
+  blueprint white.
+- Macrochips and Datasticks have their own wider, taller item tooltip with
+  circuit-themed art, so long circuit names and the timing lines fit.
+- New Sub-Circuit Datastick item; the Circuit Datastick is redrawn.
+- Circuits always have a name: a chip saved without one, or whose name is
+  cleared in the editor, gets a new random name.
 
 Developer tools:
 - Verification mode for sleep (`"sleepVerify" : true` in `macrochipce.config`).
