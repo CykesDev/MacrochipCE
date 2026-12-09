@@ -1,5 +1,5 @@
--- Chip timing helpers, shared by the chip, the editor and the Macrochip
--- Workstation so every place shows a circuit's timing the same way.
+-- Circuit text and timing helpers, shared by the chip, the editor and the
+-- Macrochip Workstation so every place describes a circuit the same way.
 --
 -- Each chip has an update delta (how many ticks pass between evaluations
 -- while it is active) and a rest interval (how long a settled chip waits
@@ -47,6 +47,47 @@ function timingText(delta, rest)
   local function shade(below) return below and "^red;" or "^green;" end
   return "\nUpdate Delta: "..shade(delta < defaultDelta)..formatDelta(delta, true).."^white;"
     .."\nRest Interval: "..shade(rest < defaultRest)..formatRest(rest, true).."^white;"
+end
+
+-- The details every chip (scans and items) and Datastick description shares,
+-- added after the item's own opening sentence:
+--
+--   Stored Data Identification:
+--   <circuit name, or "No Data Written">
+--                         (scans: "Status: <status>" on this line)
+--   Update Delta: ...
+--   Rest Interval: ...
+--
+-- Every circuit has a name (see randomCircuitName), so an empty or missing
+-- name means there is no circuit. status is the scan status, colour codes
+-- included; items have none, so leave it nil.
+function circuitDetails(circuitName, status, updateDelta, restInterval)
+  local name = (circuitName and circuitName ~= "") and "^darkcyan;"..circuitName.."^white;"
+    or "^gray;No Data Written^white;"
+  local statusLine = status and "\n\nStatus: "..status or "\n"
+  return "\n\nStored Data Identification:\n"..name..statusLine
+    ..timingText(updateDelta, restInterval)
+end
+
+-- A random circuit name, XXXXX-XXXXX-XXXXX. Circuits are never left unnamed:
+-- new chips, circuits saved without a name and names cleared in the editor
+-- all get one.
+function randomCircuitName()
+  -- seed once per script: reseeding from the clock on every call gave the
+  -- same name to every call within the same second
+  if not circuitNameSeeded then
+    math.randomseed(os.time() + math.floor(os.clock() * 1000000))
+    math.random() math.random()
+    circuitNameSeeded = true
+  end
+  local chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+  local name = ""
+  for i = 1, 15 do
+    local n = math.random(#chars)
+    name = name..chars:sub(n, n)
+    if i == 5 or i == 10 then name = name.."-" end
+  end
+  return name
 end
 
 -- An update delta as players see it: ticks waited between evaluations.

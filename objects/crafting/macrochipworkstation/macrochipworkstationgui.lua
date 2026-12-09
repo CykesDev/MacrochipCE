@@ -1,5 +1,5 @@
 require "/scripts/Storm_UI/table.lua"
-require "/objects/wired/chips/scripts/timing.lua"
+require "/objects/wired/chips/scripts/circuitinfo.lua"
 
 function init()
   self.ID = pane.sourceEntity()
@@ -124,14 +124,8 @@ function validItem(valid,item)
   if valid and item.parameters.savedData then
     programmed = true
     self.circuitName = item.parameters.savedData.circuitName
-    if self.circuitName == "" then -- give it a random name XXXXX-XXXXX-XXXXX
-      math.randomseed(os.time()) math.random() math.random()
-      local rc = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
-      for i=1,15 do
-        local rn = math.random(61)
-        self.circuitName = self.circuitName..string.sub(rc,rn,rn)
-        if i == 5 or i == 10 then self.circuitName = self.circuitName.."-" end
-      end
+    if self.circuitName == "" then -- circuits are never left unnamed
+      self.circuitName = randomCircuitName()
       self.item.parameters.savedData.circuitName = self.circuitName
       --sb.logInfo("Rename chip "..self.circuitName.."!")
       self.autoRename = true
@@ -312,9 +306,6 @@ function downloadToChip(unnamed)
     save = self.storedCircuits[listPosition].data
     circuitName = save.circuitName
   end
-  -- the same text a programmed chip item gets when it is picked up
-  local details = (circuitName ~= "" and "\nData: ^darkcyan;"..circuitName.."^white;" or "")
-    ..timingText(save.updateDelta, save.restInterval)
   local chipKind
   if self.item.name == "macrochip" then
     shortDesc, chipKind = "Programmed Macrochip", "Macrochip"
@@ -325,7 +316,9 @@ function downloadToChip(unnamed)
   elseif self.item.name == "megamacrochip" then
     shortDesc, chipKind = "Prog. Megamacrochip", "oversized Megamacrochip"
   end
-  local desc = "A ^darkcyan;programmed^white; "..(chipKind or "Macrochip").."."..details
+  -- the same text a programmed chip item gets when it is picked up
+  local desc = "A ^darkcyan;programmed^white; "..(chipKind or "Macrochip").."."
+    ..circuitDetails(circuitName, nil, save.updateDelta, save.restInterval)
   newChip.parameters = {
     shortdescription = shortDesc, description = desc,
     savedData = save

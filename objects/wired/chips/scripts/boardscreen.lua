@@ -1190,14 +1190,13 @@ function keyboardEvent.board(key,shift,caps,alt)
       if type(entered) == "string" then
         pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
         if entered == "" then
-          self.circuitName = ""
-          SUI.screen.board.element.options_circuitName.text = "<No circuit name assigned>"
-        else
-          self.newName = entered
-          SUI.screen.board.element.options_circuitName.text = entered
-          self.circuitName = entered
-          saveData({circuitName = entered})
+          -- circuits are never left unnamed: clearing the name rolls a new one
+          entered = randomCircuitName()
         end
+        self.newName = entered
+        SUI.screen.board.element.options_circuitName.text = entered
+        self.circuitName = entered
+        saveData({circuitName = entered})
       end
       return
     end

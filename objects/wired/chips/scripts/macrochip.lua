@@ -7,8 +7,8 @@ require "/objects/wired/chips/scripts/components.lua"
 require "/objects/wired/chips/scripts/remotenodes.lua"
 require "/objects/wired/chips/scripts/logicgates.lua"
 require "/objects/wired/chips/scripts/pins.lua"
--- getSetting and the timing helpers
-require "/objects/wired/chips/scripts/timing.lua"
+-- getSetting, timing, circuit text and naming helpers
+require "/objects/wired/chips/scripts/circuitinfo.lua"
 
 -- Sleep level, like a graphics preset: "off", "low" or "high" (see
 -- macrochipce.config). Configs from before sleepLevel existed used two
@@ -30,7 +30,7 @@ function getSleepLevel()
   return level
 end
 
--- Per-chip timing (update delta and rest interval) is described in timing.lua.
+-- Per-chip timing (update delta and rest interval) is described in circuitinfo.lua.
 MAX_QUEUED_INPUTS = 128
 
 -- Status shown in scans. A chip's state can change every few ticks, so a
@@ -98,7 +98,7 @@ function init()
         storage.wiring = savedData.wiring or {}
       end
 	  storage.labelData = savedData.labelData or {}
-	  storage.circuitName = savedData.circuitName or randCircuitName()
+	  storage.circuitName = (savedData.circuitName ~= "" and savedData.circuitName) or randomCircuitName()
 	  storage.pane = savedData.pane
 	  storage.updateDelta, storage.restInterval = savedData.updateDelta, savedData.restInterval
 	  storage.hide,storage.camo = savedData.hide or false, savedData.camo or false
@@ -108,7 +108,7 @@ function init()
 	  storage.hide,storage.camo = false,false
       storage.hide,storage.camo = false,false
       storage.skin = "default"
-	  storage.circuitName = randCircuitName()
+	  storage.circuitName = randomCircuitName()
 	end
   end
   storage.pane = storage.pane or {width = 500, height = 350}
@@ -321,9 +321,9 @@ function die()
   if object.inputNodeCount() == 2 then objName, chipName = "minimacrochip", "Minimacrochip" end
   if object.inputNodeCount() == 12 then objName, chipName = "megamacrochip", "Megamacrochip" end
   if next(storage.netlist) then
-    local circuitNamed = ""
-    if storage.circuitName ~= "" then circuitNamed = "\nData: ^darkcyan;"..storage.circuitName.."^white;" end
-    local shortdesc, desc = "Programmed "..chipName, "A ^darkcyan;programmed^white; "..(chipName == "Megamacrochip" and "oversized " or "")..chipName.."."..circuitNamed..timingLines()
+    local shortdesc = "Programmed "..chipName
+    local desc = "A ^darkcyan;programmed^white; "..(chipName == "Megamacrochip" and "oversized " or "")..chipName.."."
+      ..circuitDetails(storage.circuitName, nil, storage.updateDelta, storage.restInterval)
     if object.inputNodeCount() <= 1 then shortdesc = "Prog. Remote Macrochip" end
     if object.inputNodeCount() == 2 then shortdesc = "Prog. Minimacrochip" end
     if object.inputNodeCount() == 12 then shortdesc = "Prog. Megamacrochip" end
@@ -573,9 +573,18 @@ function matSpaces()
   end
 end
 
--- Scan and item text: this chip's timing (see timingText in timing.lua).
-function timingLines()
-  return timingText(storage.updateDelta, storage.restInterval)
+-- Opening sentences for scans, by race: "default" sets the description every
+-- race sees unless it has its own; any other key sets <race>Description.
+-- %s is the chip's name. Add a race here to give it its own line.
+CHIP_INTROS = {
+  default = { programmed = "A programmed %s.", blank = "A programmable %s." },
+  glitch = { programmed = "Pleased. A programmed %s.", blank = "Pleased. A programmable %s." },
+  floran = { programmed = "A %s is doing ssmart circuit ssstuff.", blank = "A macrochip for doing ssmart circuit ssstuff." }
+}
+
+function chipIntro(race, chipname, programmed)
+  local intros = CHIP_INTROS[race] or CHIP_INTROS.default
+  return string.format(programmed and intros.programmed or intros.blank, chipname)
 end
 
 function chipName()
@@ -616,35 +625,24 @@ end
 function setDescription()
   local chipname = chipName()
   if not storage.camo then
-    if isProgrammed() then
-      local status = self.statusShown and "\nStatus: "..(STATUS_COLORS[self.statusShown] or "")..self.statusShown.."^white;" or ""
-      local descEnd = "."..(storage.circuitName ~= "" and "\nData: ^darkcyan;"..storage.circuitName.."^white;" or "")..status..timingLines()
-      object.setConfigParameter("description","A programmed "..chipname..descEnd)
-      object.setConfigParameter("glitchDescription","Pleased. A programmed "..chipname..descEnd)
-      object.setConfigParameter("floranDescription","A "..chipname.." is doing ssmart circuit ssstuff"..descEnd)
+    local programmed = isProgrammed()
+    local details
+    if programmed then
+      local status = self.statusShown and (STATUS_COLORS[self.statusShown] or "")..self.statusShown.."^white;" or "^red;ERROR: Status not found!^white;"
+      details = circuitDetails(storage.circuitName, status, storage.updateDelta, storage.restInterval)
     else
-      object.setConfigParameter("description","A programmable "..chipname.."."..timingLines())
-      object.setConfigParameter("glitchDescription","Pleased. A programmable "..chipname.."."..timingLines())
-      object.setConfigParameter("floranDescription","A macrochip for doing ssmart circuit ssstuff."..timingLines())
+      -- a blank chip still has a name, but no circuit to show it for
+      details = circuitDetails(nil, "^gray;No Circuitry^white;", storage.updateDelta, storage.restInterval)
+    end
+    for race in pairs(CHIP_INTROS) do
+      local key = race == "default" and "description" or race.."Description"
+      object.setConfigParameter(key, chipIntro(race, chipname, programmed)..details)
     end
   else
     object.setConfigParameter("description","This wall conceals a "..chipname..".")
     object.setConfigParameter("glitchDescription","Pleased. A "..chipname.." has been hidden behind this wall.")
     object.setConfigParameter("floranDescription","A "..chipname.." for ssmart circuit ssstuff is hidden behind thiss wall.")
   end
-end
-
-function randCircuitName()
-  -- give it a random name XXXXX-XXXXX-XXXXX
-  math.randomseed(os.time()*1000) math.random() math.random()
-  local name = ""
-  local rc = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
-  for i=1,15 do
-    local rn = math.random(61)
-    name = name..string.sub(rc,rn,rn)
-    if i == 5 or i == 10 then name =name.."-" end
-  end
-  return name
 end
 
 function getXY(pos)
