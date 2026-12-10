@@ -44,15 +44,20 @@ function update(dt)
   if not self.initialized then initialUpload() return end
   self.canvas:clear()
 
+  checkPowerRequest()
+
   if self.lastgrab == nil then
-    getInputs = world.sendEntityMessage(pane.sourceEntity(),"getInputs")
+    -- also the editor's heartbeat: a paused chip powers back on, and the
+    -- editor lock is released, if these stop arriving
+    getInputs = world.sendEntityMessage(pane.sourceEntity(),"getInputs",player.id())
     self.lastgrab = getInputs:succeeded()
   elseif not self.lastgrab then
     self.lastgrab = getInputs:succeeded()
   elseif self.lastgrab then
     local data = getInputs:result()
     if data.mainInputs then
-      previewInputs(data.mainInputs)
+      -- paused: inputs hold their levels; off: inputs are all off
+      if (self.power or "on") == "on" then previewInputs(data.mainInputs) end
       data.mainInputs = nil
     end
     loadData(data)
@@ -172,7 +177,7 @@ end
 
 function dismissed()
   --sb.logInfo("* Macrochip console dismissed.")
-  saveData({
+  local data = {
              circuitName = entered,
              netlist = self.netlist,
              pins = self.pins,
@@ -182,7 +187,66 @@ function dismissed()
              skin = self.skin,
              hide = self.hide,
              camo = self.camo
-           })
+           }
+  if self.power == "pause" then
+    -- closing a paused editor powers the chip on with the edited circuit
+    -- and state exactly (a warm start)
+    world.sendEntityMessage(pane.sourceEntity(),"setPower","on",data)
+  else
+    saveData(data)
+  end
+  world.sendEntityMessage(pane.sourceEntity(),"editorClosed",player.id())
+end
+
+-- Power states (see setPower in macrochip.lua). While the chip is paused or
+-- off, the editor simulates the circuit on its own: paused, with the inputs
+-- held at their levels; off, with every main input off, as a test bench.
+function setEditorPower(power)
+  local old = self.power or "on"
+  if power == old then return end
+  self.power = power
+  local chip = pane.sourceEntity()
+  if power == "pause" then
+    -- simulate from the chip's exact state at the moment it paused
+    self.powerRequest = world.sendEntityMessage(chip,"setPower","pause")
+  elseif power == "off" then
+    world.sendEntityMessage(chip,"setPower","off")
+    for i in ipairs(self.mainInputs or {}) do self.mainInputs[i] = false end
+    self.previewQueue, self.previewSeen = {}, nil
+  else
+    if old == "off" then
+      -- cold start, here and on the chip
+      coldStart(self.netlist, self.pins)
+      world.sendEntityMessage(chip,"setPower","on")
+    else
+      -- from pause: the chip takes this circuit and state exactly
+      world.sendEntityMessage(chip,"setPower","on",{netlist = self.netlist, pins = self.pins, wiring = self.wiring})
+    end
+    self.previewQueue, self.previewSeen = {}, nil
+  end
+  self.previewRestUntil, self.previewCounter, self.previewAsleep = nil, 0, false
+end
+
+-- The chip's answer to Pause: copy its part states, pin levels and inputs
+-- into the editor's copy (the layout is the editor's and is unchanged).
+function checkPowerRequest()
+  local request = self.powerRequest
+  if not request or not request:finished() then return end
+  self.powerRequest = nil
+  if not request:succeeded() or self.power ~= "pause" then return end
+  local data = request:result()
+  if type(data) ~= "table" then return end
+  for pos, part in pairs(data.netlist or {}) do
+    local mine = self.netlist and self.netlist[pos]
+    if mine and mine.name == part.name then
+      for key, value in pairs(part) do mine[key] = value end
+    end
+  end
+  for id, pin in pairs(data.pins or {}) do
+    if self.pins and self.pins[id] and type(pin) == "table" then self.pins[id].level = pin.level end
+  end
+  if data.mainInputs then self.mainInputs = data.mainInputs end
+  self.previewQueue, self.previewSeen = {}, nil
 end
 
 function sortRemoteInputs()

@@ -120,6 +120,32 @@ function initBoard()
     draggable = {7,10,self.pane.width-29,self.pane.height-27},offset = {self.pane.width-29,self.pane.height-27}
   })
   --]]
+  -- POWER BUTTONS (below the Options gear): Power On, Pause, Power Off
+  local powerButtons = {
+    {name = "power_on", image = "poweronicon.png", state = "on", y = 49},
+    {name = "power_pause", image = "pauseicon.png", state = "pause", y = 71},
+    {name = "power_off", image = "powerofficon.png", state = "off", y = 93}
+  }
+  for _, button in ipairs(powerButtons) do
+    local peers = {}
+    for _, other in ipairs(powerButtons) do
+      if other.name ~= button.name then peers[#peers + 1] = other.name end
+    end
+    SUI.addElement(button.name,{
+      zLevel = 1,pos = {0,0},
+      images = {
+                 { png = self.dir.."board/"..button.image,
+                   frames = { hover = true,selected = true },
+                   offset = {0,0},zLevel = 2 },
+                 { png = self.dir.."board/iconshadowsmall.png",offset = {2,-2},zLevel = 1 }
+               },
+      mouseOver = {0,0,18,18},
+      selectPeers = peers,
+      selected = (self.power or "on") == button.state,
+      sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" },
+      draggable = {7,10,self.pane.width-29,self.pane.height-button.y},offset = {self.pane.width-29,self.pane.height-button.y}
+    })
+  end
   -- OPTIONS WINDOW
   SUI.addElement("optionswindow",{
     zLevel = 5,pos = {0,0},selection = "options",
@@ -757,6 +783,10 @@ function drawBoard()
   drawComponents()
   drawWires()
   drawLabels()
+  -- Power Off: the whole board goes dark blue-grey, like a blackout
+  if self.power == "off" then
+    self.canvas:drawRect({0,0,800,500},{12,18,40,150})
+  end
 
   local x,y = math.clamp(mouse.x,4,self.pane.width-7),math.clamp(mouse.y,6,self.pane.height-6)
   local board_x,board_y = math.floor((x+self.offset.x)*0.2),math.floor((y+self.offset.y)*0.2)
@@ -1636,6 +1666,13 @@ function mouse.clickEvent.board(position,button,buttonDown)
         action("delete")
       elseif SUI.focus == "options" then
         toggleOptions()
+      elseif SUI.focus:sub(1,6) == "power_" then
+        local power = ({power_on = "on", power_pause = "pause", power_off = "off"})[SUI.focus]
+        if power and power ~= (self.power or "on") then
+          SUI.selectElement(SUI.focus)
+          setEditorPower(power)
+          pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+        end
       end
       if SUI.screen["board"].element[SUI.focus].sounds and SUI.screen["board"].element[SUI.focus].sounds.click then
         pane.playSound(SUI.screen["board"].element[SUI.focus].sounds.click,0,1)

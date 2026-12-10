@@ -1000,3 +1000,51 @@ function possibleCode()
     return r
   end
 end
+-- Cold start (Power Off to Power On): all activity is wiped and every part
+-- returns to its starting state. Layout and settings stay: positions,
+-- orientations, intervals, remote names, colours, counter limits, and the
+-- positions of switches and switch banks (a control's setting, not activity).
+-- Memory chips are cleared. Every pin goes low.
+local COLD_FIELDS = {"inputLevel", "outputLevel", "clk", "roll", "pulse", "decimal"}
+local COLD_KEEP = {switch = true, switchbank = true}
+
+local function coldCopy(value)
+  if type(value) ~= "table" then return value end
+  local copy = {}
+  for k, v in pairs(value) do copy[k] = coldCopy(v) end
+  return copy
+end
+
+function coldStart(netlist, pins)
+  for _, part in pairs(netlist or {}) do
+    local info = component[part.name]
+    if info and not COLD_KEEP[part.name] then
+      local defaults = info.data or {}
+      for _, field in ipairs(COLD_FIELDS) do
+        if defaults[field] ~= nil then part[field] = coldCopy(defaults[field]) end
+      end
+      local name = part.name
+      if name == "timer" then
+        part.timer = part.interval or 0     -- as when placed
+      elseif name == "countdowntimer" then
+        part.timer = 0
+      elseif name == "edgedetector" then
+        part.pulse = 0.05                   -- no pulse running
+      elseif name == "button" then
+        part.on, part.clk = false, 0
+      elseif name == "buttonedge" then
+        part.on, part.held = false, false
+      elseif name == "delay" then
+        part.pending, part.last, part.queue, part.index = {}, false, nil, nil
+      elseif name == "4bitsynccounter" then
+        part.value = part.min or 0
+      elseif name == "16x4memory" then
+        part.memory = {}
+        for address = 1, 16 do part.memory[address] = {false, false, false, false} end
+      end
+    end
+  end
+  for _, pin in pairs(pins or {}) do
+    if type(pin) == "table" then pin.level = false end
+  end
+end

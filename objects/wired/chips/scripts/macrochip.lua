@@ -44,8 +44,23 @@ STATUS_LABELS = {
 }
 STATUS_COLORS = {
   Active = "^green;", Resting = "^yellow;", Asleep = "^cyan;",
-  ["Timed Sleep"] = "^cyan;", ["Deep Sleep"] = "^cyan;"
+  ["Timed Sleep"] = "^cyan;", ["Deep Sleep"] = "^cyan;",
+  Paused = "^orange;", ["Powered Off"] = "^red;"
 }
+
+-- Power states, chosen in the editor (see setPower):
+--   on     runs normally
+--   pause  stops evaluating; inputs and outputs hold their levels. Only
+--          while an editor is open: if the editor stops checking in for
+--          PAUSE_TIMEOUT seconds (closed, disconnected, crashed), the chip
+--          powers back on by itself
+--   off    stops evaluating, ignores its inputs, and every output goes low.
+--          Stays off until someone selects Power On, which is a cold start
+POWER_LABELS = {pause = "Paused", off = "Powered Off"}
+PAUSE_TIMEOUT = 1
+-- One editor at a time: another player who tries to open a chip whose
+-- editor has checked in within this many seconds is told it is in use.
+EDITOR_TIMEOUT = 1.5
 
 -- Applies the chip's timing. Verification mode checks sleep against a chip
 -- that evaluates every tick, so it always runs with delta 1 and no rest.
@@ -102,6 +117,7 @@ function init()
 	  storage.pane = savedData.pane
 	  storage.updateDelta, storage.restInterval = savedData.updateDelta, savedData.restInterval
 	  storage.hide,storage.camo = savedData.hide or false, savedData.camo or false
+	  storage.power = savedData.power
       storage.skin = savedData.skin or "default"
 	else
 	  storage.netlist, storage.pins, storage.wiring, storage.labelData = {},{},{},{}
@@ -127,6 +143,8 @@ function init()
   -- nearest valid one (see validInterval in circuitinfo.lua)
   normalizeTiming(storage.netlist, storage.updateDelta)
   self.netlist = storage.netlist
+  -- a chip paused by an editor that is gone resumes; Power Off stays
+  storage.power = storage.power == "off" and "off" or "on"
 
   -- data management
   message.setHandler("saveData", function(_,_,data)
@@ -135,9 +153,19 @@ function init()
   message.setHandler("uploadData", function(_,_,init)
     return uploadData(init or false)
   end)
+  message.setHandler("setPower", function(_,_,power,data)
+    return setPower(power, data)
+  end)
+  message.setHandler("editorClosed", function(_,_,playerId)
+    if self.editor and self.editor.id == playerId then self.editor = nil end
+  end)
 
   -- inputs / remote nodes
-  message.setHandler("getInputs", function(_,_)
+  message.setHandler("getInputs", function(_,_,playerId)
+    -- the open editor checks in here every couple of frames
+    local now = world.time()
+    self.lastHeartbeat = now
+    if self.editor and self.editor.id == playerId then self.editor.last = now end
     local data = { mainInputs = self.mainInputs }
     if self.remotesChanged then
       data.remoteOutputs,data.remoteInputs = self.remoteOutputs,self.remoteInputs
@@ -174,6 +202,8 @@ function init()
   setMacrochipAnim()
   camoflague()
 
+  if storage.power == "off" then powerOff() end
+
   if self.sleepVerify then
     self.shadow = "active"
     verifyLog("snap", {cause = "load", world = world.type(), state = verifyState()})
@@ -197,6 +227,7 @@ end
 -- read remote inputs never sleep or rest, since remote inputs have no wake
 -- signal.
 function wake(cause)
+  if storage.power ~= "on" then return end
   if self.state == "resting" and cause ~= "edit" then return end
   if self.state == "deep" or self.state == "resting" then
     script.setUpdateDelta(self.stepTicks)
@@ -240,8 +271,68 @@ function endRest()
 end
 
 function update(dt)
+  if storage.power ~= "on" then
+    -- a paused chip whose editor stopped checking in powers back on
+    if storage.power == "pause" and world.time() - (self.lastHeartbeat or 0) > PAUSE_TIMEOUT then
+      setPower("on")
+    end
+    return
+  end
   updateChip(dt)
   updateStatus()
+end
+
+-- Sets the power state (see POWER_LABELS). data, if given, is saved first,
+-- as an edit: leaving Pause pastes the editor's circuit and state exactly.
+-- Returns the chip's circuit and state, which the editor simulates from
+-- while paused.
+function setPower(power, data)
+  if data then saveData(data) end
+  if not (power == "on" or power == "pause" or power == "off") then return end
+  local old = storage.power
+  storage.power = power
+  if power == "on" then
+    if old == "off" then
+      -- cold start: all activity wiped, every part back to its start
+      coldStart(storage.netlist, self.pins)
+      for o = 1, #self.mainOutputs do self.mainOutputs[o] = false end
+      self.lastMainOutputs = nil
+    end
+    -- read the real inputs; changes seen while paused or off are not replayed
+    getInputs()
+    self.inputQueue = {}
+    self.restUntil = nil
+    self.state = "active"
+    script.setUpdateDelta(self.stepTicks)
+  elseif power == "pause" then
+    self.lastHeartbeat = world.time()
+    script.setUpdateDelta(15)
+  else
+    powerOff()
+  end
+  self.statusShown = POWER_LABELS[power] or "Active"
+  self.statusCandidate, self.statusSince = self.statusShown, world.time()
+  setMacrochipAnim()
+  return uploadData(false)
+end
+
+-- Power Off: outputs low (main and remote), nothing to update.
+function powerOff()
+  for o = 1, #(self.mainOutputs or {}) do
+    self.mainOutputs[o] = false
+    object.setOutputNodeLevel(o - 1, false)
+  end
+  self.lastMainOutputs = nil
+  for pos in pairs(self.ROutsUsed or {}) do
+    local remoteOutput = self.remoteOutputs and self.remoteOutputs[pos]
+    if remoteOutput and remoteOutput.prevState then
+      setRemoteOutput(table.concat({"ROut",pos}), false)
+      remoteOutput.prevState = false
+    end
+  end
+  self.statusShown = POWER_LABELS.off
+  setDescription()
+  script.setUpdateDelta(0)
 end
 
 function updateChip(dt)
@@ -340,7 +431,8 @@ function die()
         circuitName = storage.circuitName,
         pane = storage.pane,
         updateDelta = storage.updateDelta,
-        restInterval = storage.restInterval
+        restInterval = storage.restInterval,
+        power = storage.power == "off" and "off" or nil
       }
     })
   else
@@ -352,7 +444,13 @@ function die()
   world.setProperty("Macrochips",worldMacrochips)
 end
 
-function onInteraction()
+function onInteraction(args)
+  -- one editor at a time
+  local now, playerId = world.time(), args and args.sourceId
+  if self.editor and self.editor.id ~= playerId and now - self.editor.last < EDITOR_TIMEOUT then
+    return {"ShowPopup", {message = "Someone else is editing this Macrochip. Try again once they close it."}}
+  end
+  self.editor = {id = playerId, last = now}
   local chipName = ""
   if object.inputNodeCount() <= 1 then chipName = "REMOTE " end
   if object.inputNodeCount() == 2 then chipName = "MINI" end
@@ -415,6 +513,8 @@ function getInputs()
 end
 
 function onInputNodeChange(args)
+  -- paused or off: inputs are ignored; Power On reads them fresh
+  if storage.power ~= "on" then return end
   if self.queueInputs then
     local queue = self.inputQueue
     queue[#queue + 1] = {node = args.node + 1, level = args.level}
@@ -489,7 +589,8 @@ function uploadData(init)
     camo = storage.camo,
     skin = storage.skin,
     updateDelta = storage.updateDelta,
-    restInterval = storage.restInterval
+    restInterval = storage.restInterval,
+    power = storage.power
   }
   if init then data.pane = storage.pane end
   return data
@@ -613,6 +714,7 @@ function setMacrochipAnim()
       if self.skin == "avali" or self.skin == "avian" or (object.outputNodeCount() == 12 and self.skin == "station") then
         working = "working6"
       end
+      if storage.power == "off" then working = "off" end   -- unlit: no glow
       animator.setAnimationState("chipState", storage.hide and "hidden" or working)
       object.setConfigParameter("retainObjectParametersInItem",true)
     else

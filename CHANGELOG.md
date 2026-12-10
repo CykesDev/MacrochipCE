@@ -124,6 +124,26 @@ Chip timing:
 - Timers fire on the exact tick of their interval (rounding sometimes made
   them one tick late).
 
+Power states:
+- Three buttons below the editor's Options gear: Power On, Pause and Power
+  Off. The chosen state is the chip's, for every player.
+- Pause: the chip stops evaluating and its inputs and outputs hold their
+  levels. The editor simulates the circuit from the chip's exact state, with
+  the inputs held, so it can be edited and tested safely. Selecting Power On
+  or closing the editor resumes the chip with the edited circuit and state
+  exactly. If the editor stops checking in for a second (closed,
+  disconnected, crashed), the chip powers back on by itself.
+- Power Off: the chip stops evaluating, ignores its inputs, and every output
+  (main and remote) goes low. The chip looks unlit, its scan says
+  "Powered Off", and the editor's board goes dark. The editor simulates with
+  every main input off, as a test bench. Power On is a cold start: all
+  activity is wiped and every part returns to its starting state (switch
+  positions, settings and layout are kept; memory chips are cleared). A
+  powered-off chip stays off when picked up and placed again.
+- One editor at a time: while a player has a chip's editor open, others who
+  try to open it are told it is in use. The lock is released when the
+  editor closes or stops checking in.
+
 Interface:
 - New "IC blocks" component icon style (printed chips), alongside the default
   ANSI/IEEE and IEC 60617 styles, for all logic gates, in the editor, the

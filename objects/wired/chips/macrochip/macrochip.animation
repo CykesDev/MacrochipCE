@@ -11,7 +11,8 @@
           "idle"     : {"frames" : 1},
           "working"  : {"frames" : 5, "cycle" : 0.5, "mode" : "loop"},
           "working6" : {"frames" : 6, "cycle" : 0.5, "mode" : "loop"},
-          "hidden"   : {"frames" : 1}
+          "hidden"   : {"frames" : 1},
+          "off"      : {"frames" : 1}
         }
       }
     },
@@ -24,7 +25,8 @@
             "idle"     : {"properties" : {"image" : "<partImage>:<skin><facing>" }},
             "working"  : {"properties" : {"image" : "<partImage>:<skin><facing>" }},
             "working6" : {"properties" : {"image" : "<partImage>:<skin><facing>" }},
-            "hidden"   : {"properties" : {"image" : "<partImage>:hidden" }}
+            "hidden"   : {"properties" : {"image" : "<partImage>:hidden" }},
+            "off"      : {"properties" : {"image" : "<partImage>:<skin><facing>" }}
           }
         }
       },
@@ -35,7 +37,8 @@
             "idle"     : {"properties" : {"image" : "<partImage>:<skin><facing>.1" }},
             "working"  : {"properties" : {"image" : "<partImage>:<skin><facing>.<frame>" }},
             "working6" : {"properties" : {"image" : "<partImage>:<skin><facing>.<frame>" }},
-            "hidden"   : {"properties" : {"image" : "<partImage>:hidden" }}
+            "hidden"   : {"properties" : {"image" : "<partImage>:hidden" }},
+            "off"      : {"properties" : {"image" : "<partImage>:<skin><facing>.1", "fullbright" : false }}
           }
         }
       }
