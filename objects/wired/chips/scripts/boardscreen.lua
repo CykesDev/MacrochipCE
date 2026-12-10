@@ -776,17 +776,18 @@ function drawBoard()
     end
   end
 
-  self.canvas:drawImage(table.concat({self.dir,"board/board.png"}),{-self.offset.x%5,-self.offset.y%5},1)
-  self.canvas:drawLine({0,1-self.offset.y},{800,1-self.offset.y},{0,0,70,124},2)
-  self.canvas:drawLine({-1-self.offset.x,0},{-1-self.offset.x,500},{0,0,70,124},2)
+  -- Power Off: the grid turns a dark red (blue means running); the parts
+  -- themselves keep their full brightness
+  local off = self.power == "off"
+  local grid = off and "?hueshift=145?brightness=-25" or ""
+  local axis = off and {70,0,0,124} or {0,0,70,124}
+  self.canvas:drawImage(table.concat({self.dir,"board/board.png",grid}),{-self.offset.x%5,-self.offset.y%5},1)
+  self.canvas:drawLine({0,1-self.offset.y},{800,1-self.offset.y},axis,2)
+  self.canvas:drawLine({-1-self.offset.x,0},{-1-self.offset.x,500},axis,2)
 
   drawComponents()
   drawWires()
   drawLabels()
-  -- Power Off: the whole board goes dark blue-grey, like a blackout
-  if self.power == "off" then
-    self.canvas:drawRect({0,0,800,500},{12,18,40,150})
-  end
 
   local x,y = math.clamp(mouse.x,4,self.pane.width-7),math.clamp(mouse.y,6,self.pane.height-6)
   local board_x,board_y = math.floor((x+self.offset.x)*0.2),math.floor((y+self.offset.y)*0.2)
@@ -1682,36 +1683,28 @@ function mouse.clickEvent.board(position,button,buttonDown)
       local x,y = math.clamp(mouse.x,4,self.pane.width-7),math.clamp(mouse.y,6,self.pane.height-6)
       local board_x,board_y = math.floor((x+self.offset.x)*0.2),math.floor((y+self.offset.y)*0.2)
       local occupied = boardOccupied(board_x,board_y)
-      if occupied and occupied.byName == "switch" and self.action ~= "move" then
-        local switch = self.netlist[occupied.pos]
-        self.netlist[occupied.pos].on = not switch.on
-        pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
-        saveData()
-      elseif occupied and occupied.byName == "switchbank" and self.action ~= "move" then
-        local switchbank = self.netlist[occupied.pos].outputLevel
-        local outputPins = self.netlist[occupied.pos].outputPins
-        local sx = getXY(occupied.pos)
-        if board_x < sx-1 then
-          switchbank[1] = not switchbank[1]
-          self.pins[outputPins[1]].level = switchbank[1]
-        elseif board_x < sx+1 then
-          switchbank[2] = not switchbank[2]
-          self.pins[outputPins[2]].level = switchbank[2]
-        elseif board_x < sx+3 then
-          switchbank[3] = not switchbank[3]
-          self.pins[outputPins[3]].level = switchbank[3]
-        else
-          switchbank[4] = not switchbank[4]
-          self.pins[outputPins[4]].level = switchbank[4]
+      local control = occupied and self.action ~= "move" and occupied.byName
+      if control == "switch" or control == "switchbank" or control == "button" or control == "buttonedge" then
+        local index
+        if control == "switchbank" then
+          local sx = getXY(occupied.pos)
+          index = (board_x < sx-1 and 1) or (board_x < sx+1 and 2) or (board_x < sx+3 and 3) or 4
         end
-        pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
-        saveData()
-      elseif occupied and (occupied.byName == "button" or occupied.byName == "buttonedge") and self.action ~= "move" then
-        local button = self.netlist[occupied.pos]
-        if not button.on and not button.held then
-          self.netlist[occupied.pos].on = true
-          pane.playSound("/sfx/objects/tinywallbutton.ogg",0,1)
-          saveData()
+        local part = self.netlist[occupied.pos]
+        local isButton = control == "button" or control == "buttonedge"
+        if not (isButton and (part.on or part.held)) then
+          pane.playSound(isButton and "/sfx/objects/tinywallbutton.ogg" or "/sfx/interface/clickon_success.ogg",0,1)
+          if (self.power or "on") == "on" then
+            -- Power On: a small press message; the chip applies it and the
+            -- live view shows the result
+            world.sendEntityMessage(pane.sourceEntity(),"press",occupied.pos,index)
+            editorLog("press", {pos = occupied.pos, part = control, index = index, mode = "message to chip"})
+          else
+            -- paused or off: the editor's own copy, saved to the chip
+            pressControl(self.netlist,self.pins,occupied.pos,index)
+            editorLog("press", {pos = occupied.pos, part = control, index = index, mode = "editor copy ("..tostring(self.power)..")"})
+            saveData()
+          end
         end
       elseif self.action == "inspect" or (self.action == "move" and occupied == false) then
         self.dragging,self.endDrag = "board",self.action

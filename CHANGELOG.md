@@ -135,11 +135,23 @@ Power states:
   disconnected, crashed), the chip powers back on by itself.
 - Power Off: the chip stops evaluating, ignores its inputs, and every output
   (main and remote) goes low. The chip looks unlit, its scan says
-  "Powered Off", and the editor's board goes dark. The editor simulates with
-  every main input off, as a test bench. Power On is a cold start: all
+  "Powered Off", and the editor's grid turns dark red (blue means running;
+  the parts keep their full brightness). The editor simulates with
+  every main input off, as a test bench. Leaving Power Off (to Power On or
+  to Pause) is a cold start: all
   activity is wiped and every part returns to its starting state (switch
   positions, settings and layout are kept; memory chips are cleared). A
   powered-off chip stays off when picked up and placed again.
+- Live view: in Power On, the editor no longer runs its own copy of the
+  circuit. It shows the chip's real state (wires, lights, timers, counters,
+  memory) as reported by the chip, which sends only what changed. What the
+  editor shows always matches the chip in the world, at any update delta or
+  rest interval. Edits still save the circuit to the chip, which keeps its
+  own main inputs and queued input changes.
+- In Power On, clicking a switch, switch bank or button in the editor sends
+  the chip a small press message instead of saving the whole circuit, so
+  nothing else in the circuit is touched and the live view never flickers.
+  While paused or off, clicks act on the editor's own copy as before.
 - One editor at a time: while a player has a chip's editor open, others who
   try to open it are told it is in use. The lock is released when the
   editor closes or stops checking in.
@@ -156,6 +168,11 @@ Interface:
   cleared in the editor, gets a new random name.
 
 Developer tools:
+- Bug-report logging (`"verboseLog" : true` in `macrochipce.config`). Chips
+  and the editor log power changes and their causes, cold starts, presses of
+  in-editor switches and buttons, live view reports (sizes only), inputs
+  ignored while paused or off, and the editor lock. Each line starts with
+  `[MCE:log]` and names the chip by position and circuit name.
 - Verification mode for sleep (`"sleepVerify" : true` in `macrochipce.config`).
   Chips run every tick with sleep forced off, and log to `starbound.log` a
   snapshot on load and after each edit, every input change, every change in

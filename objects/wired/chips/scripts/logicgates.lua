@@ -1048,3 +1048,88 @@ function coldStart(netlist, pins)
     if type(pin) == "table" then pin.level = false end
   end
 end
+
+-- Live view (Power On): the chip reports its parts' runtime state to the
+-- open editor, which draws it instead of simulating. Only what changed since
+-- the last report is sent. sent is the record of what the editor has (nil
+-- for a full report, after it opens or after an edit); returns the changes
+-- and the updated record.
+local LIVE_FIELDS = {"inputLevel", "outputLevel", "timer", "on", "held", "clk",
+  "memory", "roll", "pulse", "value", "decimal", "enabled", "func"}
+
+function liveDiff(netlist, pins, sent)
+  sent = sent or {parts = {}, pins = {}}
+  local parts, pinLevels = {}, {}
+  for pos, part in pairs(netlist or {}) do
+    local had = sent.parts[pos]
+    if not had or had.name ~= part.name then had = {name = part.name} end
+    local changes
+    for _, field in ipairs(LIVE_FIELDS) do
+      local value = part[field]
+      if value ~= nil and not sameValue(had[field], value) then
+        changes = changes or {name = part.name}
+        changes[field] = coldCopy(value)
+        had[field] = coldCopy(value)
+      end
+    end
+    sent.parts[pos] = had
+    if changes then parts[pos] = changes end
+  end
+  for id, pin in pairs(pins or {}) do
+    if type(pin) == "table" then
+      local level = pin.level or false
+      if sent.pins[id] ~= level then
+        pinLevels[id] = level
+        sent.pins[id] = level
+      end
+    end
+  end
+  return {parts = parts, pins = pinLevels}, sent
+end
+
+-- Applies a live report to the editor's copy. Parts are matched by position
+-- and name, so a part just moved or replaced in the editor keeps its own look
+-- until the chip catches up.
+function applyLive(netlist, pins, live)
+  local unmatched = 0
+  for pos, changes in pairs(live.parts or {}) do
+    local part = netlist and netlist[pos]
+    if part and part.name == changes.name then
+      for field, value in pairs(changes) do
+        if field ~= "name" then part[field] = value end
+      end
+    else
+      unmatched = unmatched + 1
+    end
+  end
+  for id, level in pairs(live.pins or {}) do
+    local pin = pins and pins[id]
+    if type(pin) == "table" then pin.level = level end
+  end
+  return unmatched
+end
+
+-- A click on an in-editor control: flips a switch or one switch of a switch
+-- bank (index 1-4), or presses a button. Shared by the chip (press messages
+-- in Power On) and the editor (its own copy while paused or off). Returns
+-- whether anything changed; a button already pressed ignores the click.
+function pressControl(netlist, pins, pos, index)
+  local part = netlist and netlist[pos]
+  if not part then return false end
+  local name = part.name
+  if name == "switch" then
+    part.on = not part.on
+  elseif name == "switchbank" then
+    local levels = part.outputLevel or {}
+    if type(index) ~= "number" or index < 1 or index > 4 then return false end
+    levels[index] = not levels[index]
+    local pin = pins and part.outputPins and pins[part.outputPins[index]]
+    if type(pin) == "table" then pin.level = levels[index] end
+  elseif name == "button" or name == "buttonedge" then
+    if part.on or part.held then return false end
+    part.on = true
+  else
+    return false
+  end
+  return true
+end

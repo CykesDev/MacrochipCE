@@ -123,6 +123,18 @@ function formatSeconds(value)
   return text
 end
 
+-- Bug-report logging ("verboseLog" : true in macrochipce.config). Chips and
+-- the editor write one line per event to starbound.log:
+--   [MCE:log] {"src":"chip"|"editor","e":<event>,"t":<world ms>,"id":<chip x,y>,"n":<circuit name>,...}
+-- See the events listed where each is logged (search for mceLog).
+function mceLog(source, event, fields)
+  if mceVerbose == nil then mceVerbose = getSetting("verboseLog", false) == true end
+  if not mceVerbose then return end
+  local line = {src = source, e = event, t = math.floor(world.time() * 1000)}
+  for key, value in pairs(fields or {}) do line[key] = value end
+  sb.logInfo("[MCE:log] %s", sb.printJson(line))
+end
+
 -- Timed components (Timer, Countdown Timer, Delay, and any component marked
 -- timed = true in components.lua) take one of these settings, in ticks
 -- (60 ticks = 1 s). Intervals are saved in seconds (ticks / 60).

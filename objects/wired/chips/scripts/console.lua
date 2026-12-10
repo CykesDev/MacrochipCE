@@ -49,16 +49,28 @@ function update(dt)
   if self.lastgrab == nil then
     -- also the editor's heartbeat: a paused chip powers back on, and the
     -- editor lock is released, if these stop arriving
-    getInputs = world.sendEntityMessage(pane.sourceEntity(),"getInputs",player.id())
+    getInputs = world.sendEntityMessage(pane.sourceEntity(),"getInputs",player.id(),(self.power or "on") == "on")
     self.lastgrab = getInputs:succeeded()
   elseif not self.lastgrab then
     self.lastgrab = getInputs:succeeded()
   elseif self.lastgrab then
     local data = getInputs:result()
+    local live = data.live
+    data.live = nil
     if data.mainInputs then
-      -- paused: inputs hold their levels; off: inputs are all off
-      if (self.power or "on") == "on" then previewInputs(data.mainInputs) end
+      -- Power On: the chip's own inputs. Paused: inputs hold their levels.
+      -- Off: inputs are all off
+      if (self.power or "on") == "on" then self.mainInputs = data.mainInputs end
       data.mainInputs = nil
+    end
+    -- Power On: draw the chip's real state (a report from before a power
+    -- change is ignored)
+    if live and (self.power or "on") == "on" and self.netlist then
+      local unmatched = applyLive(self.netlist, self.pins, live)
+      -- a part the editor no longer has, or has replaced, at that spot
+      if unmatched > 0 then editorLog("live", {result = "unmatched parts", count = unmatched}) end
+    elseif live and live.parts and next(live.parts) then
+      editorLog("live", {result = "ignored: power "..tostring(self.power)})
     end
     loadData(data)
     self.lastgrab = nil
@@ -69,7 +81,9 @@ function update(dt)
   mouse.position()
   self.ROutsUsed = {}
   self.worldRemoteInputs = world.getProperty("RemoteInputs",{})
-  previewStep(dt)
+  -- the editor simulates only while the chip is paused or off; in Power On
+  -- it shows the chip's real state
+  if (self.power or "on") ~= "on" then previewStep(dt) end
 
   if self.screen == "board" then
     drawBoard()
@@ -127,6 +141,14 @@ function initialUpload()
 end
 
 function test()
+end
+
+-- Bug-report logging from the editor (see mceLog in circuitinfo.lua).
+function editorLog(event, fields)
+  fields = fields or {}
+  local pos = self.position or {0, 0}
+  fields.id, fields.n = math.floor(pos[1])..","..math.floor(pos[2]), self.circuitName
+  mceLog("editor", event, fields)
 end
 
 function vcdataEject(alt)
@@ -191,7 +213,8 @@ function dismissed()
   if self.power == "pause" then
     -- closing a paused editor powers the chip on with the edited circuit
     -- and state exactly (a warm start)
-    world.sendEntityMessage(pane.sourceEntity(),"setPower","on",data)
+    world.sendEntityMessage(pane.sourceEntity(),"setPower","on",data,"editor closed while paused")
+    editorLog("power", {from = "pause", to = "on", cause = "editor closed"})
   else
     saveData(data)
   end
@@ -205,7 +228,14 @@ function setEditorPower(power)
   local old = self.power or "on"
   if power == old then return end
   self.power = power
+  editorLog("power", {from = old, to = power, cause = "button"})
   local chip = pane.sourceEntity()
+  if old == "off" then
+    -- leaving Power Off, to Power On or to Pause, is a cold start, here and
+    -- on the chip
+    coldStart(self.netlist, self.pins)
+    editorLog("coldstart", {})
+  end
   if power == "pause" then
     -- simulate from the chip's exact state at the moment it paused
     self.powerRequest = world.sendEntityMessage(chip,"setPower","pause")
@@ -215,8 +245,7 @@ function setEditorPower(power)
     self.previewQueue, self.previewSeen = {}, nil
   else
     if old == "off" then
-      -- cold start, here and on the chip
-      coldStart(self.netlist, self.pins)
+      -- the cold start was done above; the chip does its own
       world.sendEntityMessage(chip,"setPower","on")
     else
       -- from pause: the chip takes this circuit and state exactly
@@ -233,15 +262,27 @@ function checkPowerRequest()
   local request = self.powerRequest
   if not request or not request:finished() then return end
   self.powerRequest = nil
-  if not request:succeeded() or self.power ~= "pause" then return end
+  if not request:succeeded() then
+    editorLog("pausestate", {result = "failed: no answer from the chip"})
+    return
+  end
+  if self.power ~= "pause" then
+    editorLog("pausestate", {result = "ignored: power changed to "..tostring(self.power)})
+    return
+  end
   local data = request:result()
   if type(data) ~= "table" then return end
+  local applied, missing = 0, 0
   for pos, part in pairs(data.netlist or {}) do
     local mine = self.netlist and self.netlist[pos]
     if mine and mine.name == part.name then
       for key, value in pairs(part) do mine[key] = value end
+      applied = applied + 1
+    else
+      missing = missing + 1
     end
   end
+  editorLog("pausestate", {result = "applied", parts = applied, unmatched = missing})
   for id, pin in pairs(data.pins or {}) do
     if self.pins and self.pins[id] and type(pin) == "table" then self.pins[id].level = pin.level end
   end

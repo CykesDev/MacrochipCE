@@ -153,20 +153,59 @@ function init()
   message.setHandler("uploadData", function(_,_,init)
     return uploadData(init or false)
   end)
-  message.setHandler("setPower", function(_,_,power,data)
-    return setPower(power, data)
+  message.setHandler("setPower", function(_,_,power,data,cause)
+    return setPower(power, data, cause or "editor")
+  end)
+  -- Power On: a click on an in-editor switch or button (see pressControl).
+  -- It counts as an edit, so it ends a rest at once.
+  message.setHandler("press", function(_,_,pos,index)
+    if storage.power ~= "on" then
+      chipLog("press", {pos = pos, index = index, result = "ignored: power "..tostring(storage.power)})
+      return
+    end
+    local part = self.netlist[pos]
+    local done = pressControl(self.netlist, self.pins, pos, index)
+    chipLog("press", {pos = pos, part = part and part.name, index = index,
+      result = done and "applied" or (part and "ignored: already pressed or not a control" or "ignored: no part here"),
+      on = part and part.on, levels = part and part.name == "switchbank" and part.outputLevel or nil})
+    if done then
+      wake("edit")
+      if self.sleepVerify then
+        verifyLog("snap", {cause = "edit", state = verifyState()})
+        verifyNoteWake({c = "edit"})
+      end
+    end
   end)
   message.setHandler("editorClosed", function(_,_,playerId)
-    if self.editor and self.editor.id == playerId then self.editor = nil end
+    if self.editor and self.editor.id == playerId then
+      self.editor = nil
+      chipLog("lock", {result = "released", player = playerId})
+    end
   end)
 
   -- inputs / remote nodes
-  message.setHandler("getInputs", function(_,_,playerId)
+  message.setHandler("getInputs", function(_,_,playerId,live)
     -- the open editor checks in here every couple of frames
     local now = world.time()
     self.lastHeartbeat = now
     if self.editor and self.editor.id == playerId then self.editor.last = now end
     local data = { mainInputs = self.mainInputs }
+    -- Power On: the editor draws the chip's real state (see liveDiff)
+    if live then
+      local full = self.liveSent == nil
+      data.live, self.liveSent = liveDiff(self.netlist, self.pins, self.liveSent)
+      if mceVerbose ~= false then
+        local parts, pins = 0, 0
+        for _ in pairs(data.live.parts) do parts = parts + 1 end
+        for _ in pairs(data.live.pins) do pins = pins + 1 end
+        -- idle reports (nothing changed) are not logged
+        if full or parts > 0 or pins > 0 then
+          chipLog("live", {report = full and "full" or "changes", parts = parts, pins = pins})
+        end
+      end
+    else
+      self.liveSent = nil
+    end
     if self.remotesChanged then
       data.remoteOutputs,data.remoteInputs = self.remoteOutputs,self.remoteInputs
       self.remotesChanged = false
@@ -274,7 +313,7 @@ function update(dt)
   if storage.power ~= "on" then
     -- a paused chip whose editor stopped checking in powers back on
     if storage.power == "pause" and world.time() - (self.lastHeartbeat or 0) > PAUSE_TIMEOUT then
-      setPower("on")
+      setPower("on", nil, "editor stopped checking in")
     end
     return
   end
@@ -286,20 +325,31 @@ end
 -- as an edit: leaving Pause pastes the editor's circuit and state exactly.
 -- Returns the chip's circuit and state, which the editor simulates from
 -- while paused.
-function setPower(power, data)
+function setPower(power, data, cause)
   if data then saveData(data) end
-  if not (power == "on" or power == "pause" or power == "off") then return end
+  if not (power == "on" or power == "pause" or power == "off") then
+    chipLog("power", {result = "rejected: unknown state", to = tostring(power), cause = cause})
+    return
+  end
   local old = storage.power
   storage.power = power
+  chipLog("power", {from = old, to = power, cause = cause or "chip",
+    start = (old == "off" and power ~= "off" and "cold") or (old == "pause" and power == "on" and "warm") or nil,
+    pasted = data and true or nil})
+  if old == "off" and power ~= "off" then
+    -- leaving Power Off, to Power On or to Pause, is a cold start: all
+    -- activity wiped, every part back to its start
+    coldStart(storage.netlist, self.pins)
+    local parts = 0
+    for _ in pairs(storage.netlist or {}) do parts = parts + 1 end
+    chipLog("coldstart", {parts = parts})
+    for o = 1, #self.mainOutputs do self.mainOutputs[o] = false end
+    self.lastMainOutputs = nil
+  end
   if power == "on" then
-    if old == "off" then
-      -- cold start: all activity wiped, every part back to its start
-      coldStart(storage.netlist, self.pins)
-      for o = 1, #self.mainOutputs do self.mainOutputs[o] = false end
-      self.lastMainOutputs = nil
-    end
     -- read the real inputs; changes seen while paused or off are not replayed
     getInputs()
+    chipLog("inputs", {read = self.mainInputs, dropped = #self.inputQueue})
     self.inputQueue = {}
     self.restUntil = nil
     self.state = "active"
@@ -314,6 +364,13 @@ function setPower(power, data)
   self.statusCandidate, self.statusSince = self.statusShown, world.time()
   setMacrochipAnim()
   return uploadData(false)
+end
+
+-- Bug-report logging for this chip (see mceLog in circuitinfo.lua).
+function chipLog(event, fields)
+  fields = fields or {}
+  fields.id, fields.n = self.pos, storage.circuitName
+  mceLog("chip", event, fields)
 end
 
 -- Power Off: outputs low (main and remote), nothing to update.
@@ -448,8 +505,11 @@ function onInteraction(args)
   -- one editor at a time
   local now, playerId = world.time(), args and args.sourceId
   if self.editor and self.editor.id ~= playerId and now - self.editor.last < EDITOR_TIMEOUT then
+    chipLog("lock", {result = "refused", player = playerId, holder = self.editor.id})
     return {"ShowPopup", {message = "Someone else is editing this Macrochip. Try again once they close it."}}
   end
+  chipLog("lock", {result = self.editor and self.editor.id ~= playerId and "granted (previous editor stopped checking in)" or "granted",
+    player = playerId, power = storage.power})
   self.editor = {id = playerId, last = now}
   local chipName = ""
   if object.inputNodeCount() <= 1 then chipName = "REMOTE " end
@@ -514,7 +574,10 @@ end
 
 function onInputNodeChange(args)
   -- paused or off: inputs are ignored; Power On reads them fresh
-  if storage.power ~= "on" then return end
+  if storage.power ~= "on" then
+    chipLog("input", {node = args.node + 1, level = args.level, result = "ignored: power "..storage.power})
+    return
+  end
   if self.queueInputs then
     local queue = self.inputQueue
     queue[#queue + 1] = {node = args.node + 1, level = args.level}
@@ -549,6 +612,7 @@ function saveData(data)
     storage[key] = data[key]
   end
   self.remotesChanged = true
+  self.liveSent = nil   -- the editor's copy was replaced: next report is full
   self.netlist = storage.netlist
   self.pins = storage.pins
   self.wiring = storage.wiring
