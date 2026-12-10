@@ -224,11 +224,21 @@ local _GATES = {
     local enable,on = isInputConnected(pos,1),self.netlist[pos].on
     return {not enable and on or (levels[1] and on)}
   end,
+  -- A press stays on for its interval (1 s) or one evaluation, whichever is
+  -- longer, so slow chips still see it. It is released on the evaluation
+  -- after the last one that output it, so it looks pressed while it is on.
   ["button"] = function(pos,levels,dt)
     local enable,clk,interval,on = isInputConnected(pos,1),self.netlist[pos].clk,self.netlist[pos].interval,self.netlist[pos].on
+    if on and clk >= interval - TIMING_EPSILON then on,clk = false,0 end
     if on then clk = clk + dt end
-    if clk >= interval then on,clk = false,0 end
     return {not enable and on or (levels[1] and on)},clk,on
+  end,
+  -- A Pulse Button outputs for exactly one evaluation per press. on is a press
+  -- not yet seen; held marks the evaluation that outputs it, so the button
+  -- still looks pressed then and releases on the next evaluation.
+  ["buttonedge"] = function(pos,levels)
+    local enable,pulse = isInputConnected(pos,1),self.netlist[pos].on == true
+    return {pulse and (not enable or levels[1] == true)},false,pulse
   end,
 
   ["and3"] = function(pos,levels)
@@ -336,19 +346,23 @@ local _GATES = {
     elseif (EC and not levels[1]) or levels[2] then
       Q,clk,timer = false,true,0
     end
-    if timer >= interval then
-      Q,timer = not self.netlist[pos].outputLevel[1],timer - interval
+    if timer >= interval - TIMING_EPSILON then
+      Q,timer = not self.netlist[pos].outputLevel[1],math.max(timer - interval,0)
     end
     return {Q},clk,timer
   end,
+  -- After the input falls, the output stays high for the interval on top of
+  -- the evaluation a plain gate takes (a 1-tick countdown holds 1 tick longer
+  -- than a buffer). timer is the time left; the output is on while it was
+  -- above 0 at the start of the evaluation.
   ["countdowntimer"] = function(pos,levels,dt)
     local timer,interval = self.netlist[pos].timer,self.netlist[pos].interval
     if levels[1] then
-      timer = interval
-    elseif timer > 0 then
-      timer = math.max(timer - dt,0)
+      return {true},interval
     end
-    return {timer > 0},timer
+    local on = timer > 0
+    if on then timer = countdownStep(timer,dt) end
+    return {on},timer
   end,
   -- The delay outputs its input from exactly queueSize ticks earlier (at an
   -- update delta above 1, on the first evaluation at or after that tick).
@@ -387,17 +401,15 @@ local _GATES = {
     end
     return {out}, nextPending, last
   end,
-  ["edgedetector"] = function(pos,levels,dt)
-    local clk,pulse = self.netlist[pos].clk,self.netlist[pos].pulse
+  -- The pulse lasts exactly one evaluation, the shortest time a circuit can
+  -- see. One evaluation reads one input level, so it fires Rise or Fall,
+  -- never both. pulse is 0 during the pulse and 0.05 once it has ended.
+  ["edgedetector"] = function(pos,levels)
+    local clk = self.netlist[pos].clk
     if levels[1] ~= clk then
-      clk = levels[1]
-      return {not levels[1],levels[1]},clk,0
-    elseif self.netlist[pos].pulse < 0.05 then
-      pulse = pulse + dt
-      return {self.netlist[pos].outputLevel[1],self.netlist[pos].outputLevel[2]},clk,pulse
-    else
-      return {false,false},clk,0.05
+      return {not levels[1],levels[1]},levels[1],0
     end
+    return {false,false},clk,0.05
   end,
 
   ["16x4memory"] = function(pos,levels)
@@ -725,6 +737,8 @@ function netlistCalculation(dt, changes)
         set("clk", v1); set("value", v2); set("min", v3); set("max", v4)
       elseif name == "4bitALU" then
         set("func", v1)
+      elseif name == "buttonedge" then
+        set("on", v1); set("held", v2)
       end
     elseif type(v1) ~= "nil" then
       set("clk", v1)
@@ -750,12 +764,13 @@ function findClocks()
         clocks[#clocks + 1] = {pos = pos, kind = "timer", v = part.timer, limit = part.interval, flag = part.clk}
       end
     elseif name == "countdowntimer" then
-      if not L[1] and (part.timer or 0) > 0 then
-        clocks[#clocks + 1] = {pos = pos, kind = "countdown", v = part.timer}
+      -- counting down, or at 0 with the output still on (it turns off next)
+      if not L[1] and ((part.timer or 0) > 0 or (part.outputLevel or {})[1]) then
+        clocks[#clocks + 1] = {pos = pos, kind = "countdown", v = part.timer or 0}
       end
     elseif name == "edgedetector" then
       local out = part.outputLevel or {}
-      if (part.pulse or 0) < 0.05 or out[1] or out[2] or part.pulse ~= 0.05 then
+      if part.pulse ~= 0.05 or out[1] or out[2] then
         clocks[#clocks + 1] = {pos = pos, kind = "edge", v = part.pulse or 0}
       end
     elseif name == "button" then
@@ -773,13 +788,21 @@ function findClocks()
   return clocks
 end
 
+-- A countdown's next value: it counts down by dt and stops at 0. Values
+-- within TIMING_EPSILON of 0 (seconds rounding drift) count as 0.
+function countdownStep(v, dt)
+  v = math.max(v - dt, 0)
+  if v <= TIMING_EPSILON then v = 0 end
+  return v
+end
+
 -- Would this clock's gate change something other than the clock this tick?
 function clockFires(c, dt)
   local kind = c.kind
-  if kind == "timer" then return c.flag or c.v + dt >= c.limit end
-  if kind == "countdown" then return not (math.max(c.v - dt, 0) > 0) end
-  if kind == "edge" then return not (c.v < 0.05) end
-  if kind == "button" then return c.v + dt >= c.limit end
+  if kind == "timer" then return c.flag or c.v + dt >= c.limit - TIMING_EPSILON end
+  if kind == "countdown" then return not (c.v > 0) end -- the output turns off
+  if kind == "edge" then return true end -- a pulse always ends next evaluation
+  if kind == "button" then return c.v >= c.limit - TIMING_EPSILON end -- released
   if kind == "delay" then return c.lefts[1] - (self.stepTicks or 1) <= 0 end
   return true
 end
@@ -790,7 +813,7 @@ function clockAdvance(c, dt)
   if kind == "timer" or kind == "edge" or kind == "button" then
     c.v = c.v + dt
   elseif kind == "countdown" then
-    c.v = math.max(c.v - dt, 0)
+    c.v = countdownStep(c.v, dt)
   elseif kind == "delay" then
     for i = 1, #c.lefts do c.lefts[i] = c.lefts[i] - (self.stepTicks or 1) end
   end

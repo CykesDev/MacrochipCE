@@ -146,7 +146,7 @@ tooltipData = {
       name = "Edge Detector", type = "Advanced Component", iec = true,
       image = "edgedetector.png",
       nodes = { inputs = {left = "C"}, outputs = {right = "R\nF"} },
-      desc = "When the ^#6868c9;C^white; input 'rises' to a high state or 'falls' to a low state, the edge detector will briefly output a high signal on the relevant ^#cc6464;R^white; or ^#cc6464;F^white; Output.",
+      desc = "When the ^#6868c9;C^white; input 'rises' to a high state or 'falls' to a low state, the edge detector will output a high signal for exactly one evaluation on the relevant ^#cc6464;R^white; or ^#cc6464;F^white; Output.",
       descOffset = -8
     },
   ["countdowntimer"] = {
@@ -270,6 +270,18 @@ tooltipData = {
       image = "button.png", nodeOffset = 3,
       nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "A virtual Big Red button. Is it labeled 'DO NOT PRESS'? No? Then activate by clicking the ^green;Left Mouse Button^white; now!"
+  },
+  ["buttonedge"] = {
+      name = "Pulse Button", type = "Manual Component", imageOffset = 3,
+      image = "buttonedge.png", nodeOffset = 3,
+      nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
+      desc = "The ^#cc6464;Q^white; Output of a pulse button is true for exactly one evaluation after it has been pressed if the ^#6868c9;A^white; Input is unconnected/true. Switch between the Button and the Pulse Button with ^green;[Page Up]^white; and ^green;[Page Down]^white;."
+  },
+  ["buttonedge_hover"] = {
+      name = "Pulse Button", type = "Manual Component", imageOffset = 3,
+      image = "buttonedge.png", nodeOffset = 3,
+      nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
+      desc = "One press, one pulse, one evaluation. Activate by clicking the ^green;Left Mouse Button^white;."
   },
   ["indicator"] = {
       name = "Indicator LED", type = "Light",

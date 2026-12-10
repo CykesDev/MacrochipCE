@@ -123,6 +123,9 @@ function init()
   getWorldRemoteInputs()
   getWorldRemoteOutputs()
 
+  -- timed components saved with old or too-fast settings move to the
+  -- nearest valid one (see validInterval in circuitinfo.lua)
+  normalizeTiming(storage.netlist, storage.updateDelta)
   self.netlist = storage.netlist
 
   -- data management
@@ -451,6 +454,7 @@ function saveData(data)
   self.wiring = storage.wiring
   if data.updateDelta ~= nil or data.restInterval ~= nil then
     applyTiming()
+    normalizeTiming(storage.netlist, storage.updateDelta)
     setMacrochipAnim()
   end
   if data.netlist or data.skin then

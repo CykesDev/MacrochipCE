@@ -122,3 +122,115 @@ function formatSeconds(value)
   local text = string.format("%.2f", value):gsub("0+$", ""):gsub("%.$", "")
   return text
 end
+
+-- Timed components (Timer, Countdown Timer, Delay, and any component marked
+-- timed = true in components.lua) take one of these settings, in ticks
+-- (60 ticks = 1 s). Intervals are saved in seconds (ticks / 60).
+TIMED_TICKS = {
+  1, 2, 3, 4, 5, 10, 15, 20, 30, 45, 60,
+  75, 90, 105, 120, 135, 150, 165, 180, 195, 210, 225, 240, 255, 270, 285, 300,
+  600, 900, 1200, 1800, 2700, 3600
+}
+-- Timers add up seconds every evaluation; this absorbs the rounding drift so
+-- a 15-tick timer fires on the 15th tick, not the 16th.
+TIMING_EPSILON = 1e-6
+
+function intervalTicks(interval)
+  return math.floor((interval or 0) * 60 + 0.5)
+end
+
+-- The index of the setting nearest an interval. Old saves had 0.05 s steps;
+-- none of them is ever exactly between two settings.
+function nearestTimedIndex(interval)
+  local ticks = math.max(intervalTicks(interval), 1)
+  local best, bestDistance = 1, math.huge
+  for i, setting in ipairs(TIMED_TICKS) do
+    local distance = math.abs(setting - ticks)
+    if distance < bestDistance then best, bestDistance = i, distance end
+  end
+  return best
+end
+
+-- A timed setting is never shorter than the update delta players see (ticks
+-- waited between evaluations), and never below 1 tick. Like the update delta,
+-- a setting of N ticks spans N + 1 ticks with the evaluation it starts on, so
+-- at an update delta of 10 ticks a 10-tick setting fits one evaluation.
+-- updateDelta is the engine value (ticks waited + 1).
+function minimumTimedIndex(updateDelta)
+  local minimum = math.max((updateDelta or 1) - 1, 1)
+  for i, setting in ipairs(TIMED_TICKS) do
+    if setting >= minimum then return i end
+  end
+  return #TIMED_TICKS
+end
+
+-- The setting an interval should use: the nearest one, raised to the minimum.
+function validInterval(interval, updateDelta)
+  local i = math.max(nearestTimedIndex(interval), minimumTimedIndex(updateDelta))
+  return TIMED_TICKS[i] / 60
+end
+
+-- Settings moved per click while Alt is held.
+TIMED_FAST_STEP = 5
+
+-- One click of a timed component's adjust arrows: the next setting up or
+-- down (TIMED_FAST_STEP settings with fast), wrapping between the minimum and
+-- 1 minute. A fast step that would pass either end stops there first.
+function stepInterval(interval, down, updateDelta, fast)
+  local minimum = minimumTimedIndex(updateDelta)
+  local current = math.max(nearestTimedIndex(interval), minimum)
+  local i = current + (down and -1 or 1) * (fast and TIMED_FAST_STEP or 1)
+  if i < minimum then
+    i = current > minimum and minimum or #TIMED_TICKS
+  elseif i > #TIMED_TICKS then
+    i = current < #TIMED_TICKS and #TIMED_TICKS or minimum
+  end
+  return TIMED_TICKS[i] / 60
+end
+
+-- A Delay of N ticks holds each change N ticks longer than a plain gate
+-- would, so its queue size is N.
+function delayQueueSize(interval)
+  return math.max(intervalTicks(interval), 1)
+end
+
+-- An interval as shown on the board: "15t", "1.25s", "1m". With words:
+-- "15 ticks", "1.25 s", "1 m".
+function formatInterval(interval, words)
+  local ticks = intervalTicks(interval)
+  if ticks < 60 then
+    if words then return ticks == 1 and "1 tick" or ticks.." ticks" end
+    return ticks.."t"
+  elseif ticks % 3600 == 0 then
+    return math.floor(ticks / 3600)..(words and " m" or "m")
+  end
+  return formatSeconds(ticks / 60)..(words and " s" or "s")
+end
+
+-- Puts every timed component in a netlist on a valid setting (see
+-- validInterval), so circuits saved with old or too-fast values run on the
+-- current list. Returns whether anything changed.
+function normalizeTiming(netlist, updateDelta)
+  local changed = false
+  for _, part in pairs(netlist or {}) do
+    local info = component and component[part.name]
+    local timed = (info and info.timed) or part.name == "timer"
+      or part.name == "countdowntimer" or part.name == "delay"
+    if timed and type(part.interval) == "number" then
+      -- the old "1 tick" Delay (saved as 0) really delayed 2 ticks; keep that
+      if part.name == "delay" and part.interval == 0 then part.interval, changed = 2 / 60, true end
+      local interval = validInterval(part.interval, updateDelta)
+      if math.abs(interval - part.interval) > 1e-9 then
+        part.interval = interval
+        changed = true
+        if part.name == "countdowntimer" then part.timer = math.min(part.timer or 0, interval) end
+        if part.name == "timer" and (part.timer or 0) > interval then part.timer = 0 end
+      end
+      if part.name == "delay" and part.queueSize ~= delayQueueSize(interval) then
+        part.queueSize = delayQueueSize(interval)
+        changed = true
+      end
+    end
+  end
+  return changed
+end

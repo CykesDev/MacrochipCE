@@ -237,6 +237,18 @@ component = {
         inputName = {"A"}, outputName = {"Q"},
         area = {-4,-3,7,6}, anchor = {-20,-15}
       },
+    -- Pulse Button: a press outputs for exactly one evaluation (reached from
+    -- the Button with Page Up / Page Down, like the Switch Bank)
+    ["buttonedge"] = {
+        data = {
+                 inputLevel = {false}, outputLevel = {false},
+                 on = false, held = false
+               },
+        inputPosition = {{-4,0}}, outputPosition = {{3,0}},
+        inputName = {"A"}, outputName = {"Q"},
+        area = {-4,-3,7,6}, anchor = {-20,-15},
+        special = true
+      },
     ["hexdisplay"] = {
         data = {
                  inputLevel = {false,false,false,false,false}, outputLevel = {},
@@ -263,6 +275,7 @@ component = {
                },
         inputPosition = {{-3,0},{-3,2},{0,3}}, outputPosition = {{3,0}},
         inputName = {"E","R","P"}, outputName = {"Q"},
+        timed = true, -- has an interval; never faster than the update delta (see validInterval in circuitinfo.lua)
         area = {-3,-3,6,6}, anchor = {-15,-15},
         special = true
       },
@@ -273,6 +286,7 @@ component = {
                },
         inputPosition = {{-3,0}}, outputPosition = {{3,0}},
         inputName = {"E"}, outputName = {"Q"},
+        timed = true, -- has an interval; never faster than the update delta (see validInterval in circuitinfo.lua)
         area = {-3,-2,6,4}, anchor = {-15,-15}, ori = 0,
         special = true
       },
@@ -283,6 +297,7 @@ component = {
                },
         inputPosition = {{-3,0}}, outputPosition = {{3,0}},
         inputName = {"A"}, outputName = {"Q"},
+        timed = true, -- has an interval; never faster than the update delta (see validInterval in circuitinfo.lua)
         area = {-3,-2,6,4}, anchor = {-15,-15}, ori = 0,
         special = true
       },

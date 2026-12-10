@@ -459,6 +459,144 @@ function componentMenuImage(i)
 end
 
 -- Swap the menu icons to the current icon style without rebuilding the menu.
+-- Options panel. Style settings (icon style, grey nodes, wizard, skin,
+-- invisible and disguised) preview as they are clicked; the circuit name,
+-- timing and window size only show in the panel. Nothing is saved until
+-- Accept. Cancel, or closing the panel any other way, puts every setting back
+-- as it was when the panel opened.
+OPTION_DEFAULTS = {"iconstyle", "greynodes", "wizard"}
+
+function copyDefaults(from)
+  local copy = {}
+  for key, value in pairs(self.defaults) do copy[key] = value end
+  for _, key in ipairs(OPTION_DEFAULTS) do copy[key] = from[key] end
+  return copy
+end
+
+function toggleOptions()
+  if self.action == "options" then
+    cancelOptions()
+    return
+  end
+  SUI.toggleElement("options")
+  SUI.toggleElement("optionswindow")
+  self.oldAction = self.action
+  self.oldName = self.circuitName
+  self.optionsSnapshot = {skin = self.skin, hide = self.hide, camo = self.camo}
+  for _, key in ipairs(OPTION_DEFAULTS) do self.optionsSnapshot[key] = self.defaults[key] end
+  action("options")
+end
+
+function closeOptions()
+  self.optionsSnapshot = nil
+  SUI.screen.board.element["options_rename"].entry = ""
+  SUI.editTextfield = nil
+  SUI.toggleElement("options")
+  SUI.toggleElement("optionswindow")
+  if SUI.elementExists(self.oldAction.."mode") then SUI.selectElement(self.oldAction.."mode") end
+  action(self.oldAction)
+end
+
+function acceptOptions()
+  local snapshot = self.optionsSnapshot or {}
+  local entry = SUI.screen.board.element["options_rename"].entry:match("^%s*(.-)%s*$")
+  if entry ~= "" then self.newName = entry end
+  if self.newName then
+    self.circuitName = self.newName
+    self.oldName = self.newName
+    self.newName = nil
+  end
+  SUI.screen.board.element.options_circuitName.text = self.circuitName
+  self.oldSize = self.newSize
+  self.updateDelta, self.restInterval = self.newDelta, self.newRest
+  self.previewRestUntil, self.previewCounter, self.previewAsleep = nil, 0, false
+  -- only what changed: hide and camo also move the chip's disguise
+  local data = {circuitName = self.circuitName, pane = self.newSize,
+                updateDelta = self.updateDelta, restInterval = self.restInterval}
+  if raiseFastComponents(self.updateDelta) then data.netlist = self.netlist end
+  if self.skin ~= snapshot.skin then data.skin = self.skin end
+  if self.hide ~= snapshot.hide then data.hide = self.hide end
+  if self.camo ~= snapshot.camo then data.camo = self.camo end
+  local defaultsChanged = false
+  for _, key in ipairs(OPTION_DEFAULTS) do
+    if self.defaults[key] ~= snapshot[key] then defaultsChanged = true end
+  end
+  closeOptions()
+  if defaultsChanged then
+    world.sendEntityMessage(player.id(),"setDefaults","macrochip",self.defaults)
+  end
+  saveData(data)
+end
+
+-- Timed components (marked timed = true in components.lua: Timer, Countdown
+-- Timer, Delay) use the settings in TIMED_TICKS (circuitinfo.lua), and are
+-- never faster than the update delta allows (see validInterval).
+function clampInterval(name, interval, updateDelta)
+  if not (component[name] and component[name].timed) then return interval end
+  return validInterval(interval, updateDelta or self.updateDelta)
+end
+
+-- Starts a delay over after its interval changes (as its adjust arrows do).
+function resetDelay(part)
+  part.queueSize = delayQueueSize(part.interval)
+  part.queue = string.rep("0", part.queueSize)
+  part.index = 1
+end
+
+-- Moves every timed component onto a valid setting for this update delta
+-- (raising any that are too fast). Returns whether any changed.
+function raiseFastComponents(updateDelta)
+  local raised = false
+  for _, part in pairs(self.netlist) do
+    if part.interval and component[part.name] and component[part.name].timed then
+      local interval = validInterval(part.interval, updateDelta)
+      if math.abs(interval - part.interval) > 1e-9 then
+        part.interval = interval
+        if part.name == "countdowntimer" then part.timer = math.min(part.timer or 0, interval) end
+        if part.name == "timer" and (part.timer or 0) > interval then part.timer = 0 end
+        if part.name == "delay" then resetDelay(part) end
+        raised = true
+      end
+    end
+  end
+  -- the interval shown for the next component placed
+  if self.interval then self.interval = validInterval(self.interval, updateDelta) end
+  return raised
+end
+
+function cancelOptions()
+  local snapshot = self.optionsSnapshot or {}
+  local element = SUI.screen.board.element
+  self.newName = nil
+  self.circuitName = self.oldName
+  element.options_circuitName.text = self.circuitName
+  self.newSize = self.oldSize
+  local size = self.oldSize or self.pane
+  if size then
+    local sizes = {[400] = "small", [500] = "medium", [600] = "large"}
+    if sizes[size.width] then SUI.selectElement("options_winsize_"..sizes[size.width]) end
+    element.options_winsize.selectedFrame = size.width.."x"..size.height
+  end
+  self.newDelta, self.newRest = self.updateDelta, self.restInterval
+  showTiming()
+  if snapshot.skin then
+    self.skin = snapshot.skin
+    element.options_skin.selectedFrame = self.skin
+  end
+  self.hide, self.camo = snapshot.hide, snapshot.camo
+  element.options_hide.selected, element.options_camo.selected = self.hide or false, self.camo or false
+  if self.defaults.iconstyle ~= snapshot.iconstyle then
+    self.defaults.iconstyle = snapshot.iconstyle
+    local radios = {[1] = "options_iec", [2] = "options_printed"}
+    SUI.selectElement(radios[snapshot.iconstyle] or "options_default")
+    refreshComponentMenu()
+  end
+  self.defaults.greynodes, self.defaults.wizard = snapshot.greynodes, snapshot.wizard
+  element.options_greynodes.selected = self.defaults.greynodes or false
+  element.options_wizard.selected = self.defaults.wizard or false
+  closeOptions()
+end
+
 function refreshComponentMenu()
   if not self.compMenuItems then return end
   local images = {}
@@ -681,17 +819,10 @@ function drawBoard()
         if self.action == "moving" then text = self.moveComponent.data.node + #self.mainInputs end
         drawIOWire(cx-5,cy,true,self.wireColor)
         hobo.drawText(text,cx+18.5,cy+2,"mid","mid",12,"white")
-      elseif name == "timer" then
-        if self.interval == 0 then self.interval = 0.25 end
-        local text = table.concat({"^shadow;",self.interval,"s"})
-        if self.action == "moving" then text = table.concat({"^shadow;",self.moveComponent.data.interval,"s"}) end
-        hobo.drawText(text,cx+3,cy-10.5,"mid","mid",8,{129,190,254})
-      elseif name == "delay" or name == "countdowntimer" then
-        if self.interval == 0 and name == "countdowntimer" then self.interval = 0.25 end
-        local text = table.concat({"^shadow;",self.interval,"s"})
-        if self.action == "moving" then text = table.concat({"^shadow;",self.moveComponent.data.interval,"s"}) end
-        if text == "^shadow;0.0s" or text == "^shadow;0s" then text = "^shadow;1 tick" end
-        hobo.drawText(text,cx+3,cy-4.5,"mid","mid",8,{129,190,254})
+      elseif name == "timer" or name == "delay" or name == "countdowntimer" then
+        self.interval = validInterval(self.interval, self.updateDelta)
+        local interval = self.action == "moving" and self.moveComponent.data.interval or self.interval
+        hobo.drawText("^shadow;"..formatInterval(interval),cx+3,name == "timer" and cy-10.5 or cy-4.5,"mid","mid",8,{129,190,254})
       elseif name == "remoteinput" then
         local remoteCat, remotePos, remoteIn
         if self.action == "moving" then
@@ -837,7 +968,7 @@ function drawBoard()
     else
       self.tooltip = occupied.byName
       self.tooltipFocus = false
-      if self.tooltip == "switch" or self.tooltip == "button" then
+      if self.tooltip == "switch" or self.tooltip == "button" or self.tooltip == "buttonedge" then
         self.tooltip = self.tooltip.."_hover"
       end
     end
@@ -1009,7 +1140,7 @@ local _componentDraw = {
     local frame = math.floor(16/interval*(timer-math.floor(timer/(2*interval))*2*interval))
     frame = math.max(0,math.min(16,frame))
     self.canvas:drawImage(table.concat({self.dir,"components/timer.png:",frame,directives}),imagePos,1)
-    hobo.drawText(table.concat({"^shadow;",interval,"s"}),cx+3,cy-10.5,"mid","mid",8,{129,190,254})
+    hobo.drawText("^shadow;"..formatInterval(interval),cx+3,cy-10.5,"mid","mid",8,{129,190,254})
   end,
 
   ["countdowntimer"] = function(pos,image,directives,imagePos,cx,cy,ori)
@@ -1034,14 +1165,12 @@ local _componentDraw = {
         self.canvas:drawRect({imagePos[1]+16,imagePos[2]+29-dur,imagePos[1]+19,imagePos[2]+29},{131,234,21})
       end
     end
-    hobo.drawText(interval.."s",cx+3,cy-4.5,"mid","mid",8,{129,190,254})
+    hobo.drawText("^shadow;"..formatInterval(interval),cx+3,cy-4.5,"mid","mid",8,{129,190,254})
   end,
 
   ["delay"] = function(pos,image,directives,imagePos,cx,cy)
      self.canvas:drawImage(image..directives,imagePos,1)
-     local interval,text = self.netlist[pos].interval
-     if interval == 0 then text = "^shadow;1 tick" else text = table.concat({"^shadow;",interval,"s"}) end
-     hobo.drawText(text,cx+3,cy-4.5,"mid","mid",8,{129,190,254})
+     hobo.drawText("^shadow;"..formatInterval(self.netlist[pos].interval),cx+3,cy-4.5,"mid","mid",8,{129,190,254})
   end,
 
   ["hexdisplay"] = function(pos,image,directives,imagePos)
@@ -1106,6 +1235,12 @@ local _componentDraw = {
 
   ["button"] = function(pos,image,directives,imagePos)
     if self.netlist[pos].on == true then image = table.concat({self.dir,"components/button_on.png",directives}) end
+    self.canvas:drawImage(image..directives,imagePos,1)
+  end,
+
+  ["buttonedge"] = function(pos,image,directives,imagePos)
+    local part = self.netlist[pos]
+    if part.on or part.held then image = self.dir.."components/buttonedge_on.png" end
     self.canvas:drawImage(image..directives,imagePos,1)
   end,
 
@@ -1193,10 +1328,9 @@ function keyboardEvent.board(key,shift,caps,alt)
           -- circuits are never left unnamed: clearing the name rolls a new one
           entered = randomCircuitName()
         end
+        -- shown in the panel now, saved on Accept
         self.newName = entered
         SUI.screen.board.element.options_circuitName.text = entered
-        self.circuitName = entered
-        saveData({circuitName = entered})
       end
       return
     end
@@ -1253,23 +1387,17 @@ function keyboardEvent.board(key,shift,caps,alt)
     action("delete")
     return
   elseif key == "o" then
-    SUI.toggleElement("options")
-    SUI.toggleElement("optionswindow")
-    if self.action ~= "options" then
-      self.oldAction = self.action
-      self.oldName = self.circuitName
-      action("options")
-    else
-      if SUI.elementExists(self.oldAction.."mode") then SUI.selectElement(self.oldAction.."mode") end
-      action(self.oldAction)
-    end
+    toggleOptions()
     return
   elseif key == "e" and next(self.netlist) then
     vcdataEject(alt)
     return
   elseif key == "h" then
+    -- a shortcut, saved at once even while the Options panel is open
     self.defaults.wizard = SUI.toggleElement("options_wizard")
-    world.sendEntityMessage(player.id(),"setDefaults","macrochip",self.defaults)
+    if self.optionsSnapshot then self.optionsSnapshot.wizard = self.defaults.wizard end
+    local saved = self.optionsSnapshot and copyDefaults(self.optionsSnapshot) or self.defaults
+    world.sendEntityMessage(player.id(),"setDefaults","macrochip",saved)
     return
   end
 
@@ -1284,6 +1412,9 @@ function keyboardEvent.board(key,shift,caps,alt)
       pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
     elseif sel == "switch" or sel == "switchbank" then
       self.selectedComponent = sel == "switch" and "switchbank" or "switch"
+      pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+    elseif sel == "button" or sel == "buttonedge" then
+      self.selectedComponent = sel == "button" and "buttonedge" or "button"
       pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
     end
     return
@@ -1426,7 +1557,6 @@ function mouse.clickEvent.board(position,button,buttonDown)
         self.skin = skins[math.wrap(currentSkin+(SUI.focus == "options_skinleft" and -1 or 1),1,#skins)]
         SUI.screen.board.element.options_skin.selectedFrame = self.skin
         pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
-        saveData({skin = self.skin})
         return
       elseif SUI.focus == "options_delta_left" or SUI.focus == "options_delta_right" then
         self.newDelta = stepTiming(UPDATE_DELTAS,self.newDelta,SUI.focus == "options_delta_left" and -1 or 1)
@@ -1451,36 +1581,11 @@ function mouse.clickEvent.board(position,button,buttonDown)
         return
       elseif SUI.focus == "options_accept" then
         pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
-        local entry = SUI.screen.board.element["options_rename"].entry:match("^%s*(.-)%s*$")
-        if entry ~= "" then self.newName = entry end
-        if self.newName then
-          self.circuitName = self.newName
-          self.oldName = self.newName
-          SUI.screen.board.element.options_circuitName.text = self.circuitName == "" and "<No circuit name assigned>" or self.circuitName
-          self.newName = nil
-        end
-        self.oldSize = self.newSize
-        SUI.screen.board.element["options_rename"].entry = ""
-        SUI.editTextfield = nil
-        SUI.toggleElement("options")
-        SUI.toggleElement("optionswindow")
-        action(self.oldAction)
-        self.updateDelta, self.restInterval = self.newDelta, self.newRest
-        self.previewRestUntil, self.previewCounter, self.previewAsleep = nil, 0, false
-        saveData({circuitName = self.circuitName, pane = self.newSize,
-                  updateDelta = self.updateDelta, restInterval = self.restInterval})
+        acceptOptions()
         return
       elseif SUI.focus == "options_cancel" then
         pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
-        self.circuitName = self.oldName
-        self.newSize = self.oldSize
-        self.newDelta, self.newRest = self.updateDelta, self.restInterval
-        showTiming()
-        SUI.screen.board.element["options_rename"].entry = ""
-        SUI.editTextfield = nil
-        SUI.toggleElement("options")
-        SUI.toggleElement("optionswindow")
-        action(self.oldAction)
+        cancelOptions()
         return
       elseif component[SUI.focus] and self.action == "component" then
         SUI.hideElement("componentmenu")
@@ -1530,17 +1635,7 @@ function mouse.clickEvent.board(position,button,buttonDown)
         SUI.selectElement("deletemode")
         action("delete")
       elseif SUI.focus == "options" then
-        SUI.toggleElement("options")
-        SUI.toggleElement("optionswindow")
-        if self.action ~= "options" then
-          self.oldAction = self.action
-          self.oldName = self.circuitName
-          action("options")
-        else
-          sb.logInfo(self.oldAction)
-          if SUI.elementExists(self.oldAction.."mode") then SUI.selectElement(self.oldAction.."mode") end
-          action(self.oldAction)
-        end
+        toggleOptions()
       end
       if SUI.screen["board"].element[SUI.focus].sounds and SUI.screen["board"].element[SUI.focus].sounds.click then
         pane.playSound(SUI.screen["board"].element[SUI.focus].sounds.click,0,1)
@@ -1574,9 +1669,9 @@ function mouse.clickEvent.board(position,button,buttonDown)
         end
         pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
         saveData()
-      elseif occupied and occupied.byName == "button" and self.action ~= "move" then
+      elseif occupied and (occupied.byName == "button" or occupied.byName == "buttonedge") and self.action ~= "move" then
         local button = self.netlist[occupied.pos]
-        if not button.on then
+        if not button.on and not button.held then
           self.netlist[occupied.pos].on = true
           pane.playSound("/sfx/objects/tinywallbutton.ogg",0,1)
           saveData()
@@ -1599,12 +1694,13 @@ function mouse.clickEvent.board(position,button,buttonDown)
       self.dragging = nil
       action(self.endDrag)
     elseif SUI.focus == SUI.pressed then
+      -- Options settings preview here and are saved on Accept (see acceptOptions)
       if SUI.focus == "options_hide" then
         self.hide = SUI.toggleElement("options_hide")
-        saveData({hide = self.hide})
+        if self.hide then self.camo = false end
       elseif SUI.focus == "options_camo" then
         self.camo = SUI.toggleElement("options_camo")
-        saveData({camo = self.camo})
+        if self.camo then self.hide = false end
       elseif SUI.focus == "options_default" then
         if SUI.isSelected(SUI.focus) then
           return
@@ -1612,7 +1708,6 @@ function mouse.clickEvent.board(position,button,buttonDown)
         self.defaults.iconstyle = 0
         SUI.selectElement(SUI.focus)
         refreshComponentMenu()
-        world.sendEntityMessage(player.id(),"setDefaults","macrochip",self.defaults)
       elseif SUI.focus == "options_iec" then
         if SUI.isSelected(SUI.focus) then
           return
@@ -1620,7 +1715,6 @@ function mouse.clickEvent.board(position,button,buttonDown)
         self.defaults.iconstyle = 1
         SUI.selectElement(SUI.focus)
         refreshComponentMenu()
-        world.sendEntityMessage(player.id(),"setDefaults","macrochip",self.defaults)
       elseif SUI.focus == "options_printed" then
         if SUI.isSelected(SUI.focus) then
           return
@@ -1628,13 +1722,10 @@ function mouse.clickEvent.board(position,button,buttonDown)
         self.defaults.iconstyle = 2
         SUI.selectElement(SUI.focus)
         refreshComponentMenu()
-        world.sendEntityMessage(player.id(),"setDefaults","macrochip",self.defaults)
       elseif SUI.focus == "options_greynodes" then
         self.defaults.greynodes = SUI.toggleElement("options_greynodes")
-        world.sendEntityMessage(player.id(),"setDefaults","macrochip",self.defaults)
       elseif SUI.focus == "options_wizard" then
         self.defaults.wizard = SUI.toggleElement("options_wizard")
-        world.sendEntityMessage(player.id(),"setDefaults","macrochip",self.defaults)
       end
       -- textfield
       if SUI.screen.board.element[SUI.focus].entry then
@@ -1870,17 +1961,9 @@ function selectedComponent(change,alt)
      end
    end
    pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
- elseif sel == "timer" or sel == "countdowntimer" then
-   -- change interval timing of valid components
-   local adjust = not alt and 0.25 or 0.05
-   self.interval = math.wrap(self.interval+(change and -adjust or adjust),0.05,5.0)
-   self.interval = math.round(self.interval,2)
-   pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
- elseif sel == "delay" then
-   -- change interval timing of valid components
-   local adjust = not alt and 0.25 or 0.05
-   self.interval = math.wrap(self.interval+(change and -adjust or adjust),0,5.0)
-   self.interval = math.round(self.interval,2)
+ elseif sel == "timer" or sel == "countdowntimer" or sel == "delay" then
+   -- one setting up or down, five with Alt (see TIMED_TICKS in circuitinfo.lua)
+   self.interval = stepInterval(self.interval,change,self.updateDelta,alt)
    pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
  elseif sel == "hexdisplay" or sel == "indicator" then
    self.wireColor = math.wrap(self.wireColor+(change and -1 or 1),0,4)
@@ -1901,24 +1984,13 @@ function inspectComponent(occupied,change,alt)
     self.netlist[occupied.pos].node = math.wrap(self.netlist[occupied.pos].node+(change and -1 or 1),1,#self.mainOutputs)
     pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
     saveData()
-  elseif sel == "timer" or sel == "countdowntimer" then
-    -- change interval timing of valid components
-    local adjust = alt and 0.05 or 0.25
-    self.netlist[occupied.pos].interval = math.wrap(self.netlist[occupied.pos].interval+(change and -adjust or adjust),0.05,5.0)
-    self.netlist[occupied.pos].interval = math.round(self.netlist[occupied.pos].interval,2)
-    if occupied.byName == "countdowntimer" then self.netlist[occupied.pos].timer = self.netlist[occupied.pos].interval end
-    pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
-    saveData()
-  elseif sel == "delay" then
-    -- change interval timing of valid components
-    local adjust = not alt and 0.25 or 0.05
-    self.netlist[occupied.pos].interval = math.wrap(self.netlist[occupied.pos].interval+(change and -adjust or adjust),0,5.0)
-    self.netlist[occupied.pos].interval = math.round(self.netlist[occupied.pos].interval,2)
-    local delay = self.netlist[occupied.pos]
-    delay.queueSize = math.floor(delay.interval / script.updateDt() + 0.5)
-    if self.netlist[occupied.pos].interval == 0 then delay.queueSize = 2 end
-    self.netlist[occupied.pos].queue = string.rep("0",delay.queueSize)
-    self.netlist[occupied.pos].index = 1
+  elseif sel == "timer" or sel == "countdowntimer" or sel == "delay" then
+    -- one setting up or down, five with Alt (see TIMED_TICKS in circuitinfo.lua)
+    local part = self.netlist[occupied.pos]
+    part.interval = stepInterval(part.interval,change,self.updateDelta,alt)
+    if sel == "countdowntimer" then part.timer = part.interval end
+    if sel == "timer" and (part.timer or 0) > part.interval then part.timer = 0 end
+    if sel == "delay" then resetDelay(part) end
     pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
     saveData()
   elseif SUI.table.contains({"and","nand","or","nor","xor","xnor"},sel) then
@@ -2033,11 +2105,11 @@ function placeComponent(x,y)
   -- place component
   local pos = table.concat({x,",",y})
   local newComponent = SUI.table.deepcopy(comp.data)
-  if self.interval == 0 and name ~= "delay" then self.interval = 0.25 end
   if newComponent.interval then
     newComponent.interval = newComponent.interval ~= 0 and newComponent.interval or self.interval
+    newComponent.interval = clampInterval(name, newComponent.interval)
   end
-  if newComponent.timer then newComponent.timer = newComponent.timer > 0 and self.interval or 0 end
+  if newComponent.timer then newComponent.timer = newComponent.timer > 0 and newComponent.interval or 0 end
   if newComponent.color then newComponent.color = self.wireColor end
   if newComponent.special then newComponent.special = nil end         -- don't need to note this within the netlist
 
@@ -2082,8 +2154,7 @@ function placeComponent(x,y)
       self.netlist[pos].cat = self.remoteOutputCats[self.remOutputCat]
     end
   elseif name == "delay" then
-    self.netlist[pos].queueSize = self.netlist[pos].interval == 0 and 2 or math.floor(self.netlist[pos].interval / script.updateDt() + 0.5)
-    self.netlist[pos].queue = string.rep("0",self.netlist[pos].queueSize)
+    resetDelay(self.netlist[pos])
   elseif name == "16x4memory" then
     self.netlist[pos].memory = {}
     for address = 1,16 do

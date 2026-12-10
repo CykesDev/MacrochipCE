@@ -96,6 +96,33 @@ Chip timing:
   chip is on).
 - The Options panel is taller, with a new row for the timing settings, and
   some labels are reworded.
+- Timers, Countdown Timers and Delays use one list of settings: 1, 2, 3, 4,
+  5, 10, 15, 20, 30 and 45 ticks; 1 s to 5 s in quarter seconds; 10, 15, 20,
+  30 and 45 s; and 1 minute. Each click of the arrows moves one setting, or
+  five while Alt is held.
+  Values from older versions that are not on the list (such as 0.35 s) move
+  to the nearest setting when the chip loads; a 0.35 s Timer becomes 20
+  ticks, so it runs slightly faster or slower than before.
+- A timed setting is never shorter than the update delta (at 10 ticks, the
+  shortest is 10 ticks; at Instant, 1 tick). Changing the update delta raises
+  any that are too short, and the arrows stop at the minimum.
+- Button: a press lasts 1 second or one evaluation, whichever is longer, so
+  chips with an update delta of 60 ticks or more see it (it was lost). It
+  shows pressed for exactly as long as it outputs.
+- New Pulse Button: a press outputs for exactly one evaluation. Select the
+  Button in the component menu and press Page Up or Page Down to switch to
+  it, the same way the Switch Bank is reached from the Switch.
+- Edge Detector: the Rise or Fall pulse now lasts exactly one evaluation
+  (it was 4 ticks). Circuits that relied on the longer pulse may need a
+  Delay or a Countdown Timer to stretch it.
+- Countdown Timer: the output now stays on for the full interval after the
+  input falls (it turned off one tick early). A 1-tick countdown holds one
+  tick longer than a plain gate.
+- Delay: the old "1 tick" setting always delayed by 2 ticks, and now shows
+  as 2 ticks. A Delay of N ticks holds each change N ticks longer than a
+  plain gate.
+- Timers fire on the exact tick of their interval (rounding sometimes made
+  them one tick late).
 
 Interface:
 - New "IC blocks" component icon style (printed chips), alongside the default
