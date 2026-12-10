@@ -33,9 +33,24 @@ function initBoard()
                { png = self.dir.."board/iconshadow.png",offset = {3,-3},zLevel = 1 }
              },
     mouseOver = {0,0,35,35},
-    selectPeers = { "wiringmode","movemode","labelmode","inspectmode","deletemode","options" },
+    selectPeers = { "subcircuitmode","wiringmode","movemode","labelmode","inspectmode","deletemode","options" },
     sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" },
     draggable = {7,10,self.pane.width-46,self.pane.height-43},offset = {12,self.pane.height-45}
+  })
+  -- Sub-circuits: opens the list of Sub-Circuit Datasticks in the player's
+  -- inventory (see drawSubCircuitMenu). Lit while the list is open.
+  SUI.addElement("subcircuitmode",{
+    zLevel = 1,pos = {0,0},
+    images = {
+               { png = self.dir.."board/subcircuiticon.png",
+                 frames = { hover = true,selected = true },
+                 offset = {0,0},zLevel = 2 },
+               { png = self.dir.."board/iconshadow.png",offset = {3,-3},zLevel = 1 }
+             },
+    mouseOver = {0,0,35,35},
+    selectPeers = { "placemode","wiringmode","movemode","labelmode","inspectmode","deletemode","options" },
+    sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" },
+    draggable = {7,10,self.pane.width-46,self.pane.height-43},offset = {12,self.pane.height-83}
   })
   SUI.addElement("wiringmode",{
     zLevel = 1,pos = {0,0},
@@ -47,9 +62,9 @@ function initBoard()
              },
     alternate = 0,
     mouseOver = {0,0,35,35},
-    selectPeers = { "placemode","movemode","labelmode","inspectmode","deletemode","options" },
+    selectPeers = { "subcircuitmode","placemode","movemode","labelmode","inspectmode","deletemode","options" },
     sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" },
-    draggable = {7,10,self.pane.width-46,self.pane.height-43},offset = {12,self.pane.height-83}
+    draggable = {7,10,self.pane.width-46,self.pane.height-43},offset = {12,self.pane.height-121}
   })
   SUI.addElement("movemode",{
     zLevel = 1,pos = {0,0},
@@ -60,9 +75,9 @@ function initBoard()
                { png = self.dir.."board/iconshadow.png",offset = {3,-3},zLevel = 1 }
              },
     mouseOver = {0,0,35,35},
-    selectPeers = { "placemode","wiringmode","labelmode","inspectmode","deletemode","options" },
+    selectPeers = { "subcircuitmode","placemode","wiringmode","labelmode","inspectmode","deletemode","options" },
     sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" },
-    draggable = {7,10,self.pane.width-46,self.pane.height-43},offset = {12,self.pane.height-121}
+    draggable = {7,10,self.pane.width-46,self.pane.height-43},offset = {12,self.pane.height-159}
   })
   SUI.addElement("labelmode",{
     zLevel = 1,pos = {0,0},
@@ -73,9 +88,9 @@ function initBoard()
                { png = self.dir.."board/iconshadow.png",offset = {3,-3},zLevel = 1 }
              },
     mouseOver = {0,0,35,35},
-    selectPeers = { "placemode","wiringmode","movemode","inspectmode","deletemode","options" },
+    selectPeers = { "subcircuitmode","placemode","wiringmode","movemode","inspectmode","deletemode","options" },
     sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" },
-    draggable = {7,10,self.pane.width-46,self.pane.height-43},offset = {12,self.pane.height-159}
+    draggable = {7,10,self.pane.width-46,self.pane.height-43},offset = {12,self.pane.height-197}
   })
   SUI.addElement("inspectmode",{
     zLevel = 1,pos = {0,0},
@@ -86,10 +101,10 @@ function initBoard()
                { png = self.dir.."board/iconshadow.png",pos = {3,-3},zLevel = 1 }
              },
     mouseOver = {0,0,35,35},
-    selectPeers = { "placemode","wiringmode","movemode","labelmode","deletemode","options" },
+    selectPeers = { "subcircuitmode","placemode","wiringmode","movemode","labelmode","deletemode","options" },
     selected = true,
     sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" },
-    draggable = {7,10,self.pane.width-46,self.pane.height-43},offset = {12,self.pane.height-197}
+    draggable = {7,10,self.pane.width-46,self.pane.height-43},offset = {12,self.pane.height-235}
   })
   SUI.addElement("deletemode",{
     zLevel = 1,pos = {0,0},
@@ -100,9 +115,9 @@ function initBoard()
                { png = self.dir.."board/iconshadow.png",offset = {3,-3},zLevel = 1 }
              },
     mouseOver = {0,0,35,35},
-    selectPeers = { "placemode","wiringmode","movemode","labelmode","inspectmode","options" },
+    selectPeers = { "subcircuitmode","placemode","wiringmode","movemode","labelmode","inspectmode","options" },
     sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" },
-    draggable = {7,10,self.pane.width-46,self.pane.height-43},offset = {12,self.pane.height-235}
+    draggable = {7,10,self.pane.width-46,self.pane.height-43},offset = {12,self.pane.height-273}
   })
 
   ---[[ OPTIONS ICON
@@ -115,7 +130,7 @@ function initBoard()
                { png = self.dir.."board/iconshadowsmall.png",offset = {2,-2},zLevel = 1 }
              },
     mouseOver = {0,0,18,18},
-    selectPeers = { "placemode","wiringmode","movemode","labelmode","inspectmode","deletemode" },
+    selectPeers = { "subcircuitmode","placemode","wiringmode","movemode","labelmode","inspectmode","deletemode" },
     sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" },
     draggable = {7,10,self.pane.width-29,self.pane.height-27},offset = {self.pane.width-29,self.pane.height-27}
   })
@@ -990,6 +1005,7 @@ function drawBoard()
   -- draw border/scroll buttons
   self.canvas:drawImage(table.concat({self.dir,"consoleframe",self.paneSize,".png"}),{0,0},1)
   SUI.drawScreen("board")
+  drawSubCircuitMenu()
 
   -- draw tooltip
   if self.action == "inspect" then
@@ -1572,9 +1588,23 @@ function mouse.clickEvent.board(position,button,buttonDown)
 
   -- left mouse button
   if button == 0 and buttonDown == true then
+    if subCircuitMenuClick() then return end
     if SUI.focus ~= "" then
       SUI.pressed = SUI.focus
-      if SUI.focus == "componentmenu" then
+      if SUI.focus == "subcircuitmode" then
+        -- a tool like Components: selecting it opens the list; clicking it
+        -- again while selected shows or hides the list
+        local wasTool = self.action == "subcircuit"
+        SUI.selectElement("subcircuitmode")
+        if wasTool then
+          setSubCircuitMenu(not self.subMenuOpen)
+        else
+          action("subcircuit")
+          setSubCircuitMenu(true)
+        end
+        pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+        return
+      elseif SUI.focus == "componentmenu" then
         self.dragging,self.endDrag = "componentmenu","component"
         action("drag")
         return
@@ -1603,8 +1633,8 @@ function mouse.clickEvent.board(position,button,buttonDown)
         local newSize, newWidth, newHeight = SUI.focus:sub(17)
         if SUI.isSelected("options_winsize_"..newSize) then return end
         SUI.selectElement("options_winsize_"..newSize)
-        if newSize == "small" then newWidth, newHeight = 400,250 end
-        if newSize == "medium" then newWidth, newHeight = 500,350 end
+        if newSize == "small" then newWidth, newHeight = 400,290 end
+        if newSize == "medium" then newWidth, newHeight = 500,370 end
         if newSize == "large" then newWidth, newHeight = 600,450 end
         SUI.screen.board.element.options_winsize.selectedFrame = newWidth.."x"..newHeight
         pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
@@ -1706,6 +1736,10 @@ function mouse.clickEvent.board(position,button,buttonDown)
             saveData()
           end
         end
+      elseif self.action == "subcircuit" then
+        -- placing a selected sub-circuit arrives with the block art; until
+        -- then a click on the board just hides the list
+        if self.subMenuOpen then setSubCircuitMenu(false) end
       elseif self.action == "inspect" or (self.action == "move" and occupied == false) then
         self.dragging,self.endDrag = "board",self.action
         action("drag")
@@ -1877,6 +1911,7 @@ function consoleActions()
 end
 
 function action(action)
+  if action ~= "drag" and action ~= "subcircuit" and self.subMenuOpen then setSubCircuitMenu(false) end
   if self.action == "typelabel" and self.label then
     self.labelData[#self.labelData] = nil
     self.label = false
@@ -2645,4 +2680,90 @@ function setTextColor(elementName, color)
   for _, part in ipairs(SUI.screen.board.parts or {}) do
     if part.elementName == elementName and part.text then part.color = color end
   end
+end
+
+-- SUB-CIRCUIT LIST
+-- Lists the Sub-Circuit Datasticks in the player's inventory (found by
+-- scanSubCircuits in console.lua), by circuit name. Clicking one selects it
+-- for placing. Drawn over the board, beside the toolbar.
+SUBMENU_ROWS = 8
+SUBMENU_WIDTH = 200
+SUBMENU_ROW_HEIGHT = 12
+
+function setSubCircuitMenu(open)
+  self.subMenuOpen = open
+  if open and SUI.screen.board.element.componentmenu.visible then SUI.hideElement("componentmenu") end
+  self.subPage = self.subPage or 1
+end
+
+-- The panel's rectangle and the rows on the current page.
+function subCircuitMenuLayout()
+  local list = self.subList or {}
+  local pages = math.max(1, math.ceil(#list / SUBMENU_ROWS))
+  self.subPage = math.max(1, math.min(self.subPage or 1, pages))
+  local first = (self.subPage - 1) * SUBMENU_ROWS + 1
+  local rows = math.max(1, math.min(SUBMENU_ROWS, #list - first + 1))
+  if #list == 0 then rows = 2 end
+  local height = 16 + rows * SUBMENU_ROW_HEIGHT + (pages > 1 and 12 or 0) + 4
+  local top = self.pane.height - 48
+  local left = 52
+  return {left = left, top = top, right = left + SUBMENU_WIDTH, bottom = top - height,
+          first = first, rows = rows, pages = pages, list = list}
+end
+
+function drawSubCircuitMenu()
+  if not self.subMenuOpen then return end
+  local m = subCircuitMenuLayout()
+  self.canvas:drawRect({m.left - 1, m.bottom - 1, m.right + 1, m.top + 1}, {0, 0, 0, 255})
+  self.canvas:drawRect({m.left, m.bottom, m.right, m.top}, {14, 36, 72, 235})
+  hobo.drawText("^shadow;SUB-CIRCUITS", (m.left + m.right) / 2, m.top - 8, "mid", "mid", 8, "white")
+  if #m.list == 0 then
+    hobo.drawText("^shadow;No Sub-Circuit Datasticks", m.left + 6, m.top - 22, "left", "mid", 8, {180, 180, 180})
+    hobo.drawText("^shadow;in your inventory.", m.left + 6, m.top - 34, "left", "mid", 8, {180, 180, 180})
+    return
+  end
+  for row = 1, m.rows do
+    local entry = m.list[m.first + row - 1]
+    local y = m.top - 16 - (row - 0.5) * SUBMENU_ROW_HEIGHT
+    local hover = mouse.x >= m.left and mouse.x <= m.right and math.abs(mouse.y - y) < SUBMENU_ROW_HEIGHT / 2
+    if hover then
+      self.canvas:drawRect({m.left + 1, y - SUBMENU_ROW_HEIGHT / 2, m.right - 1, y + SUBMENU_ROW_HEIGHT / 2}, {60, 110, 180, 200})
+    end
+    local chosen = self.selectedSub and self.selectedSub.key == entry.key
+    local name = entry.name
+    if #name > 22 then name = name:sub(1, 21).."..." end
+    hobo.drawText((chosen and "^shadow;^yellow;" or "^shadow;")..name, m.left + 6, y, "left", "mid", 8, "white")
+    hobo.drawText("^shadow;"..#entry.sub.inputs.." in, "..#entry.sub.outputs.." out", m.right - 6, y, "right", "mid", 7, {170, 200, 255})
+  end
+  if m.pages > 1 then
+    local y = m.bottom + 8
+    hobo.drawText("^shadow;< "..self.subPage.." / "..m.pages.." >", (m.left + m.right) / 2, y, "mid", "mid", 8, "white")
+  end
+end
+
+-- Handles a left click while the list is open. Returns true if the click
+-- was on the panel (so nothing else acts on it).
+function subCircuitMenuClick()
+  if not self.subMenuOpen then return false end
+  local m = subCircuitMenuLayout()
+  if mouse.x < m.left or mouse.x > m.right or mouse.y < m.bottom or mouse.y > m.top then return false end
+  if m.pages > 1 and mouse.y < m.bottom + 14 then
+    local mid = (m.left + m.right) / 2
+    self.subPage = self.subPage + (mouse.x < mid and -1 or 1)
+    if self.subPage < 1 then self.subPage = m.pages elseif self.subPage > m.pages then self.subPage = 1 end
+    pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+    return true
+  end
+  for row = 1, m.rows do
+    local entry = m.list[m.first + row - 1]
+    local y = m.top - 16 - (row - 0.5) * SUBMENU_ROW_HEIGHT
+    if entry and math.abs(mouse.y - y) < SUBMENU_ROW_HEIGHT / 2 then
+      self.selectedSub = entry
+      pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+      editorLog("subcircuit", {result = "selected", name = entry.name, inputs = #entry.sub.inputs, outputs = #entry.sub.outputs})
+      self.hint = {text = wrapHint("Selected ^cyan;"..entry.name.."^white;. Placing sub-circuits on the board is coming next.", 40), timer = 0}
+      return true
+    end
+  end
+  return true
 end

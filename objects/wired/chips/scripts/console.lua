@@ -11,6 +11,7 @@ require "/objects/wired/chips/scripts/wiring.lua"
 require "/objects/wired/chips/scripts/labels.lua"
 require "/objects/wired/chips/scripts/pins.lua"
 require "/objects/wired/chips/scripts/circuitinfo.lua"
+require "/objects/wired/chips/scripts/subcircuit.lua"
 
 function init()
   self.canvas = widget.bindCanvas("mainCanvas")
@@ -45,6 +46,13 @@ function update(dt)
   self.canvas:clear()
 
   checkPowerRequest()
+  continueSubJob()
+  -- Sub-Circuit Datasticks in the inventory: on opening, then once a second
+  self.subScanTimer = (self.subScanTimer or 0) - dt
+  if self.subScanTimer <= 0 then
+    self.subScanTimer = 1
+    scanSubCircuits()
+  end
 
   if self.lastgrab == nil then
     -- also the editor's heartbeat: a paused chip powers back on, and the
@@ -151,10 +159,45 @@ function editorLog(event, fields)
   mceLog("editor", event, fields)
 end
 
+-- E: eject the circuit on a Datastick. A circuit that qualifies as a
+-- sub-circuit (see subcircuit.lua) comes out as a Sub-Circuit Datastick,
+-- carrying its truth table as well as the full circuit; any other circuit
+-- as a Circuit Datastick, which says why it is not a sub-circuit.
 function vcdataEject(alt)
   if self.eject and os.clock() < self.eject then return end
-  local desc = "A read-only Datastick designed to hold digital logic data for a Macrochip."
-    ..circuitDetails(self.circuitName, nil, self.updateDelta, self.restInterval)
+  if self.subJob then return end
+  self.eject = os.clock()+10
+  local plan, reason = analyzeSubCircuit(self.netlist, self.pins, self.remoteInputs, self.remoteOutputs)
+  if not plan then
+    ejectDatastick(alt, nil, reason)
+    return
+  end
+  -- a big table is worked out over a few frames (see continueSubJob)
+  self.subJob = coroutine.create(function()
+    return buildSubCircuit(plan, self.netlist, self.pins, 512)
+  end)
+  self.subJobPlan, self.subJobAlt = plan, alt
+  continueSubJob()
+end
+
+function continueSubJob()
+  local job = self.subJob
+  if not job then return end
+  local ok, result = coroutine.resume(job)
+  if not ok then
+    self.subJob = nil
+    sb.logError("[MCE] Sub-circuit truth table failed: %s", tostring(result))
+    ejectDatastick(self.subJobAlt, nil, "Its truth table could not be worked out (see starbound.log).")
+    return
+  end
+  if coroutine.status(job) == "dead" then
+    self.subJob = nil
+    ejectDatastick(self.subJobAlt, result, nil, self.subJobPlan.notes)
+  end
+end
+
+function ejectDatastick(alt, sub, reason, notes)
+  local item, desc
   local savedData = {
       circuitName = self.circuitName,
       netlist = self.netlist,
@@ -164,13 +207,51 @@ function vcdataEject(alt)
       updateDelta = self.updateDelta,
       restInterval = self.restInterval
     }
+  local details = circuitDetails(self.circuitName, nil, self.updateDelta, self.restInterval)
+  if sub then
+    item = "scdatastick"
+    savedData.subCircuit, savedData.sub = true, sub
+    desc = "A read-only Datastick holding a Macrochip sub-circuit with "
+      ..#sub.inputs..(#sub.inputs == 1 and " input" or " inputs").." and "
+      ..#sub.outputs..(#sub.outputs == 1 and " output." or " outputs.")..details
+  else
+    item = "vcdatastick"
+    -- why it is not a sub-circuit is said by the wizard and the log, not
+    -- here: the item tooltip has no room for it
+    desc = "A read-only Datastick designed to hold digital logic data for a Macrochip."..details
+  end
   pane.playSound("/sfx/objects/chest_small_open.ogg",0,0.4)
-  world.spawnItem("vcdatastick",self.position,1,{ description = desc, savedData = savedData })
+  world.spawnItem(item,self.position,1,{ description = desc, savedData = savedData })
+  editorLog("eject", {item = item, reason = reason, notes = notes,
+    inputs = sub and #sub.inputs or nil, outputs = sub and #sub.outputs or nil,
+    rows = sub and #sub.rows / sub.width or nil})
+
+  -- the wizard says what came out, and why
+  local lines = {sub and "Ejected a ^cyan;Sub-Circuit Datastick^white;." or "Ejected a ^cyan;Circuit Datastick^white;."}
+  if reason then lines[#lines + 1] = "Not a sub-circuit: "..reason end
+  for _, note in ipairs(notes or {}) do lines[#lines + 1] = note end
+  self.hint = {text = wrapHint(table.concat(lines, " "), 40), timer = 0}
+
   if alt then
-    local vctext = "\nVC Datastick Infomation______________\nIn admin mode,use:\n/spawnitem vcdatastick 1 '{\"description\":"..sb.printJson(desc)..",\"savedData\":"..sb.printJson(savedData).."}'\n"
+    local vctext = "\nVC Datastick Infomation______________\nIn admin mode,use:\n/spawnitem "..item.." 1 '{\"description\":"..sb.printJson(desc)..",\"savedData\":"..sb.printJson(savedData).."}'\n"
     sb.logInfo(vctext)
   end
-  self.eject = os.clock()+10
+end
+
+-- Breaks hint text into lines of about width characters, at spaces.
+function wrapHint(text, width)
+  local lines, line = {}, ""
+  for word in text:gmatch("%S+") do
+    local plain = line:gsub("%^[^;]*;", "")
+    if line ~= "" and #plain + 1 + #word:gsub("%^[^;]*;", "") > width then
+      lines[#lines + 1] = line
+      line = word
+    else
+      line = line == "" and word or line.." "..word
+    end
+  end
+  if line ~= "" then lines[#lines + 1] = line end
+  return table.concat(lines, "\n")
 end
 
 function canvasKeyEvent(key,isKeyDown)
@@ -485,4 +566,37 @@ function previewStep(dt)
   if rest > 0 and not changed and not previewUsesRemotes() then
     self.previewRestUntil = self.previewClock + math.max(delta, math.ceil(rest * 60 - 1e-9)) / 60
   end
+end
+
+-- Finds the Sub-Circuit Datasticks in the player's inventory (they carry the
+-- item tag "macrochipsubcircuit"). Sticks holding the same circuit appear
+-- once. The list is sorted by circuit name.
+function scanSubCircuits()
+  local ok, items = pcall(player.itemsWithTag, "macrochipsubcircuit")
+  if not ok or type(items) ~= "table" then
+    if not self.subScanFailed then
+      self.subScanFailed = true
+      sb.logWarn("[MCE] Could not look through the inventory for Sub-Circuit Datasticks: %s", tostring(items))
+    end
+    items = {}
+  end
+  local list, seen = {}, {}
+  for _, item in ipairs(items) do
+    local data = type(item) == "table" and item.parameters and item.parameters.savedData
+    local sub = type(data) == "table" and data.sub
+    -- blank sticks (spawned, never written) and damaged data are skipped
+    if validSubCircuit(sub) then
+      local name = (data.circuitName and data.circuitName ~= "") and data.circuitName or "Unnamed"
+      local key = name.."|"..#sub.inputs.."|"..#sub.outputs.."|"..sub.rows
+      if not seen[key] then
+        seen[key] = true
+        list[#list + 1] = {key = key, name = name, sub = sub, savedData = data}
+      end
+    end
+  end
+  table.sort(list, function(a, b) return a.name:lower() < b.name:lower() end)
+  if self.subList and #self.subList ~= #list then
+    editorLog("subcircuit", {result = "inventory scan", sticks = #list})
+  end
+  self.subList = list
 end

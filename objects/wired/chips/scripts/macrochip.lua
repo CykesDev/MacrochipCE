@@ -127,7 +127,11 @@ function init()
 	  storage.circuitName = randomCircuitName()
 	end
   end
-  storage.pane = storage.pane or {width = 500, height = 350}
+  storage.pane = storage.pane or {width = 500, height = 370}
+  -- the small and medium editors grew taller (room for the Sub-circuits
+  -- button); chips saved at the old sizes open at the new ones
+  local grown = {[250] = 290, [350] = 370}
+  storage.pane.height = grown[storage.pane.height] or storage.pane.height
   applyTiming()
 
   self.mainInputs = storage.state

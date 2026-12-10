@@ -5,6 +5,7 @@
   "category" : "Macrochip Data",
   "inventoryIcon" : "scdatastick.png",
   "tooltipKind" : "macrochip",
+  "itemTags" : ["macrochipsubcircuit"],
   "description" : "A read-only Datastick designed to hold digital logic data for a Macrochip.\n\nStored Data Identification:\n^gray;No Data Written^white;",
   "shortdescription" : "Sub-Circuit Datastick",
 

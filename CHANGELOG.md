@@ -156,6 +156,28 @@ Power states:
   try to open it are told it is in use. The lock is released when the
   editor closes or stops checking in.
 
+Sub-circuits (phase 1, in progress):
+- Pressing E in the editor checks whether the circuit can be a sub-circuit:
+  no memory, timing or loops. If it can, the editor ejects a Sub-Circuit
+  Datastick holding the circuit and its truth table (every combination of
+  its inputs, up to 12 inputs and 12 outputs); otherwise a Circuit
+  Datastick. The wizard says which stick came out and why (so does the log
+  with verboseLog on).
+- Inside a sub-circuit, Delays and Countdown Timers act as plain buffers,
+  switches and buttons are frozen as they were when E was pressed, encoders
+  show all outputs low when no input is high, and lights and displays are
+  ignored. Main inputs and outputs become the block's pins, numbered by node;
+  remote inputs and outputs become pins numbered after them.
+- A new Sub-circuits button in the editor's toolbar (below Components) lists
+  the Sub-Circuit Datasticks in the player's inventory (blank or damaged
+  sticks are skipped) by circuit name, with
+  their pin counts. The list updates about once a second, so a stick just
+  ejected appears without reopening the editor. Placing them comes next.
+- The small and medium editor windows are taller, to fit the new button:
+  small is 400 x 290 (was 400 x 250) and medium 500 x 370 (was 500 x 350).
+  Large stays 600 x 450 so it still fits a 1080p screen. Chips saved at the
+  old sizes open at the new ones.
+
 Interface:
 - New "IC blocks" component icon style (printed chips), alongside the default
   ANSI/IEEE and IEC 60617 styles, for all logic gates, in the editor, the
