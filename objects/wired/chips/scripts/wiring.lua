@@ -272,7 +272,9 @@ function endWire(ending)
   pane.playSound("/sfx/tools/wiretool.ogg",0,1)
   self.tempWire = nil
   setWiring()
-  --saveData()
+  -- every edit reaches the chip at once: in Power On the editor shows the
+  -- chip's own state, so an unsaved wire would look dead until the next save
+  saveData()
   self.action = "wiring"
 end
 
@@ -436,7 +438,7 @@ function reinsertNode(x,y)
 
   pane.playSound("/sfx/tools/wiretool.ogg",0,1)
   setWiring()
-  --saveData({pins = self.pins,wiring = self.wiring})
+  saveData()
   action("move")
 end
 
