@@ -9,6 +9,7 @@ require "/objects/wired/chips/scripts/logicgates.lua"
 require "/objects/wired/chips/scripts/pins.lua"
 -- getSetting, timing, circuit text and naming helpers
 require "/objects/wired/chips/scripts/circuitinfo.lua"
+require "/objects/wired/chips/scripts/subcircuit.lua"
 
 -- Sleep level, like a graphics preset: "off", "low" or "high" (see
 -- macrochipce.config). Configs from before sleepLevel existed used two
@@ -146,6 +147,7 @@ function init()
   -- timed components saved with old or too-fast settings move to the
   -- nearest valid one (see validInterval in circuitinfo.lua)
   normalizeTiming(storage.netlist, storage.updateDelta)
+  registerSubCircuitParts(storage.netlist)
   self.netlist = storage.netlist
   -- a chip paused by an editor that is gone resumes; Power Off stays
   storage.power = storage.power == "off" and "off" or "on"
@@ -617,6 +619,7 @@ function saveData(data)
   end
   self.remotesChanged = true
   self.liveSent = nil   -- the editor's copy was replaced: next report is full
+  if data.netlist then registerSubCircuitParts(data.netlist) end
   self.netlist = storage.netlist
   self.pins = storage.pins
   self.wiring = storage.wiring

@@ -58,9 +58,45 @@ function timingValues(delta, rest)
 end
 
 -- Whether saved circuit data is a sub-circuit rather than a full circuit.
--- Sub-circuits do not exist yet; they will set subCircuit = true.
 function isSubCircuit(savedData)
   return type(savedData) == "table" and savedData.subCircuit == true
+end
+
+-- What is kept of saved circuit data. A sub-circuit keeps only its name and
+-- truth table (sub-circuits nest, so the table is all they need); a full
+-- circuit keeps everything. Always a copy, never the original table.
+function storableData(savedData)
+  if isSubCircuit(savedData) then
+    return {circuitName = savedData.circuitName, subCircuit = true,
+      sub = copyData(savedData.sub)}
+  end
+  return copyData(savedData)
+end
+
+function copyData(value)
+  if type(value) ~= "table" then return value end
+  local copy = {}
+  for k, v in pairs(value) do copy[k] = copyData(v) end
+  return copy
+end
+
+-- The Datastick that carries saved circuit data: its item name and its
+-- parameters. Used by the editor's eject and the workstation's Download.
+function datastickItem(savedData)
+  local data = storableData(savedData)
+  if isSubCircuit(data) then
+    local ins, outs = #data.sub.inputs, #data.sub.outputs
+    local name = (data.circuitName and data.circuitName ~= "")
+      and "^darkcyan;"..data.circuitName.."^white;" or "^gray;Unnamed^white;"
+    return "scdatastick", {savedData = data,
+      description = "A read-only Datastick holding a Macrochip sub-circuit with "
+        ..ins..(ins == 1 and " input" or " inputs").." and "
+        ..outs..(outs == 1 and " output." or " outputs.")
+        .."\n\nStored Data Identification:\n"..name}
+  end
+  return "vcdatastick", {savedData = data,
+    description = "A read-only Datastick designed to hold digital logic data for a Macrochip."
+      ..circuitDetails(data.circuitName, nil, data.updateDelta, data.restInterval)}
 end
 
 -- The details every chip (scans and items) and Datastick description shares,

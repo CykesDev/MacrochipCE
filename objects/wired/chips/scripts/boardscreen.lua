@@ -842,11 +842,16 @@ function drawBoard()
       if name == "timer" or name == "switchbank" then image = image..":0" end
       local occupied = boardOccupied(board_x+x,board_y+y,w,h,(self.action == "moving" and self.moveComponent.pos))
       if occupied then
-        local area,glow = root.imageSize(image),math.abs(math.sin(os.clock()*4))
+        local glow = math.abs(math.sin(os.clock()*4))
         self.canvas:drawRect(rect.pad({cx+(x*5),cy+(y*5),cx+((x+w+1)*5),cy+((y+h+1)*5)},2),{255-(122*glow),0,0,122})
         --hobo.drawText(sb.printJson(occupied),cx,cy+50,"mid","mid",10,"white")
       end
-      if not (name == "hexdisplay" or name == "indicator" or name == "bcddisplay") then
+      if component[name].sub then
+        -- a sub-circuit block under the cursor, ghosted, its pins where they will go
+        local inPins,outPins = setComponentPins(name,ori or 0,board_x..","..board_y,false)
+        local label = self.action == "moving" and self.moveComponent.data.subName or (self.selectedSub and self.selectedSub.name)
+        drawSubBlock(name,board_x,board_y,ori or 0,subBlockPins(inPins,outPins),label,"?multiply=FFFFFF99")
+      elseif not (name == "hexdisplay" or name == "indicator" or name == "bcddisplay") then
         self.canvas:drawImage(image,imagePos,1)
       else
         local colors,color = {"470000","00471b","004747","474700","470047"}
@@ -1341,7 +1346,11 @@ function drawComponents()
       if ori == 1 or ori == 3 then anchor = {anchor[2],anchor[1]} end
       local imagePos = vec2.add({cx,cy},anchor)
 
-      if _componentDraw[name] then
+      if component[name].sub then
+        local part = self.netlist[pos]
+        local directives = (self.action == "moving" and pos == self.moveComponent.pos) and "?multiply=FFFFFF88" or ""
+        drawSubBlock(name,x,y,ori or 0,subBlockPins(part.inputPins,part.outputPins),part.subName,directives)
+      elseif _componentDraw[name] then
         local directives = ""
         if self.action == "moving" and pos == self.moveComponent.pos then
           directives = "?multiply=FFFFFF88"
@@ -2188,6 +2197,13 @@ function placeComponent(x,y)
 
   -- extra component data
   if component[name].ori then self.netlist[pos].ori = self.ori end
+  if comp.sub and self.selectedSub then
+    -- the block keeps its own copy of the table, so it works without the stick
+    self.netlist[pos].sub = SUI.table.deepcopy(self.selectedSub.sub)
+    self.netlist[pos].subName = self.selectedSub.name
+    self.netlist[pos].shape = SUI.table.deepcopy(comp.shape)
+    editorLog("subcircuit", {result = "placed", name = self.selectedSub.name, pos = pos, ori = self.ori})
+  end
   if name == "maininput" then
     if self.main > #self.mainInputs then self.main = #self.mainInputs end
     self.netlist[pos].node = self.main
@@ -2758,12 +2774,123 @@ function subCircuitMenuClick()
     local entry = m.list[m.first + row - 1]
     local y = m.top - 16 - (row - 0.5) * SUBMENU_ROW_HEIGHT
     if entry and math.abs(mouse.y - y) < SUBMENU_ROW_HEIGHT / 2 then
+      -- pick it up for placing, like a component from the Components menu
       self.selectedSub = entry
+      local shape = subShape(entry.sub, subNameCells(entry.name))
+      self.selectedComponent = registerSubCircuitType(shape)
+      self.ori = 0
+      action("component")
       pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
-      editorLog("subcircuit", {result = "selected", name = entry.name, inputs = #entry.sub.inputs, outputs = #entry.sub.outputs})
-      self.hint = {text = wrapHint("Selected ^cyan;"..entry.name.."^white;. Placing sub-circuits on the board is coming next.", 40), timer = 0}
+      editorLog("subcircuit", {result = "selected", name = entry.name, inputs = #entry.sub.inputs, outputs = #entry.sub.outputs,
+        size = shape.w.."x"..shape.h})
       return true
     end
   end
   return true
+end
+
+-- SUB-CIRCUIT BLOCKS
+-- Draws a sub-circuit block from Katherine's tile sheet (tilesubcircuit.png,
+-- frames "<style>.<row>.<column>"; see the design document). name is the
+-- block's component type, (bx, by) its board position, ori its rotation.
+-- pins maps "x,y" board cells to "in" or "out". The body keeps its bevel in
+-- every rotation; only the pins move to the matching sides.
+local SUB_TILES = {
+  small = {
+    tl = {1,1}, tr = {1,2}, bl = {2,1}, br = {2,2},
+    l = {1,3}, t = {1,4}, b = {2,3}, r = {2,4},
+    l_in = {1,5}, t_in = {1,6}, l_out = {1,7}, t_out = {1,8},
+    b_in = {2,5}, r_in = {2,6}, b_out = {2,7}, r_out = {2,8},
+    itl = {1,9}, itr = {1,10}, ibl = {2,9}, ibr = {2,10},
+    il = {1,11}, it = {1,12}, ib = {2,11}, ir = {2,12},
+    il_w = {1,13}, it_w = {1,14}, ib_w = {2,13}, ir_w = {2,14},
+    fill = {3,9}
+  },
+  big = {
+    tl = {3,1}, tr = {3,2}, bl = {4,1}, br = {4,2},
+    l = {3,3}, t = {3,4}, b = {4,3}, r = {4,4},
+    l_in = {3,5}, t_in = {3,6}, l_out = {3,7}, t_out = {3,8},
+    b_in = {4,5}, r_in = {4,6}, b_out = {4,7}, r_out = {4,8},
+    fill = {3,9}
+  }
+}
+
+function subBlockRect(name, bx, by, ori)
+  local ax,ay,aw,ah = component[name].area()
+  if ori == 1 or ori == 3 then ax,ay,aw,ah = ay,ax,ah,aw end
+  return bx+ax, by+ay, bx+ax+aw, by+ay+ah
+end
+
+function drawSubBlock(name, bx, by, ori, pins, label, directives)
+  local comp = component[name]
+  local tiles = comp.shape.small and SUB_TILES.small or SUB_TILES.big
+  local style = self.defaults.iconstyle or 0
+  local sheet = self.dir.."components/tilesubcircuit.png:"
+  directives = directives or ""
+  local x1, y1, x2, y2 = subBlockRect(name, bx, by, ori)
+  local function key(x, y) return x..","..y end
+  -- which side each pin is on, and the cell just inside it (for its wire)
+  local wires = {}
+  for cell, kind in pairs(pins) do
+    local px, py = getXY(cell)
+    if px == x1 then wires[key(px+1,py)] = "l"
+    elseif px == x2 then wires[key(px-1,py)] = "r"
+    elseif py == y2 then wires[key(px,py-1)] = "t"
+    elseif py == y1 then wires[key(px,py+1)] = "b" end
+  end
+  for x = x1, x2 do
+    for y = y1, y2 do
+      local left, right, top, bottom = x == x1, x == x2, y == y2, y == y1
+      local tile
+      if (left or right) and (top or bottom) then
+        tile = (top and "t" or "b")..(left and "l" or "r")
+      elseif left or right or top or bottom then
+        local side = left and "l" or right and "r" or top and "t" or "b"
+        local pin = pins[key(x,y)]
+        tile = pin and (side.."_"..pin) or side
+      elseif comp.shape.small then
+        local ileft, iright, itop, ibottom = x == x1+1, x == x2-1, y == y2-1, y == y1+1
+        if (ileft or iright) and (itop or ibottom) then
+          tile = "i"..(itop and "t" or "b")..(ileft and "l" or "r")
+        elseif ileft or iright or itop or ibottom then
+          local side = ileft and "l" or iright and "r" or itop and "t" or "b"
+          tile = "i"..side..(wires[key(x,y)] and "_w" or "")
+        else
+          tile = "fill"
+        end
+      else
+        tile = "fill"
+      end
+      local t = tiles[tile] or tiles.fill
+      self.canvas:drawImage(table.concat({sheet,style,".",t[1],".",t[2],directives}),
+        {x*5-self.offset.x, y*5-self.offset.y}, 1)
+    end
+  end
+  -- the name, centred, cut short if the block is too narrow for it
+  if label and label ~= "" then
+    local inner = comp.shape.small and 2 or 1
+    local room = ((x2 - x1 + 1) - 2*inner) * 5 - 2
+    local text = label
+    while #text > 1 and hobo.getLength(text, 7) > room do text = text:sub(1, -2) end
+    if text ~= label then
+      while #text > 1 and hobo.getLength(text.."..", 7) > room do text = text:sub(1, -2) end
+      text = text..".."
+    end
+    local mx = ((x1 + x2 + 1) * 5) / 2 - self.offset.x
+    local my = ((y1 + y2 + 1) * 5) / 2 - self.offset.y
+    hobo.drawText("^shadow;"..text, mx, my, "mid", "mid", 7, "white")
+  end
+end
+
+-- The pins of a block as a map of board cells to "in"/"out".
+function subBlockPins(inputPins, outputPins)
+  local pins = {}
+  for _, cell in ipairs(inputPins or {}) do pins[cell] = "in" end
+  for _, cell in ipairs(outputPins or {}) do pins[cell] = "out" end
+  return pins
+end
+
+-- Grid spaces a sub-circuit's name needs on its block.
+function subNameCells(label)
+  return math.ceil((hobo.getLength(label or "", 7) + 4) / 5)
 end

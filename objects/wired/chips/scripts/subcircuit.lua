@@ -84,6 +84,8 @@ function analyzeSubCircuit(netlist, pins, remoteInputs, remoteOutputs)
       frozen = frozen + 1
     elseif ENCODERS[name] then
       encoders = encoders + 1
+    elseif component[name] and component[name].sub then
+      -- a sub-circuit inside: one more table, looked up as it stands
     elseif not STATELESS[name] and not IGNORED[name] then
       return nil, "Contains a "..partTitle(name).." (memory or timing)."
     end
@@ -203,7 +205,7 @@ function buildSubCircuit(plan, netlist, pins, rowsPerStep)
       elseif ENCODERS[name] and not SUI.table.contains(levels, true) then
         out = {}
         for i = 1, #(part.outputPins or {}) do out[i] = false end
-      elseif STATELESS[name] then
+      elseif STATELESS[name] or (component[name] and component[name].sub) then
         out = gateFunction(name)(pos, levels, 0)
       end
       if out then
@@ -247,4 +249,92 @@ function validSubCircuit(sub)
   if type(sub.rows) ~= "string" or #sub.rows ~= math.floor(2 ^ inputs) * sub.width then return false end
   if sub.rows:find("[^0-9a-f]") then return false end
   return true
+end
+
+-- PLACED BLOCKS
+-- A placed sub-circuit is a component whose size depends on its pins and
+-- name, so each shape gets its own component type, registered at run time
+-- (by the editor and the chip, whenever a circuit holding one is loaded).
+-- The shape is saved on the part, so the type can always be rebuilt.
+--
+-- Blocks with up to SUB_SMALL_MAX pins on each side use the two-ring look:
+-- an outer ring carrying the pins, one empty space between pins, and an
+-- inner ring with a wire to each pin. Bigger blocks use one ring with a pin
+-- on every row. Either way, one row above and below the pins.
+SUB_SMALL_MAX = 5
+
+local subMeta = {__call = function(t) return table.unpack(t) end}
+
+-- The shape for a sub-circuit whose name needs nameCells grid spaces.
+function subShape(sub, nameCells)
+  local ins, outs = #sub.inputs, #sub.outputs
+  local m = math.max(ins, outs, 1)
+  local small = m <= SUB_SMALL_MAX
+  local fill = math.max(nameCells or 0, 2)
+  if small then
+    return {ins = ins, outs = outs, small = true, w = fill + 4, h = 2 * m + 3}
+  end
+  return {ins = ins, outs = outs, small = false, w = fill + 2, h = m + 2}
+end
+
+-- Rows (counting from the top, 0 = top edge) that carry pins.
+function subPinRows(shape)
+  local rows, m = {}, math.max(shape.ins, shape.outs, 1)
+  for k = 1, m do rows[k] = shape.small and (2 * k) or k end
+  return rows
+end
+
+function subTypeName(shape)
+  return string.format("sub_%d_%d_%d_%d", shape.ins, shape.outs, shape.w, shape.h)
+end
+
+-- Makes sure the component type for a shape exists; returns its name.
+function registerSubCircuitType(shape)
+  local name = subTypeName(shape)
+  if component[name] then return name end
+  local W, H = shape.w, shape.h
+  local ox, oy = math.floor((W - 1) / 2), math.floor((H - 1) / 2)
+  local x0, y0, w, h = -ox, oy - (H - 1), W - 1, H - 1
+  local rows = subPinRows(shape)
+  local def = {
+    data = {inputLevel = {}, outputLevel = {}},
+    inputPosition = {}, outputPosition = {}, inputName = {}, outputName = {},
+    area = {x0, y0, w, h}, anchor = {x0 * 5, y0 * 5},
+    -- rotation: pins turn with the block and are shifted back into its
+    -- swapped rectangle (see setComponentPins in pins.lua)
+    ori = {{0, 2 * x0 + w}, {2 * x0 + w, 2 * y0 + h}, {2 * y0 + h, 0}},
+    sub = true, shape = shape
+  }
+  for k = 1, shape.ins do
+    def.data.inputLevel[k] = false
+    def.inputPosition[k] = {x0, oy - rows[k]}
+    def.inputName[k] = tostring(k)
+  end
+  for k = 1, shape.outs do
+    def.data.outputLevel[k] = false
+    def.outputPosition[k] = {x0 + w, oy - rows[k]}
+    def.outputName[k] = tostring(k)
+  end
+  for _, key in ipairs({"area", "anchor", "inputPosition", "outputPosition"}) do
+    setmetatable(def[key], subMeta)
+  end
+  component[name] = def
+  return name
+end
+
+-- Registers the types of every sub-circuit in a netlist (after loading).
+function registerSubCircuitParts(netlist)
+  for _, part in pairs(netlist or {}) do
+    if type(part.shape) == "table" then
+      local name = registerSubCircuitType(part.shape)
+      part.name = name
+    end
+  end
+end
+
+-- A placed block's gate: its truth table.
+function subCircuitGate(pos, levels)
+  local part = self.netlist[pos]
+  if not (part and type(part.sub) == "table") then return {} end
+  return subCircuitLookup(part.sub, levels)
 end

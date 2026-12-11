@@ -664,8 +664,9 @@ function netlistCalculation(dt, changes)
 
   for pos in pairs(self.netlist) do
     local name = self.netlist[pos].name
-    if _GATES[name] then
-      computed[pos] = {_GATES[name](pos,getInputLevels(pos),dt)}
+    local gate = _GATES[name] or (component[name] and component[name].sub and subCircuitGate)
+    if gate then
+      computed[pos] = {gate(pos,getInputLevels(pos),dt)}
     end
   end
 
@@ -1055,7 +1056,7 @@ end
 -- for a full report, after it opens or after an edit); returns the changes
 -- and the updated record.
 local LIVE_FIELDS = {"inputLevel", "outputLevel", "timer", "on", "held", "clk",
-  "memory", "roll", "pulse", "value", "decimal", "enabled", "func"}
+  "memory", "roll", "pulse", "value", "decimal", "enabled", "func", "frame"}
 
 function liveDiff(netlist, pins, sent)
   sent = sent or {parts = {}, pins = {}}
@@ -1132,4 +1133,10 @@ function pressControl(netlist, pins, pos, index)
     return false
   end
   return true
+end
+
+-- A gate's function by component name (sub-circuit tables run gates directly).
+function gateFunction(name)
+  if _GATES[name] then return _GATES[name] end
+  if component[name] and component[name].sub then return subCircuitGate end
 end

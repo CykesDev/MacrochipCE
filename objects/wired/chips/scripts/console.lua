@@ -123,6 +123,7 @@ function initialUpload()
     return
   elseif self.uploadingInitialData and not self.initialized then
     loadData(self.getInitialData:result())
+    registerSubCircuitParts(self.netlist)
     setOccupied()
     initBoard()
     self.mainOutputs = {}
@@ -197,7 +198,6 @@ function continueSubJob()
 end
 
 function ejectDatastick(alt, sub, reason, notes)
-  local item, desc
   local savedData = {
       circuitName = self.circuitName,
       netlist = self.netlist,
@@ -207,21 +207,13 @@ function ejectDatastick(alt, sub, reason, notes)
       updateDelta = self.updateDelta,
       restInterval = self.restInterval
     }
-  local details = circuitDetails(self.circuitName, nil, self.updateDelta, self.restInterval)
-  if sub then
-    item = "scdatastick"
-    savedData.subCircuit, savedData.sub = true, sub
-    desc = "A read-only Datastick holding a Macrochip sub-circuit with "
-      ..#sub.inputs..(#sub.inputs == 1 and " input" or " inputs").." and "
-      ..#sub.outputs..(#sub.outputs == 1 and " output." or " outputs.")..details
-  else
-    item = "vcdatastick"
-    -- why it is not a sub-circuit is said by the wizard and the log, not
-    -- here: the item tooltip has no room for it
-    desc = "A read-only Datastick designed to hold digital logic data for a Macrochip."..details
-  end
+  if sub then savedData.subCircuit, savedData.sub = true, sub end
+  -- a sub-circuit stick keeps only the name and the truth table
+  local item, parameters = datastickItem(savedData)
+  local desc = parameters.description
+  savedData = parameters.savedData
   pane.playSound("/sfx/objects/chest_small_open.ogg",0,0.4)
-  world.spawnItem(item,self.position,1,{ description = desc, savedData = savedData })
+  world.spawnItem(item,self.position,1,parameters)
   editorLog("eject", {item = item, reason = reason, notes = notes,
     inputs = sub and #sub.inputs or nil, outputs = sub and #sub.outputs or nil,
     rows = sub and #sub.rows / sub.width or nil})

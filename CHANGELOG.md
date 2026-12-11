@@ -148,6 +148,8 @@ Power states:
   editor shows always matches the chip in the world, at any update delta or
   rest interval. Edits still save the circuit to the chip, which keeps its
   own main inputs and queued input changes.
+  Laying or moving a wire now saves to the chip at once (the original
+  editor only saved wires with the next other edit or on closing).
 - In Power On, clicking a switch, switch bank or button in the editor sends
   the chip a small press message instead of saving the whole circuit, so
   nothing else in the circuit is touched and the live view never flickers.
@@ -159,7 +161,7 @@ Power states:
 Sub-circuits (phase 1, in progress):
 - Pressing E in the editor checks whether the circuit can be a sub-circuit:
   no memory, timing or loops. If it can, the editor ejects a Sub-Circuit
-  Datastick holding the circuit and its truth table (every combination of
+  Datastick holding its name and truth table (every combination of
   its inputs, up to 12 inputs and 12 outputs); otherwise a Circuit
   Datastick. The wizard says which stick came out and why (so does the log
   with verboseLog on).
@@ -172,11 +174,34 @@ Sub-circuits (phase 1, in progress):
   the Sub-Circuit Datasticks in the player's inventory (blank or damaged
   sticks are skipped) by circuit name, with
   their pin counts. The list updates about once a second, so a stick just
-  ejected appears without reopening the editor. Placing them comes next.
+  ejected appears without reopening the editor.
+- Picking a sub-circuit from the list places it like a component: a block
+  sized to its pins and name, drawn in the chosen icon style from new tile
+  art, rotatable with Page Up / Page Down (the pins move with it). Blocks with
+  up to 5 pins a side have an inner panel wired to each pin and a space
+  between pins; bigger blocks have a pin on every row. Each block keeps its
+  own copy of the truth table and gives its outputs in one evaluation.
+  Sub-circuits can be used inside circuits that are themselves saved as
+  sub-circuits.
 - The small and medium editor windows are taller, to fit the new button:
   small is 400 x 290 (was 400 x 250) and medium 500 x 370 (was 500 x 350).
   Large stays 600 x 450 so it still fits a 1080p screen. Chips saved at the
   old sizes open at the new ones.
+- Macrochip CE Workstation: a second slot, Mount Data, takes Datasticks;
+  Insert Chip now takes only chips. Upload stores the circuit of whichever
+  slot is filled (with both filled, Upload waits until one is removed).
+  Sub-circuits are stored as truth tables, shown with their pin counts and
+  their own marker, and can be renamed and deleted like any circuit.
+- Datasticks are read-only, as intended by the original mod: the workstation
+  never writes or erases one. Download writes the selected circuit to the
+  inserted chip(s); for a sub-circuit, or with no chip inserted, it ejects a
+  new Datastick of the circuit instead (Datasticks cost nothing). The new
+  Write To button copies a mounted Circuit Datastick straight onto the chip,
+  without storing it first. Sub-circuits are never written to a chip, they
+  are placed in the editor. Erase works on chips only. The help line says
+  what the slots hold and what is missing.
+- The workstation now keeps a chip it has written or erased, so reopening
+  the window no longer shows the chip as it was before.
 
 Interface:
 - New "IC blocks" component icon style (printed chips), alongside the default
@@ -186,6 +211,8 @@ Interface:
 - Macrochips and Datasticks have their own wider, taller item tooltip with
   circuit-themed art, so long circuit names and the timing lines fit.
 - New Sub-Circuit Datastick item; the Circuit Datastick is redrawn.
+- Macrochips and Datasticks show a proper description panel in crafting
+  windows (it crashed the game, as only the hover tooltip layout existed).
 - Circuits always have a name: a chip saved without one, or whose name is
   cleared in the editor, gets a new random name.
 

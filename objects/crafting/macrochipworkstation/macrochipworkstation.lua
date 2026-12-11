@@ -15,6 +15,7 @@ function setData(_,_,data)
   object.setConfigParameter("savedData",storage.savedData)
 end
 
-function saveItem(_,_,item)
-  object.setConfigParameter("item",item)
+-- slot is "item" (Insert Chip) or "stick" (Mount Data)
+function saveItem(_,_,item,slot)
+  object.setConfigParameter(slot == "stick" and "stick" or "item",item)
 end
