@@ -133,7 +133,7 @@ function initialUpload()
       editorLog("missingparts", {removed = list})
       saveData()
       self.hint = {text = wrapHint("^orange;"..#removed.." unknown component"..(#removed == 1 and "" or "s")
-        .." removed:^white; "..list..". The chip stays off until you switch it on.", 40), timer = 0, hold = 6}
+        .." removed:^white; "..list..". The chip stays off until you switch it on.", 40), timer = 0, hold = 6, always = true}
     end
     setOccupied()
     initBoard()

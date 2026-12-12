@@ -1053,7 +1053,8 @@ function drawBoard()
   hobo.drawText(table.concat({"^shadow;pos: ",board_x,",",board_y}),self.pane.width-10,7,"right","top",6,"white")
 
   -- Macrochip Wizard!
-  if self.defaults.wizard and self.hint.text and self.hint.timer > 0.5 then
+  -- (an important note, such as removed parts, shows even with the Wizard off)
+  if (self.defaults.wizard or self.hint.always) and self.hint.text and self.hint.timer > 0.5 then
     if self.hint.timer > 0.5 and not self.hint.chat then
       pane.playSound("/sfx/interface/aichatter2.ogg",5,1)
       self.hint.chat = true
