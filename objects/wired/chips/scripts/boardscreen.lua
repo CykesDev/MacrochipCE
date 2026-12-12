@@ -695,10 +695,10 @@ function initComponentMenu()
     { name = "switch",text = "Switch",image = "switch.png",offset = {135,176} },
     { name = "button",text = "Button",image = "button.png",offset = {133,156} },
     -- Tristate Buffers
-    { name = "3statebufferhigh",text = "3-State Buffer (hi)",image = "3statebufferhigh.png:default.0",offset = {160,176} },
-    { name = "3statebufferhighinverting",text = "3-State Buffer (hi-inv)",image = "3statebufferhighinverting.png:default.0",offset = {180,176} },
-    { name = "3statebufferlow",text = "3-State Buffer (low)",image = "3statebufferlow.png:default.0",offset = {160,156} },
-    { name = "3statebufferlowinverting",text = "3-State Buffer (low-inv)",image = "3statebufferlowinverting.png:default.0",offset = {180,156} },
+    { name = "3statebufferhigh",text = "3-State Buffer (hi)",image = "3statebufferhigh.png",offset = {160,176} },
+    { name = "3statebufferhighinverting",text = "3-State Buffer (hi-inv)",image = "3statebufferhighinverting.png",offset = {180,176} },
+    { name = "3statebufferlow",text = "3-State Buffer (low)",image = "3statebufferlow.png",offset = {160,156} },
+    { name = "3statebufferlowinverting",text = "3-State Buffer (low-inv)",image = "3statebufferlowinverting.png",offset = {180,156} },
     -- Timers
     { name = "delay",text = "Delay",image = "delay.png:default.0",offset = {206,180} ,hoverOffset = {0,2.5}},
     { name = "timer",text = "Timer",image = "timer.png:0",offset = {206,163} },
@@ -816,10 +816,11 @@ function drawBoard()
 
   if SUI.focus == "" then
     if self.action == "component" or self.action == "moving" then        -- component cursor needed:
-      local name,ori = self.selectedComponent,self.ori                   -- if placing new component
+      local name,ori,mirror = self.selectedComponent,self.ori,self.mirror -- if placing new component
       if self.action == "moving" then                                    -- if moving old component
-        name,ori = self.moveComponent.data.name,self.moveComponent.ori
+        name,ori,mirror = self.moveComponent.data.name,self.moveComponent.ori,self.moveComponent.mirror
       end
+      local frame = partFrame(name,ori,mirror)
       local x,y,w,h = component[name]:area()
       local anchor = {component[name]:anchor()}
       if ori == 1 or ori == 3 then
@@ -832,11 +833,11 @@ function drawBoard()
       -- have style variants or orientations
       local style = self.defaults.iconstyle or (self.defaults.iec and 1 or 0)
       if style == 2 and component[name].printed then
-        image = table.concat({image,":printed.",ori or 0})
+        image = table.concat({image,":printed.",frame})
       elseif style == 1 and component[name].iec then
-        image = table.concat({image,":iec.",ori or 0})
+        image = table.concat({image,":iec.",frame})
       elseif component[name].ori or component[name].iec or component[name].printed then
-        image = table.concat({image,":default.",ori or 0})
+        image = table.concat({image,":default.",frame})
       end
       if name == "randomizer" then image = table.concat({self.dir,"components/randomizer.png:6.",ori}) end
       if name == "timer" or name == "switchbank" then image = image..":0" end
@@ -1317,6 +1318,7 @@ function drawComponents()
     local x,y = getXY(pos)
     local ax,ay,aw,ah = component[name]:area()
     local ori = component[name].ori and (self.netlist[pos].ori or 0)
+    local frame = ori and partFrame(name,ori,self.netlist[pos].mirror)
     if ori == 1 or ori == 3 then ax,ay,aw,ah = ay,ax,ah,aw end
 
     if rect.overlap({x+ax,y+ay,aw,ah},{math.ceil(self.offset.x*0.2),math.ceil(self.offset.y*0.2),self.pane.width*0.2,self.pane.height*0.2}) then
@@ -1326,22 +1328,22 @@ function drawComponents()
         if component[name].printed then
           image = image..(":printed")
           if ori then
-            image = table.concat({image,".",ori})
+            image = table.concat({image,".",frame})
           end
         elseif ori then
-          image = table.concat({image,":default.",ori})
+          image = table.concat({image,":default.",frame})
         end
       elseif (self.defaults.iconstyle == 1) then
         if component[name].iec then
           image = image..(":iec")
           if ori then
-            image = table.concat({image,".",ori})
+            image = table.concat({image,".",frame})
           end
         elseif ori then
-          image = table.concat({image,":default.",ori})
+          image = table.concat({image,":default.",frame})
         end
       elseif ori then
-        image = table.concat({image,":default."..ori})
+        image = table.concat({image,":default."..frame})
       end
       if ori == 1 or ori == 3 then anchor = {anchor[2],anchor[1]} end
       local imagePos = vec2.add({cx,cy},anchor)
@@ -1421,6 +1423,16 @@ function keyboardEvent.board(key,shift,caps,alt)
     end
     if self.action ~= "component" then action("component") end
     return
+  elseif key == "s" then
+    -- like C: selects the Sub-circuits tool and shows or hides its list
+    SUI.selectElement("subcircuitmode")
+    if self.action == "subcircuit" then
+      setSubCircuitMenu(not self.subMenuOpen)
+    else
+      action("subcircuit")
+      setSubCircuitMenu(true)
+    end
+    return
   elseif key == "w" and self.action ~= "wiring" then
     SUI.selectElement("wiringmode")
     action("wiring")
@@ -1457,11 +1469,34 @@ function keyboardEvent.board(key,shift,caps,alt)
     return
   end
 
-  -- rotate component
+  -- mirror component: Shift + Page Up flips top to bottom, Shift + Page
+  -- Down left to right (a top-to-bottom flip turned half way round)
+  if shift and (key == "pageup" or key == "pagedown") and (self.action == "component" or self.action == "moving") then
+    local placing = self.action == "component"
+    local name = placing and self.selectedComponent or self.moveComponent.data.name
+    if component[name].mirror then
+      if placing then
+        self.mirror = not self.mirror
+        if key == "pagedown" then self.ori = (self.ori + 2) % 4 end
+      else
+        self.moveComponent.mirror = not self.moveComponent.mirror
+        if key == "pagedown" then self.moveComponent.ori = (self.moveComponent.ori + 2) % 4 end
+      end
+      pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
+    else
+      pane.playSound("/sfx/interface/clickon_error.ogg",0,1)
+    end
+    return
+  end
+
+  -- rotate component (a mirrored part steps the other way, so Page Up still
+  -- turns it the same way on screen)
   if (key == "pageup" or key == "pagedown") and self.action == "component" then
     local sel = self.selectedComponent
     if component[sel].ori then
-      self.ori = math.wrap(self.ori+(key == "pageup" and -1 or 1),0,3)
+      local step = key == "pageup" and -1 or 1
+      if isMirrored(sel,self.mirror) then step = -step end
+      self.ori = math.wrap(self.ori+step,0,3)
       pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
     elseif sel == "hexdisplay" or sel == "bcddisplay" then
       self.selectedComponent = sel == "hexdisplay" and "bcddisplay" or "hexdisplay"
@@ -1476,7 +1511,9 @@ function keyboardEvent.board(key,shift,caps,alt)
     return
   elseif (key == "pageup" or key == "pagedown") and self.action == "moving" then
     if self.moveComponent.ori then
-      self.moveComponent.ori = math.wrap(self.moveComponent.ori+(key == "pageup" and -1 or 1),0,3)
+      local step = key == "pageup" and -1 or 1
+      if isMirrored(self.moveComponent.data.name,self.moveComponent.mirror) then step = -step end
+      self.moveComponent.ori = math.wrap(self.moveComponent.ori+step,0,3)
     end
     return
   end
@@ -1678,6 +1715,7 @@ function mouse.clickEvent.board(position,button,buttonDown)
           end
         end
         if self.ori > 0 and not component[SUI.focus].ori then self.ori = 0 end
+        if not component[SUI.focus].mirror then self.mirror = false end
         return
       elseif SUI.focus == "placemode" then
         if SUI.screen["board"].element.componentmenu.visible then
@@ -2079,10 +2117,6 @@ function inspectComponent(occupied,change,alt)
     self.netlist[occupied.pos].name = comp[math.wrap(current+(change and -1 or 1),1,6)]
     pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
     saveData()
-  elseif sel == "toggleflipflop" or sel == "invtoggleflipflop" then
-    self.netlist[occupied.pos].name = sel == "toggleflipflop" and "invtoggleflipflop" or "toggleflipflop"
-    pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
-    saveData()
   elseif sel == "not" or sel == "buffer" then
     self.netlist[occupied.pos].name = sel == "not" and "buffer" or "not"
     pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
@@ -2190,13 +2224,14 @@ function placeComponent(x,y)
   if name == "not" then wizardHint("Notjoke") end
 
   newComponent.name = name
-  newComponent.inputPins,newComponent.outputPins = setComponentPins(name,ori,pos,true)
+  newComponent.inputPins,newComponent.outputPins = setComponentPins(name,ori,pos,true,self.mirror)
 
   self.netlist[pos] = newComponent
   self.occupied[pos] = {x+ax,y+ay,aw,ah}
 
   -- extra component data
   if component[name].ori then self.netlist[pos].ori = self.ori end
+  if isMirrored(name,self.mirror) then self.netlist[pos].mirror = true end
   if comp.sub and self.selectedSub then
     -- the block keeps its own copy of the table, so it works without the stick
     self.netlist[pos].sub = SUI.table.deepcopy(self.selectedSub.sub)
@@ -2258,6 +2293,8 @@ function liftComponent(x,y)
     self.moveComponent.data = self.netlist[occupied.pos]
     self.moveComponent.ori = component[occupied.byName].ori and (self.netlist[occupied.pos].ori or 0)
     self.moveComponent.oldOri = self.moveComponent.ori
+    self.moveComponent.mirror = self.netlist[occupied.pos].mirror == true
+    self.moveComponent.oldMirror = self.moveComponent.mirror
     if self.ori > 0 and not component[occupied.byName].ori then self.ori = 0 end
     action("moving")
     pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
@@ -2289,7 +2326,8 @@ function reinsertComponent(x,y)
     return
   end
 
-  if pos == self.moveComponent.pos and self.moveComponent.ori == self.moveComponent.oldOri then -- component hasn't been moved!
+  if pos == self.moveComponent.pos and self.moveComponent.ori == self.moveComponent.oldOri
+    and self.moveComponent.mirror == self.moveComponent.oldMirror then -- component hasn't been moved!
     pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
     action("move")
     return
@@ -2297,7 +2335,8 @@ function reinsertComponent(x,y)
 
   self.netlist[pos] = self.moveComponent.data
   if component[name].ori then self.netlist[pos].ori = ori end
-  self.netlist[pos].inputPins,self.netlist[pos].outputPins = movePins(name,self.netlist[pos].ori,pos)
+  self.netlist[pos].mirror = isMirrored(name,self.moveComponent.mirror) or nil
+  self.netlist[pos].inputPins,self.netlist[pos].outputPins = movePins(name,self.netlist[pos].ori,pos,self.netlist[pos].mirror)
   if self.moveComponent.pos ~= pos then
     self.netlist[self.moveComponent.pos] = nil
     self.occupied[self.moveComponent.pos] = nil
@@ -2308,6 +2347,39 @@ function reinsertComponent(x,y)
   saveData()
   pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
   action("move")
+end
+
+-- Removes the parts the mod no longer has (see unknownParts in
+-- circuitinfo.lua) with all their wires, as the Delete tool would, so no
+-- wire is left with a loose end. Returns the names removed.
+function removeUnknownParts()
+  local names = unknownParts(self.netlist)
+  if #names == 0 then return names end
+  local removed = {}
+  for pos, part in pairs(self.netlist) do
+    if not component[part.name] then removed[#removed + 1] = part end
+  end
+  -- out of the netlist first: the wire clean-up recalculates the pins of
+  -- every part still in it
+  for pos, part in pairs(self.netlist) do
+    if not component[part.name] then
+      self.netlist[pos] = nil
+      if self.occupied then self.occupied[pos] = nil end
+    end
+  end
+  for _, part in ipairs(removed) do
+    for _, pin in ipairs(part.inputPins or {}) do
+      if self.pins[pin] then deleteInput(pin) end
+    end
+    for _, pin in ipairs(part.outputPins or {}) do
+      if self.pins[pin] then deleteOutput(pin) end
+    end
+    for _, pin in ipairs(part.inputPins or {}) do self.pins[pin] = nil end
+    for _, pin in ipairs(part.outputPins or {}) do self.pins[pin] = nil end
+  end
+  setPins()
+  setWiring()
+  return names
 end
 
 function deleteComponent(x,y)
@@ -2778,7 +2850,7 @@ function subCircuitMenuClick()
       self.selectedSub = entry
       local shape = subShape(entry.sub, subNameCells(entry.name))
       self.selectedComponent = registerSubCircuitType(shape)
-      self.ori = 0
+      self.ori, self.mirror = 0, false
       action("component")
       pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
       editorLog("subcircuit", {result = "selected", name = entry.name, inputs = #entry.sub.inputs, outputs = #entry.sub.outputs,

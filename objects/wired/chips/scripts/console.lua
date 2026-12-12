@@ -107,7 +107,7 @@ function update(dt)
     if not self.hint.timer then self.hint.timer = 0 end
     self.hint.timer = self.hint.timer + dt
     if self.hint.chat and self.hint.timer < 0.5 then self.hint.chat = nil end
-    if self.hint.timer > (self.hint.text:len()/30)+1 then self.hint = {} end
+    if self.hint.timer > (self.hint.text:len()/30)+1+(self.hint.hold or 0) then self.hint = {} end
   end
 
   keyboard.repeatKey(dt)
@@ -124,6 +124,17 @@ function initialUpload()
   elseif self.uploadingInitialData and not self.initialized then
     loadData(self.getInitialData:result())
     registerSubCircuitParts(self.netlist)
+    -- parts the mod no longer has go, with their wires; the chip stays off
+    -- until it is switched back on
+    local removed = removeUnknownParts()
+    if #removed > 0 then
+      local list = table.concat(removed, ", ")
+      sb.logWarn("[MCE] Editor removed %s unknown part(s): %s", #removed, list)
+      editorLog("missingparts", {removed = list})
+      saveData()
+      self.hint = {text = wrapHint("^orange;"..#removed.." unknown component"..(#removed == 1 and "" or "s")
+        .." removed:^white; "..list..". The chip stays off until you switch it on.", 40), timer = 0, hold = 6}
+    end
     setOccupied()
     initBoard()
     self.mainOutputs = {}

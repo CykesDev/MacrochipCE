@@ -1,9 +1,11 @@
 {
   "frameGrid" : {
     "size" : [35, 35],
-    "dimensions" : [4, 1],
+    "dimensions" : [8, 3],
     "names" : [
-      [ "default.0", "default.1", "default.2", "default.3" ]
+      [ "default.0", "default.1", "default.2", "default.3", "default.4", "default.5", "default.6", "default.7" ],
+      [ "iec.0", "iec.1", "iec.2", "iec.3", "iec.4", "iec.5", "iec.6", "iec.7" ],
+      [ "printed.0", "printed.1", "printed.2", "printed.3", "printed.4", "printed.5", "printed.6", "printed.7" ]
     ]
   }
 }

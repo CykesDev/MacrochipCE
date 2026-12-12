@@ -151,6 +151,15 @@ function init()
   self.netlist = storage.netlist
   -- a chip paused by an editor that is gone resumes; Power Off stays
   storage.power = storage.power == "off" and "off" or "on"
+  -- a circuit holding parts the mod no longer has cannot run: the chip
+  -- powers off until the editor removes them
+  local missing = unknownParts(storage.netlist)
+  if #missing > 0 then
+    storage.power = "off"
+    sb.logWarn("[MCE] Macrochip %s (%s): unknown parts, powered off until the editor removes them: %s",
+      self.pos, storage.circuitName, table.concat(missing, ", "))
+    chipLog("missingparts", {parts = table.concat(missing, ",")})
+  end
 
   -- data management
   message.setHandler("saveData", function(_,_,data)
@@ -336,6 +345,11 @@ function setPower(power, data, cause)
   if not (power == "on" or power == "pause" or power == "off") then
     chipLog("power", {result = "rejected: unknown state", to = tostring(power), cause = cause})
     return
+  end
+  if power ~= "off" and #unknownParts(storage.netlist) > 0 then
+    -- parts the mod no longer has: the editor must remove them first
+    chipLog("power", {result = "rejected: unknown parts", to = power, cause = cause})
+    return uploadData(false)
   end
   local old = storage.power
   storage.power = power

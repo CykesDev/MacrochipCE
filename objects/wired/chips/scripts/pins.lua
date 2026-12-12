@@ -6,7 +6,7 @@ function setPins(setNew)
     local comp = self.netlist[pos]
     self.netlist[pos].inputPos,self.netlist[pos].outputPos = nil,nil
     self.netlist[pos].inputConnection,self.netlist[pos].outputConnection = nil,nil
-    comp.inputPins, comp.outputPins = setComponentPins(comp.name,comp.ori or 0,pos,setNew)
+    comp.inputPins, comp.outputPins = setComponentPins(comp.name,comp.ori or 0,pos,setNew,comp.mirror)
   end
   if self.wireData then sb.logInfo("Translating WireData...") translateWireData() end
   if setNew then setWiring() end
@@ -38,8 +38,28 @@ function setWiring()
   end)
 end
 
-function setComponentPins(name,ori,pos,setNew)
+-- Mirroring (Shift + Page Up / Page Down) flips a part top to bottom as it
+-- is shown, after its rotation; its art is frame ori + 4 of its sheet. Only
+-- parts with mirrored art (mirror = true in components.lua) mirror. A
+-- mirrored part keeps the cells it covers: its pins flip within them.
+function isMirrored(name,mirror)
+  return mirror == true and component[name] ~= nil and component[name].mirror == true
+end
+
+function partFrame(name,ori,mirror)
+  return (ori or 0) + (isMirrored(name,mirror) and 4 or 0)
+end
+
+-- the pin row a mirrored part puts a pin on (rotated area flipped in place)
+local function mirrorRow(comp,ori,ny)
+  local ax,ay,aw,ah = comp.area()
+  if ori == 1 or ori == 3 then ay,ah = ax,aw end
+  return 2*ay + ah - ny
+end
+
+function setComponentPins(name,ori,pos,setNew,mirror)
   local comp = component[name]
+  local flip = isMirrored(name,mirror)
   local cx,cy = getXY(pos)
   local inputPins,outputPins = {},{}
   for node in ipairs(comp.inputPosition) do
@@ -50,6 +70,7 @@ function setComponentPins(name,ori,pos,setNew)
         nx,ny = nx + comp.ori[ori][1],ny + comp.ori[ori][2]
       end
     end
+    if flip then ny = mirrorRow(comp,ori,ny) end
     local npos = table.concat({cx+nx,",",cy+ny})
     inputPins[#inputPins+1] = npos
     if setNew then
@@ -64,6 +85,7 @@ function setComponentPins(name,ori,pos,setNew)
         nx,ny = nx + comp.ori[ori][1],ny + comp.ori[ori][2]
       end
     end
+    if flip then ny = mirrorRow(comp,ori,ny) end
     local npos = table.concat({cx+nx,",",cy+ny})
     outputPins[#outputPins+1] = npos
     local level = false

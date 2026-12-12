@@ -330,10 +330,10 @@ end
 
 -- Move pins
 
-function movePins(name,ori,pos)
+function movePins(name,ori,pos,mirror)
   local oldInputPins = self.moveComponent.data.inputPins
   local oldOutputPins = self.moveComponent.data.outputPins
-  local newInputPins,newOutputPins = setComponentPins(name,ori,pos)
+  local newInputPins,newOutputPins = setComponentPins(name,ori,pos,nil,mirror)
 
   local newPins = {}
 

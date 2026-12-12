@@ -115,11 +115,6 @@ local _GATES = {
     if levels[1] and not clk and levels[2] then Q = not Q end
     return {Q,not Q},levels[2]
   end,
-  ["invtoggleflipflop"] = function(pos,levels)
-    local Q,clk = self.netlist[pos].outputLevel[1],self.netlist[pos].clk
-    if not levels[1] and not clk and levels[2] then Q = not Q end
-    return {Q,not Q},levels[2]
-  end,
   ["srlatch"] = function(pos,levels)
     local Q = self.netlist[pos].outputLevel[1] or levels[1]
     if levels[2] then Q = false end

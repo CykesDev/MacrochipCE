@@ -57,6 +57,20 @@ function timingValues(delta, rest)
     shade(rest < defaultRest)..formatRest(rest, true).."^white;"
 end
 
+-- The parts of a circuit the mod no longer has (a removed component, such
+-- as the old Inverted T Flip-flop), as a sorted list of their names. Such a
+-- circuit cannot run: the chip stays off and the editor removes them. Call
+-- registerSubCircuitParts first, so sub-circuit blocks are known.
+function unknownParts(netlist)
+  local names = {}
+  if type(component) ~= "table" then return names end
+  for _, part in pairs(netlist or {}) do
+    if not component[part.name] then names[#names + 1] = tostring(part.name) end
+  end
+  table.sort(names)
+  return names
+end
+
 -- Whether saved circuit data is a sub-circuit rather than a full circuit.
 function isSubCircuit(savedData)
   return type(savedData) == "table" and savedData.subCircuit == true

@@ -427,6 +427,7 @@ tooltipData = {
       large = 3
   },
   ["placemode"] = { info = "C" },
+  ["subcircuitmode"] = { info = "S" },
   ["wiringmode"] = { info = "W" },
   ["movemode"] = { info = "M" },
   ["labelmode"] = { info = "L" },

@@ -211,6 +211,18 @@ Interface:
 - Macrochips and Datasticks have their own wider, taller item tooltip with
   circuit-themed art, so long circuit names and the timing lines fit.
 - New Sub-Circuit Datastick item; the Circuit Datastick is redrawn.
+- Mirroring: Shift + Page Up flips a part top to bottom and Shift + Page
+  Down left to right, while placing or moving it. Each mirrored part has its
+  own art (columns 5 to 8 of its sheet); a mirrored part keeps the cells it
+  covers, and Page Up / Page Down still turn it the same way on screen. The
+  four 3-state buffers mirror first, and gain IEC and Printed styles.
+  Gates, the Delay, Countdown Timer and Indicator are symmetric and don't
+  mirror.
+- The Inverted T Flip-flop is removed: mirror a T Flip-flop instead, or add a
+  NOT gate in front of T for the old active-low behaviour.
+- Parts the mod no longer has: a chip loading a circuit that holds one
+  powers itself Off (and can't be switched on), and the editor removes them
+  with their wires, says which, and logs it. Nothing is changed silently.
 - Macrochips and Datasticks show a proper description panel in crafting
   windows (it crashed the game, as only the hover tooltip layout existed).
 - Circuits always have a name: a chip saved without one, or whose name is

@@ -183,7 +183,8 @@ component = {
                },
         inputPosition = {{-3,0},{0,-3}}, outputPosition = {{3,0}},
         inputName = {"A","C"}, outputName = {"Q"},
-        area = {-3,-3,6,6}, anchor = {-15,-15}, ori = 0
+        area = {-3,-3,6,6}, anchor = {-15,-15}, ori = 0,
+        iec = true, printed = true, mirror = true
       },
     ["3statebufferhighinverting"] = {
         data = {
@@ -191,7 +192,8 @@ component = {
                },
         inputPosition = {{-3,0},{0,-3}}, outputPosition = {{3,0}},
         inputName = {"A","C"}, outputName = {"Q"},
-        area = {-3,-3,6,6}, anchor = {-15,-15}, ori = 0
+        area = {-3,-3,6,6}, anchor = {-15,-15}, ori = 0,
+        iec = true, printed = true, mirror = true
       },
     ["3statebufferlow"] = {
         data = {
@@ -199,7 +201,8 @@ component = {
                },
         inputPosition = {{-3,0},{0,-3}}, outputPosition = {{3,0}},
         inputName = {"A","C"}, outputName = {"Q"},
-        area = {-3,-3,6,6}, anchor = {-15,-15}, ori = 0
+        area = {-3,-3,6,6}, anchor = {-15,-15}, ori = 0,
+        iec = true, printed = true, mirror = true
       },
     ["3statebufferlowinverting"] = {
         data = {
@@ -207,7 +210,8 @@ component = {
                },
         inputPosition = {{-3,0},{0,-3}}, outputPosition = {{3,0}},
         inputName = {"A","C"}, outputName = {"Q"},
-        area = {-3,-3,6,6}, anchor = {-15,-15}, ori = 0
+        area = {-3,-3,6,6}, anchor = {-15,-15}, ori = 0,
+        iec = true, printed = true, mirror = true
       },
     ["randomizer"] = {
         data = {
@@ -369,16 +373,6 @@ component = {
                },
         inputPosition = {{-4,1},{-4,-1}}, outputPosition = {{4,1},{4,-1}},
         inputName = {"S","R"}, outputName = {"Q","Q'"},
-        area = {-4,-2,8,4}, anchor = {-20,-20},
-        iec = true, ori = 0
-      },
-    ["invtoggleflipflop"] = {
-        data = {
-                 inputLevel = {false,false}, outputLevel = {false,true},
-                 clk = false
-               },
-        inputPosition = {{-4,1},{-4,-1}}, outputPosition = {{4,1},{4,-1}},
-        inputName = {"'T","C"}, outputName = {"Q","Q'"},
         area = {-4,-2,8,4}, anchor = {-20,-20},
         iec = true, ori = 0
       },
