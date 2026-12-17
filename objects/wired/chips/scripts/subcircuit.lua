@@ -28,7 +28,11 @@ for _, name in ipairs({"and", "or", "not", "nand", "nor", "xor", "xnor", "buffer
     "mux", "mux4to1", "demux", "demux1to4",
     "halfadder", "halfsubtractor", "fulladder", "fullsubtractor",
     "4to2encoder", "8to3encoder", "16to4encoder", "2to4decoder", "3to8decoder", "4to16decoder",
-    "4bitComparator", "4bitALU"}) do
+    "4bitComparator", "4bitALU",
+    "2to4splitter", "4to8splitter", "6to12splitter", "4to2combiner", "8to4combiner",
+    "12to6combiner", "4bitinterleaver", "8bitinterleaver", "12bitinterleaver", "4bitreverser",
+    "8bitreverser", "12bitreverser", "4bitunweaver", "8bitunweaver", "12bitunweaver",
+    "3bitparitygen", "7bitparitygen", "4bitparitycheck", "8bitparitycheck"}) do
   STATELESS[name] = true
 end
 local ENCODERS = {["4to2encoder"] = true, ["8to3encoder"] = true, ["16to4encoder"] = true}

@@ -246,6 +246,7 @@ function init()
     setPins(true)
   else
     self.pins = storage.pins
+    setPins(false)   -- gives parts saved before they gained pins (E, MR) those pins
     setWiring()
   end
   storage.pins, storage.wiring = self.pins, self.wiring

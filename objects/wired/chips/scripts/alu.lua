@@ -17,7 +17,7 @@
 --]]
 
 cnX = not ((p0 and g0) or (not cn and g0))
-cnY = not ((p1 and g1) or (p0 and g0 and g1) or (not cn and g0 and g1)
+cnY = not ((p1 and g1) or (p0 and g0 and g1) or (not cn and g0 and g1))
 cnZ = not ((p2 and g2) or (p1 and g1 and g2) or (p0 and g0 and g1 and g2) or (not cn and g0 and g1 and g2))
 
 

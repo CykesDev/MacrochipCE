@@ -65,7 +65,7 @@ tooltipData = {
       nodes = { inputs = {left = "R\nE\n\n", top ="P"}, outputs = {right = "Q"} }, nodeOffset = 8,
       desc = "A Timer alternates its output level at the chosen interval. See the Macrochip Manual for more information.",
       descOffset = 4,
-      manualPage = 10
+      manualPage = 11
     },
   ["dataflipflop"] = {
       name = "Data flip-flop", type = "Advanced Component", iec = true,
@@ -73,13 +73,13 @@ tooltipData = {
       nodes = { inputs = {left = "D\nC", top ="\n\nS", bottom = "R\n\n\n"}, outputs = {right = "Q\nQ'"} }, nodeOffset = 4,
       desc = "A Data flip-flop. See the Macrochip Manual for more information.",
       descOffset = 4,
-      manualPage = 12
+      manualPage = 14
     },
   ["toggleflipflop"] = {
       name = "Toggle flip-flop", type = "Advanced Component", iec = true,
       image = "toggleflipflop.png", imageOffset = 4,
       nodes = { inputs = {left = "T\nC"}, outputs = {right = "Q\nQ'"} }, nodeOffset = 4,
-      desc = "A Toggle flip-flop. See the Macrochip Manual for moreinformation.",
+      desc = "A Toggle flip-flop. See the Macrochip Manual for more information.",
       descOffset = 4,
       manualPage = 13
     },
@@ -87,9 +87,9 @@ tooltipData = {
       name = "JK flip-flop", type = "Advanced Component", iec = true,
       image = "jkflipflop.png", imageOffset = 12,
       nodes = { inputs = {left = "J\nC\nK", top ="\n\nS'", bottom = "R'\n\n\n"}, outputs = {right = "Q\n\nQ'"} }, nodeOffset = 12,
-      desc = "A Master-slave JK flip-flop. (Macrochip Manual info to be added.)",
+      desc = "A JK flip-flop. See the Macrochip Manual for more information.",
       descOffset = 18,
-      manualPage = 13
+      manualPage = 15
     },
   ["srlatch"] = {
       name = "SR Latch", type = "Advanced Component", iec = true,
@@ -118,7 +118,7 @@ tooltipData = {
       nodes = { inputs = {left = "A\nB\nC\nD", bottom = "S2 S1"}, outputs = {right = "Z"} }, nodeOffset = 8,
       desc = "A 4:1 Multiplexer. See the manual for more information.",
       descOffset = 25,
-      manualPage = 18
+      manualPage = 20
     },
   ["demux"] = {
       name = "1-to-2 Demultiplexer", type = "Advanced Component",
@@ -133,20 +133,27 @@ tooltipData = {
       nodes = { inputs = {left = "I", bottom = "S2 S1"}, outputs = {right = "O1\nO2\nO3\nO4"} }, nodeOffset = 8,
       desc = "A 1:4 Demultiplexer. See the manual for more information.",
       descOffset = 25,
-      manualPage = 19
+      manualPage = 21
     },
   ["delay"] = {
       name = "Delay", type = "Advanced Component",
       image = "delay.png",
       nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "A delay sends on to its ^#cc6464;Q^white; Output any changes recieved to its ^#6868c9;A^white; Input after the chosen interval has elapsed.",
-      manualPage = 11
+      manualPage = 12
     },
   ["edgedetector"] = {
-      name = "Edge Detector", type = "Advanced Component", iec = true,
+      name = "Edge Detector", type = "Advanced Component", iec = true, printed = true,
       image = "edgedetector.png",
       nodes = { inputs = {left = "C"}, outputs = {right = "R\nF"} },
-      desc = "When the ^#6868c9;C^white; input 'rises' to a high state or 'falls' to a low state, the edge detector will output a high signal for exactly one evaluation on the relevant ^#cc6464;R^white; or ^#cc6464;F^white; Output.",
+      desc = "When the ^#6868c9;C^white; input 'rises' to a high state or 'falls' to a low state, the edge detector will output a high signal for exactly one evaluation on the relevant ^#cc6464;R^white; or ^#cc6464;F^white; Output. ^green;Right click^white; while placing for the Edge Switch.",
+      descOffset = -8
+    },
+  ["edgeswitch"] = {
+      name = "Edge Switch", type = "Advanced Component", iec = true, printed = true,
+      image = "edgeswitch.png",
+      nodes = { inputs = {left = "C\nE\nCLR"}, outputs = {right = "Q\n\nQ'"} },
+      desc = "Flips its ^#cc6464;Q^white; and ^#cc6464;Q'^white; Outputs each time ^#6868c9;C^white; rises (R lit) or falls (F lit); ^green;right click^white; while placing to choose. If ^#6868c9;E^white; is wired and false, it holds its state. ^#6868c9;CLR^white; clears ^#cc6464;Q^white;.",
       descOffset = -8
     },
   ["countdowntimer"] = {
@@ -160,17 +167,17 @@ tooltipData = {
       name = "Half Adder", type = "Advanced Component", iec = true,
       image = "halfadder.png", imageOffset = -6,
       nodes = { inputs = {left = "A\nB"}, outputs = {right = "S\nC"} }, nodeOffset = -6,
-      desc = "A half adder adds the two single binary bits from its ^#6868c9;A^white; and ^#6868c9;B^white; Inputs, sending the result to the ^#cc6464;Sum (S)^white; Output and utilizing the ^#cc6464;Carry (C)^white; Output on an overflow.",
+      desc = "A half adder adds the two single binary bits from its ^#6868c9;A^white; and ^#6868c9;B^white; Inputs, sending the result to the ^#cc6464;Sum (S)^white; Output and utilizing the ^#cc6464;Carry (C)^white; Output on an overflow. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
       descOffset = -15,
-      manualPage = 14
+      manualPage = 16
     },
   ["halfsubtractor"] = {
       name = "Half Subtractor", type = "Advanced Component", iec = true,
       image = "halfsubtractor.png", imageOffset = 4,
       nodes = { inputs = {left = "X\nY"}, outputs = {right = "D\nB"} }, nodeOffset = 4,
-      desc = "A half subtractor is used to perform subtraction of two bits. See the Macrochip Manual for more information.",
+      desc = "A half subtractor is used to perform subtraction of two bits. See the Macrochip Manual for more information. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
       descOffset = 4,
-      manualPage = 16
+      manualPage = 18
     },
   ["fulladder"] = {
       name = "Full Adder", type = "Advanced Component", iec = true,
@@ -178,7 +185,7 @@ tooltipData = {
       nodes = { inputs = {left = "A\nB\nC-in"}, outputs = {right = "C-out\n\nS"} },
       desc = "A full adder adds binary bits and accounts for values carried in as well as out. See the Macrochip Manual for more details.",
       descOffset = -5,
-      manualPage = 15
+      manualPage = 17
     },
   ["fullsubtractor"] = {
       name = "Full Subtractor", type = "Advanced Component", iec = true,
@@ -186,7 +193,7 @@ tooltipData = {
       nodes = { inputs = {left = "X\nY\nB-in"}, outputs = {right = "D\n\nB-out"} }, nodeOffset = 4,
       desc = "A full subtractor is used to perform subtraction of three bits. See the Macrochip Manual for more information.",
       descOffset = 4,
-      manualPage = 17
+      manualPage = 19
     },
   ["3statebufferhigh"] = {
       name = "3-state Buffer (hi)", type = "Advanced Component",
@@ -329,7 +336,7 @@ tooltipData = {
       name = "16x4 Memory Chip", type = "Advanced Component", iec = true,
       image = "16x4memory.png", imageOffset = 5,
       nodes = { inputs = {left = "D4\nD3\nD2\nD1", bottom = "CS A4-A1 RW", boto = 23}, outputs = {right = "D4\nD3\nD2\nD1"} }, nodeOffset = 5,
-      desc = "A 16x4 Memory Chip. When its Chip Select ^#6868c9;CS^white; Input is high, it will either write to its ^#6868c9;A1-A4^white; Address the values of its ^#6868c9;D1-4^white; Data-in Inputs or read that address and send those stored values to its ^#cc6464;D1-4^white; Data-out Outputs for high and low states on its Read/Write ^#6868c9;RW^white; Input repectively.",
+      desc = "A 16x4 Memory Chip. When its Chip Select ^#6868c9;CS^white; Input is high, it will either write to its ^#6868c9;A1-A4^white; Address the values of its ^#6868c9;D1-4^white; Data-in Inputs or read that address and send those stored values to its ^#cc6464;D1-4^white; Data-out Outputs for high and low states on its Read/Write ^#6868c9;RW^white; Input respectively. If its Enable ^#6868c9;E^white; Input is wired and false, it holds its Outputs and writes nothing; Master Reset ^#6868c9;MR^white; wipes all 16 addresses.",
       descOffset = 15,
       large = 5
     },
@@ -338,18 +345,18 @@ tooltipData = {
       image = "4bitshiftreg.png", imageOffset = 23,
       nodes = { inputs = {right = "CLR", top = "      P1-P4\nCLK SLI ¦ SRI ", topo = 10, left = "S1\nS2"},
                 outputs = {bottom = "   Q1-Q4", boto = 18} }, nodeOffset = 23,
-      desc = "A 4-bit Shift Register. See the Manual for more info.",
+      desc = "A 4-bit Shift Register. If its Enable ^#6868c9;E^white; Input is wired and false, it holds its Outputs and ignores the Clock (Clear still works). See the Manual for more info.",
       descOffset = 26,
-      manualPage = 20
+      manualPage = 23
     },
   ["8bitshiftreg"] = {
       name = "8-bit Shift Register", type = "Advanced Component", iec = true,
       image = "8bitshiftreg.png", imageOffset = 23,
       nodes = { inputs = {right = "CLR", top = "     P1-P8\nCLK  SLI  ¦  SRI   ", topo = 10, left = "S1\nS2"},
                 outputs = {bottom = "   Q1-Q8", boto = 18} }, nodeOffset = 23,
-      desc = "An 8-bit Shift Register. See the Manual for more info.",
+      desc = "An 8-bit Shift Register. See the Manual for more info. If its Enable ^#6868c9;E^white; Input is wired and false, it holds its Outputs and ignores the Clock (Clear still works).",
       descOffset = 26,
-      manualPage = 20
+      manualPage = 23
     },
   ["2to4decoder"] = {
       name = "2-to-4 Decoder", type = "Advanced Component", iec = true,
@@ -379,7 +386,7 @@ tooltipData = {
       name = "4-to-2 Encoder", type = "Advanced Component", iec = true,
       image = "4to2encoder.png", imageOffset = 8,
       nodes = { inputs = {top = "D1 to D4", topo = 18}, outputs = {bottom = "Q1 Q2", boto = 15} }, nodeOffset = 6,
-      desc = "A 4-to-2 Priority Encoder. Takes the highest set Data ^#6868c9;D1-4^white; Input to determine the total binary value of its ^#cc6464;Q1-2^white; Outputs. If no Inputs are true, the Outputs remain unchanged.",
+      desc = "A 4-to-2 Priority Encoder. Takes the highest set Data ^#6868c9;D1-4^white; Input to determine the total binary value of its ^#cc6464;Q1-2^white; Outputs. If no Inputs are true, the Outputs remain unchanged. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
       descOffset = 12,
       large = 3
     },
@@ -387,7 +394,7 @@ tooltipData = {
       name = "8-to-3 Encoder", type = "Advanced Component", iec = true,
       image = "8to3encoder.png", imageOffset = 8,
       nodes = { inputs = {top = "D1 to D8", topo = 18}, outputs = {bottom = "  Q1 Q2 Q3", boto = 15} }, nodeOffset = 6,
-      desc = "A 8-to-3 Priority Encoder. Takes the highest set Data ^#6868c9;D1-8^white; Input to determine the total binary value of its ^#cc6464;Q1-3^white; Outputs. If no Inputs are true, the Outputs remain unchanged.",
+      desc = "A 8-to-3 Priority Encoder. Takes the highest set Data ^#6868c9;D1-8^white; Input to determine the total binary value of its ^#cc6464;Q1-3^white; Outputs. If no Inputs are true, the Outputs remain unchanged. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
       descOffset = 12,
       large = 3
     },
@@ -395,7 +402,7 @@ tooltipData = {
       name = "16-to-4 Encoder", type = "Advanced Component", iec = true,
       image = "16to4encoder.png", imageOffset = 8,
       nodes = { inputs = {top = "D1 to D16", topo = 18}, outputs = {bottom = "  Q1 to Q4", boto = 15} }, nodeOffset = 6,
-      desc = "A 16-to-4 Priority Encoder. Takes the highest set Data ^#6868c9;D1-16^white; Input to determine the total binary value of its ^#cc6464;Q1-4^white; Outputs. If no Inputs are true, the Outputs remain unchanged.",
+      desc = "A 16-to-4 Priority Encoder. Takes the highest set Data ^#6868c9;D1-16^white; Input to determine the total binary value of its ^#cc6464;Q1-4^white; Outputs. If no Inputs are true, the Outputs remain unchanged. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
       descOffset = 12,
       large = 3
     },
@@ -404,7 +411,7 @@ tooltipData = {
       image = "4bitsynccounter.png", imageOffset = 8,
       nodes = { inputs = { bottom = "Min/Max  D/Clk", boto = 15, left = "Set\nS4\nto\nS1" },
                 outputs = { top = "      B-out/C-out", topo = 18, right = "Q4\nto\nQ1" } }, nodeOffset = 6,
-      desc = "A 4-bit Synchronous Counter. When ^#6868c9;Clk^white; changes to high, adds or subtracts one to/from its outputs total binary value, subtracting if ^#6868c9;D^white; is high. Min/max and output initial state can also be set.",
+      desc = "A 4-bit Synchronous Counter. When ^#6868c9;Clk^white; changes to high, adds or subtracts one to/from its outputs total binary value, subtracting if ^#6868c9;D^white; is high. Min/max and output initial state can also be set. If its Enable ^#6868c9;E^white; Input is wired and false, the count is frozen; Master Reset ^#6868c9;MR^white; returns it to its minimum.",
       descOffset = 12,
       large = 3
     },
@@ -422,10 +429,162 @@ tooltipData = {
       image = "4bitComparator.png", imageOffset = 8,
       nodes = { inputs = { top = "B0-B3  A0-A3", topo = 17, left = "A>B\nA=B\nA<B" },
                 outputs = { bottom = "A<B A=B A>B", boto = 19 } }, nodeOffset = 8,
-      desc = "A 4-bit Magnitude Comparator. Compares the A and B nibble Inputs to determine which is higher or if they are equal. Can be cascaded to compare longer bit words.",
+      desc = "A 4-bit Magnitude Comparator. Compares the A and B nibble Inputs to determine which is higher or if they are equal. Can be cascaded to compare longer bit words. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
       descOffset = 15,
       large = 3
   },
+  ["2to4splitter"] = {
+      name = "2-to-4 Signal Bus Splitter", type = "Advanced Component", iec = true, printed = true,
+      image = "2to4splitter.png", imageOffset = 8,
+      nodes = { inputs = {bottom = "D1 to D2", boto = 10}, outputs = {top = "A1-A2  B1-B2", topo = 13} }, nodeOffset = 6,
+      desc = "Copies each Data ^#6868c9;D1-2^white; Input to two Outputs: ^#6868c9;D1^white; drives ^#cc6464;A1^white; and ^#cc6464;B1^white;, ^#6868c9;D2^white; drives ^#cc6464;A2^white; and ^#cc6464;B2^white;, and so on. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
+    },
+  ["4to8splitter"] = {
+      name = "4-to-8 Signal Bus Splitter", type = "Advanced Component", iec = true, printed = true,
+      image = "4to8splitter.png", imageOffset = 8,
+      nodes = { inputs = {bottom = "D1 to D4", boto = 10}, outputs = {top = "A1-A4  B1-B4", topo = 13} }, nodeOffset = 6,
+      desc = "Copies each Data ^#6868c9;D1-4^white; Input to two Outputs: ^#6868c9;D1^white; drives ^#cc6464;A1^white; and ^#cc6464;B1^white;, ^#6868c9;D2^white; drives ^#cc6464;A2^white; and ^#cc6464;B2^white;, and so on. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
+    },
+  ["6to12splitter"] = {
+      name = "6-to-12 Signal Bus Splitter", type = "Advanced Component", iec = true, printed = true,
+      image = "6to12splitter.png", imageOffset = 8,
+      nodes = { inputs = {bottom = "D1 to D6", boto = 10}, outputs = {top = "A1-A6  B1-B6", topo = 13} }, nodeOffset = 6,
+      desc = "Copies each Data ^#6868c9;D1-6^white; Input to two Outputs: ^#6868c9;D1^white; drives ^#cc6464;A1^white; and ^#cc6464;B1^white;, ^#6868c9;D2^white; drives ^#cc6464;A2^white; and ^#cc6464;B2^white;, and so on. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
+    },
+  ["4to2combiner"] = {
+      name = "4-to-2 Signal Bus Combiner", type = "Advanced Component", iec = true, printed = true,
+      image = "4to2combiner.png", imageOffset = 8,
+      nodes = { inputs = {bottom = "A1-A2  B1-B2", boto = 10}, outputs = {top = "Q1 to Q2", topo = 13} }, nodeOffset = 6,
+      desc = "ORs each pair of its ^#6868c9;A1-2^white; and ^#6868c9;B1-2^white; Inputs: ^#cc6464;Q1^white; is true if ^#6868c9;A1^white; or ^#6868c9;B1^white; is true, ^#cc6464;Q2^white; if ^#6868c9;A2^white; or ^#6868c9;B2^white; is, and so on. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
+    },
+  ["8to4combiner"] = {
+      name = "8-to-4 Signal Bus Combiner", type = "Advanced Component", iec = true, printed = true,
+      image = "8to4combiner.png", imageOffset = 8,
+      nodes = { inputs = {bottom = "A1-A4  B1-B4", boto = 10}, outputs = {top = "Q1 to Q4", topo = 13} }, nodeOffset = 6,
+      desc = "ORs each pair of its ^#6868c9;A1-4^white; and ^#6868c9;B1-4^white; Inputs: ^#cc6464;Q1^white; is true if ^#6868c9;A1^white; or ^#6868c9;B1^white; is true, ^#cc6464;Q2^white; if ^#6868c9;A2^white; or ^#6868c9;B2^white; is, and so on. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
+    },
+  ["12to6combiner"] = {
+      name = "12-to-6 Signal Bus Combiner", type = "Advanced Component", iec = true, printed = true,
+      image = "12to6combiner.png", imageOffset = 8,
+      nodes = { inputs = {bottom = "A1-A6  B1-B6", boto = 10}, outputs = {top = "Q1 to Q6", topo = 13} }, nodeOffset = 6,
+      desc = "ORs each pair of its ^#6868c9;A1-6^white; and ^#6868c9;B1-6^white; Inputs: ^#cc6464;Q1^white; is true if ^#6868c9;A1^white; or ^#6868c9;B1^white; is true, ^#cc6464;Q2^white; if ^#6868c9;A2^white; or ^#6868c9;B2^white; is, and so on. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
+    },
+  ["4bitinterleaver"] = {
+      name = "4-bit Signal Bus Interleaver", type = "Advanced Component", iec = true, printed = true,
+      image = "4bitinterleaver.png", imageOffset = 8,
+      nodes = { inputs = {bottom = "A1-A2  B1-B2", boto = 10, left = "M"}, outputs = {top = "Q1 to Q4", topo = 13} }, nodeOffset = 6,
+      desc = "Weaves its ^#6868c9;A1-2^white; and ^#6868c9;B1-2^white; Inputs together on ^#cc6464;Q1-4^white;. With Mode ^#6868c9;M^white; high or unwired the order is A1 B1 A2 B2..., with ^#6868c9;M^white; low it is B1 A1 B2 A2... An Unweaver set to the same Mode undoes it. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
+    },
+  ["8bitinterleaver"] = {
+      name = "8-bit Signal Bus Interleaver", type = "Advanced Component", iec = true, printed = true,
+      image = "8bitinterleaver.png", imageOffset = 8,
+      nodes = { inputs = {bottom = "A1-A4  B1-B4", boto = 10, left = "M"}, outputs = {top = "Q1 to Q8", topo = 13} }, nodeOffset = 6,
+      desc = "Weaves its ^#6868c9;A1-4^white; and ^#6868c9;B1-4^white; Inputs together on ^#cc6464;Q1-8^white;. With Mode ^#6868c9;M^white; high or unwired the order is A1 B1 A2 B2..., with ^#6868c9;M^white; low it is B1 A1 B2 A2... An Unweaver set to the same Mode undoes it. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
+    },
+  ["12bitinterleaver"] = {
+      name = "12-bit Signal Bus Interleaver", type = "Advanced Component", iec = true, printed = true,
+      image = "12bitinterleaver.png", imageOffset = 8,
+      nodes = { inputs = {bottom = "A1-A6  B1-B6", boto = 10, left = "M"}, outputs = {top = "Q1 to Q12", topo = 13} }, nodeOffset = 6,
+      desc = "Weaves its ^#6868c9;A1-6^white; and ^#6868c9;B1-6^white; Inputs together on ^#cc6464;Q1-12^white;. With Mode ^#6868c9;M^white; high or unwired the order is A1 B1 A2 B2..., with ^#6868c9;M^white; low it is B1 A1 B2 A2... An Unweaver set to the same Mode undoes it. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
+    },
+  ["4bitreverser"] = {
+      name = "4-bit Signal Bus Reverser", type = "Advanced Component", iec = true, printed = true,
+      image = "4bitreverser.png", imageOffset = 8,
+      nodes = { inputs = {bottom = "D1 to D4", boto = 10}, outputs = {top = "Q1 to Q4", topo = 13} }, nodeOffset = 6,
+      desc = "Sends its Data ^#6868c9;D1-4^white; Inputs out in reverse order: ^#cc6464;Q1^white; is ^#6868c9;D4^white;, ^#cc6464;Q4^white; is ^#6868c9;D1^white;. A second Reverser puts them back. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
+    },
+  ["8bitreverser"] = {
+      name = "8-bit Signal Bus Reverser", type = "Advanced Component", iec = true, printed = true,
+      image = "8bitreverser.png", imageOffset = 8,
+      nodes = { inputs = {bottom = "D1 to D8", boto = 10}, outputs = {top = "Q1 to Q8", topo = 13} }, nodeOffset = 6,
+      desc = "Sends its Data ^#6868c9;D1-8^white; Inputs out in reverse order: ^#cc6464;Q1^white; is ^#6868c9;D8^white;, ^#cc6464;Q8^white; is ^#6868c9;D1^white;. A second Reverser puts them back. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
+    },
+  ["12bitreverser"] = {
+      name = "12-bit Signal Bus Reverser", type = "Advanced Component", iec = true, printed = true,
+      image = "12bitreverser.png", imageOffset = 8,
+      nodes = { inputs = {bottom = "D1 to D12", boto = 10}, outputs = {top = "Q1 to Q12", topo = 13} }, nodeOffset = 6,
+      desc = "Sends its Data ^#6868c9;D1-12^white; Inputs out in reverse order: ^#cc6464;Q1^white; is ^#6868c9;D12^white;, ^#cc6464;Q12^white; is ^#6868c9;D1^white;. A second Reverser puts them back. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
+    },
+  ["4bitunweaver"] = {
+      name = "4-bit Signal Bus Unweaver", type = "Advanced Component", iec = true, printed = true,
+      image = "4bitunweaver.png", imageOffset = 8,
+      nodes = { inputs = {bottom = "D1 to D4", boto = 10, left = "M"}, outputs = {top = "A1-A2  B1-B2", topo = 13} }, nodeOffset = 6,
+      desc = "Separates woven Data ^#6868c9;D1-4^white; Inputs back onto ^#cc6464;A1-2^white; and ^#cc6464;B1-2^white;. With Mode ^#6868c9;M^white; high or unwired it reads A1 B1 A2 B2..., with ^#6868c9;M^white; low it reads B1 A1 B2 A2... It undoes an Interleaver set to the same Mode. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
+    },
+  ["8bitunweaver"] = {
+      name = "8-bit Signal Bus Unweaver", type = "Advanced Component", iec = true, printed = true,
+      image = "8bitunweaver.png", imageOffset = 8,
+      nodes = { inputs = {bottom = "D1 to D8", boto = 10, left = "M"}, outputs = {top = "A1-A4  B1-B4", topo = 13} }, nodeOffset = 6,
+      desc = "Separates woven Data ^#6868c9;D1-8^white; Inputs back onto ^#cc6464;A1-4^white; and ^#cc6464;B1-4^white;. With Mode ^#6868c9;M^white; high or unwired it reads A1 B1 A2 B2..., with ^#6868c9;M^white; low it reads B1 A1 B2 A2... It undoes an Interleaver set to the same Mode. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
+    },
+  ["12bitunweaver"] = {
+      name = "12-bit Signal Bus Unweaver", type = "Advanced Component", iec = true, printed = true,
+      image = "12bitunweaver.png", imageOffset = 8,
+      nodes = { inputs = {bottom = "D1 to D12", boto = 10, left = "M"}, outputs = {top = "A1-A6  B1-B6", topo = 13} }, nodeOffset = 6,
+      desc = "Separates woven Data ^#6868c9;D1-12^white; Inputs back onto ^#cc6464;A1-6^white; and ^#cc6464;B1-6^white;. With Mode ^#6868c9;M^white; high or unwired it reads A1 B1 A2 B2..., with ^#6868c9;M^white; low it reads B1 A1 B2 A2... It undoes an Interleaver set to the same Mode. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
+    },
+  ["3bitparitygen"] = {
+      name = "3-bit Parity Generator", type = "Advanced Component", iec = true, printed = true,
+      image = "3bitparitygen.png", imageOffset = 8,
+      nodes = { inputs = {left = "A\nB\nC"}, outputs = {right = "EP\n\nOP"} }, nodeOffset = 6,
+      desc = "Counts its ^#6868c9;A-C^white; Data Inputs. If an odd number are true, the Even Parity Bit ^#cc6464;EP^white; is true and the Odd Parity Bit ^#cc6464;OP^white; is false; if an even number (or none) are true, it is the other way round. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
+    },
+  ["7bitparitygen"] = {
+      name = "7-bit Parity Generator", type = "Advanced Component", iec = true, printed = true,
+      image = "7bitparitygen.png", imageOffset = 8,
+      nodes = { inputs = {bottom = "A to G", boto = 15}, outputs = {top = "EP      OP", topo = 18} }, nodeOffset = 6,
+      desc = "Counts its ^#6868c9;A-G^white; Data Inputs. If an odd number are true, the Even Parity Bit ^#cc6464;EP^white; is true and the Odd Parity Bit ^#cc6464;OP^white; is false; if an even number (or none) are true, it is the other way round. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
+    },
+  ["4bitparitycheck"] = {
+      name = "4-bit Parity Checker", type = "Advanced Component", iec = true, printed = true,
+      image = "4bitparitycheck.png", imageOffset = 8,
+      nodes = { inputs = {left = "A\nB\nC\nP"}, outputs = {right = "EPE\n\nOPE"} }, nodeOffset = 6,
+      desc = "Checks ^#6868c9;A-C^white; Data Inputs against the Parity ^#6868c9;P^white; Input. If an odd number of all its Inputs are true, the Even Parity Error ^#cc6464;EPE^white; Output is true and Odd Parity Error ^#cc6464;OPE^white; is false; if an even number (or none) are true, it is the other way round. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
+    },
+  ["8bitparitycheck"] = {
+      name = "8-bit Parity Checker", type = "Advanced Component", iec = true, printed = true,
+      image = "8bitparitycheck.png", imageOffset = 8,
+      nodes = { inputs = {bottom = "A to G  P", boto = 15}, outputs = {top = "EPE     OPE", topo = 18} }, nodeOffset = 6,
+      desc = "Checks ^#6868c9;A-G^white; Data Inputs against the Parity ^#6868c9;P^white; Input. If an odd number of all its Inputs are true, the Even Parity Error ^#cc6464;EPE^white; Output is true and Odd Parity Error ^#cc6464;OPE^white; is false; if an even number (or none) are true, it is the other way round. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
+    },
   ["placemode"] = { info = "C" },
   ["subcircuitmode"] = { info = "S" },
   ["wiringmode"] = { info = "W" },

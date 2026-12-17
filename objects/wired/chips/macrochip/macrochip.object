@@ -34,7 +34,7 @@
   },
   "animationPosition" : [-8, 0],  
   
-  "interactAction" : "ScriptConsole",
+  "interactAction" : "None",
   "interactData" : [],
   
   "scripts" : [ "/objects/wired/chips/scripts/macrochip.lua" ],

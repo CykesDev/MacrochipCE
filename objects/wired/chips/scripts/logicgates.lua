@@ -107,6 +107,8 @@ local _GATES = {
     -- levels = { Data,Clock,Set,Reset }
     local Q,clk = self.netlist[pos].outputLevel[1],self.netlist[pos].clk
     if levels[2] and not clk then Q = levels[1] end
+    -- Set and Reset both high: Q and Q' both high, as the manual describes
+    if levels[3] and levels[4] then return {true,true},levels[2] end
     if levels[4] then Q = false elseif levels[3] then Q = true end
     return {Q,not Q},levels[2]
   end,
@@ -162,16 +164,20 @@ local _GATES = {
   end,
 
   ["halfadder"] = function(pos,levels)
+    if not isEnabled(pos,levels,3) then return {false,false} end
     return {levels[1] ~= levels[2],levels[1] and levels[2]}
   end,
   ["halfsubtractor"] = function(pos,levels)
+    if not isEnabled(pos,levels,3) then return {false,false} end
     return {levels[1] ~= levels[2],not levels[1] and levels[2]}
   end,
   ["fulladder"] = function(pos,levels)
+    if not isEnabled(pos,levels,4) then return {false,false} end
     return {(levels[1] ~= levels[2]) ~= levels[3],
              levels[1] and levels[2] or levels[2] and levels[3] or levels[1] and levels[3]}
   end,
   ["fullsubtractor"] = function(pos,levels)
+    if not isEnabled(pos,levels,4) then return {false,false} end
     local D,B
     if levels[2]~=levels[3] then D = not levels[1] else D = levels[1] end
     if levels[1]==levels[2] and levels[3]==levels[1] then B = levels[1] else B = not levels[1] end
@@ -263,7 +269,7 @@ local _GATES = {
 
   ["4bitshiftreg"] = function(pos,levels,dt)
     -- levels[1] = Clock, levels[2] = Shift Left, levels[3]-[6] = P1-4,levels[7] = Shift Right,
-    -- levels[8]-[9] = S0/S1, levels[10] = Clear
+    -- levels[8]-[9] = S0/S1, levels[10] = Clear, levels[11] = Enable
     local clk,risingEdge = self.netlist[pos].clk
     local srOut = self.netlist[pos].outputLevel
     local outputs = {srOut[1],srOut[2],srOut[3],srOut[4]}
@@ -275,6 +281,10 @@ local _GATES = {
     elseif not levels[1] and clk then
       clk = false
     end
+    -- Enable off freezes the register: the clock is still tracked, so no
+    -- false edge fires when it comes back on, but nothing shifts or loads.
+    -- Clear still works, like Master Reset on other parts.
+    if not isEnabled(pos,levels,11) then risingEdge = false end
     if levels[8] and levels[9] and risingEdge then -- parallel mode
       outputs = {levels[3],levels[4],levels[5],levels[6]}
     elseif not levels[8] and levels[9] and risingEdge then
@@ -298,7 +308,10 @@ local _GATES = {
     elseif not levels[1] and clk and not (levels[12] and levels[13])then
       clk = false
     end
-    if levels[12] and levels[13] then -- parallel mode
+    -- Enable off freezes the register (Clear still works), as on the 4-bit
+    local enabled = isEnabled(pos,levels,15)
+    if not enabled then risingEdge = false end
+    if levels[12] and levels[13] and enabled then -- parallel mode
       outputs = {levels[3],levels[4],levels[5],levels[6],levels[7],levels[8],levels[9],levels[10]}
     elseif not levels[12] and levels[13] and risingEdge then
       outputs = {outputs[2],outputs[3],outputs[4],outputs[5],outputs[6],outputs[7],outputs[8],levels[11]}
@@ -309,15 +322,18 @@ local _GATES = {
   end,
 
   ["4to2encoder"] = function(pos,levels)
-    if not SUI.table.contains(levels,true) then return self.netlist[pos].outputLevel end
+    if not isEnabled(pos,levels,5) then return {false,false} end
+    if not anyHigh(levels,4) then return self.netlist[pos].outputLevel end
     return encoder(levels,4,2)
   end,
   ["8to3encoder"] = function(pos,levels)
-    if not SUI.table.contains(levels,true) then return self.netlist[pos].outputLevel end
+    if not isEnabled(pos,levels,9) then return {false,false,false} end
+    if not anyHigh(levels,8) then return self.netlist[pos].outputLevel end
     return encoder(levels,8,3)
   end,
   ["16to4encoder"] = function(pos,levels)
-    if not SUI.table.contains(levels,true) then return self.netlist[pos].outputLevel end
+    if not isEnabled(pos,levels,17) then return {false,false,false,false} end
+    if not anyHigh(levels,16) then return self.netlist[pos].outputLevel end
     return encoder(levels,16,4)
   end,
   ["2to4decoder"] = function(pos,levels)
@@ -407,10 +423,31 @@ local _GATES = {
     return {false,false},clk,0.05
   end,
 
+  ["edgeswitch"] = function(pos,levels)
+    -- levels[1] = C, levels[2] = Enable, levels[3] = Clear
+    local part = self.netlist[pos]
+    local last, c = part.clk, levels[1]
+    local q = part.outputLevel[1] == true
+    local edge = false
+    if last ~= nil then
+      if part.falling then edge = last and not c else edge = c and not last end
+    end
+    if levels[3] then
+      q = false                                -- Clear wins, E on or off
+    elseif edge and isEnabled(pos,levels,2) then
+      q = not q                                -- E off: the edge is ignored
+    end
+    return {q, not q}, c
+  end,
+
   ["16x4memory"] = function(pos,levels)
     -- levels[1],[2],[3],[4] = D4-D1 Input
     -- levels[5] = Chip Select,levels[6-9] = Address A4-A1,levels[10] = Read/Write
+    -- levels[11] = Enable, levels[12] = Master Reset
+    if levels[12] then return {false,false,false,false},nil,nil,true end -- wipe all 16 words
     if not levels[5] then return {false,false,false,false} end
+    -- Enable off freezes the chip: the outputs hold, nothing is written
+    if not isEnabled(pos,levels,11) then return self.netlist[pos].outputLevel end
     local address = (levels[6] and 8 or 0) + (levels[7] and 4 or 0) + (levels[8] and 2 or 0) + (levels[9] and 1 or 0) + 1
     if not levels[10] then
       return self.netlist[pos].memory[address]
@@ -437,6 +474,17 @@ local _GATES = {
     local min, max = self.netlist[pos].min, self.netlist[pos].max
     local outputs = self.netlist[pos].outputLevel
     local cout,bout = outputs[5],outputs[6]
+    -- Master Reset: back to the minimum count, whatever else is set
+    if levels[11] then
+      value = min
+      local q = bits(value+1,4)
+      return {q[1],q[2],q[3],q[4],false,false},levels[1],value,min,max
+    end
+    -- Enable off freezes the count, the limits and Set; the clock is still
+    -- tracked, so no false edge fires when it comes back on
+    if not isEnabled(pos,levels,10) then
+      return {outputs[1],outputs[2],outputs[3],outputs[4],cout,bout},levels[1],value,min,max
+    end
     if levels[8] and not levels[9] then
       -- min = 0 to 14/max-1
       min = (levels[4] and 8 or 0)+(levels[5] and 4 or 0)+(levels[6] and 2 or 0)+(levels[7] and 1 or 0)
@@ -517,6 +565,7 @@ local _GATES = {
   end,
 
   ["4bitComparator"] = function(pos,levels)
+    if not isEnabled(pos,levels,12) then return {false,false,false} end
     for c = 4,1,-1 do
       if levels[c] ~= levels[c+4] then
         return {levels[c],false,not levels[c]}
@@ -576,24 +625,87 @@ local _GATES = {
     return outputLevels,decimal
   end,
 
-  ["4bitCLA"] = function(pos,levels)  -- '74182' chip - unused
+  ["4bitCLA"] = function(pos,levels)  -- '74182' chip
+    -- Pairs with the 4-bit ALU, whose Generate (G) is high when its sum
+    -- carries out given a carry in, and Propagate (P) when it carries out
+    -- even without one; a group carries out when G and (P or carry in).
+    if not isEnabled(pos,levels,10) then return {false,false,false,false,false} end
     local Cn = levels[1]
     local P0,P1,P2,P3 = levels[2],levels[3],levels[4],levels[5]
     local G0,G1,G2,G3 = levels[6],levels[7],levels[8],levels[9]
-
-    local PG = not (P3 and P2 and P1 and P0)
-    local GG = not (G3 or P3 and G2 or P3 and P2 and G1 or P3 and P2 and P1 and G0)
-
-    local CnX = ((P0 and G0) or (Cn and G0))
-    local CnY = ((P1 and G1) or (P0 and G0 and G1) or (Cn and G0 and G1))
-    local CnZ = ((P2 and G2) or (P1 and G1 and G2) or (P0 and G0 and G1 and G2) or (Cn and G0 and G1 and G2))
-    
-    local Cnx = G0 and (P0 or Cn)
-    local CnY = G1 and (P1 or CnX)
-    local CnZ = G2 and (P2 or CnY)
+    local function chain(c)
+      local c1 = G0 and (P0 or c)
+      local c2 = G1 and (P1 or c1)
+      local c3 = G2 and (P2 or c2)
+      return c1,c2,c3,G3 and (P3 or c3)
+    end
+    local CnX,CnY,CnZ = chain(Cn)
+    -- group outputs, the same kind of signal for a second-level CLA:
+    -- GG as the ALU's G (carry out with a carry in), PG as its P (without)
+    local _,_,_,GG = chain(true)
+    local _,_,_,PG = chain(false)
     return {PG,GG,CnX,CnY,CnZ}
   end
 }
+
+-- Signal bus and parity chips. Data pins are numbered top to bottom in the
+-- component's default turn (see components.lua). E (always the last input)
+-- forces every output low when wired and off. M, the interleaver/unweaver
+-- mode, counts as high when unwired, like E: high pairs A before B
+-- (A1 B1 A2 B2 ...), low pairs B before A (B1 A1 B2 A2 ...).
+local function busPart(kind, n)
+  local outs = ({split = 2*n, combine = n, interleave = n, unweave = n, reverse = n,
+                 paritygen = 2, paritycheck = 2})[kind]
+  local ins = ({split = n, combine = 2*n, interleave = n, unweave = n, reverse = n,
+                paritygen = n, paritycheck = n})[kind]
+  local hasMode = kind == "interleave" or kind == "unweave"
+  local enable = ins + (hasMode and 2 or 1)
+  local half = math.floor(n/2)
+  return function(pos,levels)
+    local Q = {}
+    if not isEnabled(pos,levels,enable) then
+      for i = 1,outs do Q[i] = false end
+      return Q
+    end
+    local D = {}
+    for i = 1,ins do D[i] = levels[i] == true end
+    if kind == "split" then
+      for i = 1,n do Q[i] = D[i]; Q[n+i] = D[i] end
+    elseif kind == "combine" then
+      for i = 1,n do Q[i] = D[i] or D[n+i] end
+    elseif kind == "reverse" then
+      for i = 1,n do Q[i] = D[n+1-i] end
+    elseif kind == "interleave" then
+      local aFirst = isEnabled(pos,levels,ins+1)
+      for i = 1,half do
+        local A,B = D[i],D[half+i]
+        if aFirst then Q[2*i-1],Q[2*i] = A,B else Q[2*i-1],Q[2*i] = B,A end
+      end
+    elseif kind == "unweave" then
+      local aFirst = isEnabled(pos,levels,ins+1)
+      for i = 1,half do
+        local first,second = D[2*i-1],D[2*i]
+        if aFirst then Q[i],Q[half+i] = first,second else Q[i],Q[half+i] = second,first end
+      end
+    else -- parity: odd count of high inputs
+      local odd = false
+      for i = 1,ins do if D[i] then odd = not odd end end
+      Q[1],Q[2] = odd,not odd
+    end
+    return Q
+  end
+end
+
+for key, spec in pairs({
+    ["2to4splitter"] = {"split",2}, ["4to8splitter"] = {"split",4}, ["6to12splitter"] = {"split",6},
+    ["4to2combiner"] = {"combine",2}, ["8to4combiner"] = {"combine",4}, ["12to6combiner"] = {"combine",6},
+    ["4bitinterleaver"] = {"interleave",4}, ["8bitinterleaver"] = {"interleave",8}, ["12bitinterleaver"] = {"interleave",12},
+    ["4bitunweaver"] = {"unweave",4}, ["8bitunweaver"] = {"unweave",8}, ["12bitunweaver"] = {"unweave",12},
+    ["4bitreverser"] = {"reverse",4}, ["8bitreverser"] = {"reverse",8}, ["12bitreverser"] = {"reverse",12},
+    ["3bitparitygen"] = {"paritygen",3}, ["7bitparitygen"] = {"paritygen",7},
+    ["4bitparitycheck"] = {"paritycheck",4}, ["8bitparitycheck"] = {"paritycheck",8}}) do
+  _GATES[key] = busPart(spec[1], spec[2])
+end
 
 -- Converts a delay's old string queue (one character per tick, read at
 -- index) into pending changes, so a signal already in flight survives.
@@ -718,6 +830,16 @@ function netlistCalculation(dt, changes)
       elseif name == "edgedetector" then
         set("clk", v1); set("pulse", v2)
       elseif name == "16x4memory" then
+        if v3 then
+          for address = 1, 16 do
+            local word = part.memory[address]
+            if word[1] or word[2] or word[3] or word[4] then
+              changed, real = true, true
+              if changes then changes[#changes + 1] = {p = pos, c = name, f = "memory" .. address, o = word, v = {false, false, false, false}} end
+              part.memory[address] = {false, false, false, false}
+            end
+          end
+        end
         if v1 then
           if part.memory[v1] ~= v2 then
             changed, real = true, true
@@ -870,9 +992,27 @@ function getInputLevels(pos)
   return levels
 end
 
+-- True if the input is wired. A part saved before it gained an input (the
+-- Enable and Master Reset pins CE added) may have no pin for it yet; that
+-- input counts as unwired instead of stopping the chip.
 function isInputConnected(pos,node)
   local inputPin = self.netlist[pos].inputPins[node]
-  return next(self.pins[inputPin].connections.from)
+  local pin = inputPin and self.pins[inputPin]
+  if not (pin and pin.connections and pin.connections.from) then return false end
+  return next(pin.connections.from) ~= nil
+end
+
+-- An Enable input: unwired counts as enabled.
+function isEnabled(pos,levels,node)
+  return not (isInputConnected(pos,node) and not levels[node])
+end
+
+-- Is any of the first n levels high?
+function anyHigh(levels,n)
+  for i = 1,n do
+    if levels[i] then return true end
+  end
+  return false
 end
 
 function isOutputConnected(pos,node)
@@ -1026,6 +1166,8 @@ function coldStart(netlist, pins)
         part.timer = 0
       elseif name == "edgedetector" then
         part.pulse = 0.05                   -- no pulse running
+      elseif name == "edgeswitch" then
+        part.clk = nil                      -- no edge from the input already high at power-up
       elseif name == "button" then
         part.on, part.clk = false, 0
       elseif name == "buttonedge" then

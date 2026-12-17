@@ -4,12 +4,50 @@ function setPins(setNew)
   self.pins = setNew and {} or self.pins
   for pos in pairs(self.netlist) do
     local comp = self.netlist[pos]
+    local oldIn, oldOut = comp.inputPins, comp.outputPins
     self.netlist[pos].inputPos,self.netlist[pos].outputPos = nil,nil
     self.netlist[pos].inputConnection,self.netlist[pos].outputConnection = nil,nil
-    comp.inputPins, comp.outputPins = setComponentPins(comp.name,comp.ori or 0,pos,setNew,comp.mirror)
+    if component[comp.name] then
+      comp.inputPins, comp.outputPins = setComponentPins(comp.name,comp.ori or 0,pos,setNew,comp.mirror)
+      if not setNew then
+        addMissingPins(comp, comp.inputPins, oldIn, "input")
+        addMissingPins(comp, comp.outputPins, oldOut, "output")
+      end
+    end
   end
   if self.wireData then sb.logInfo("Translating WireData...") translateWireData() end
   if setNew then setWiring() end
+end
+
+-- Parts saved before CE gave them new pins (Enable, Master Reset) have no
+-- pin entry for those nodes. Add them, unwired. A pin whose spot changed
+-- (the 4-bit Shift Register's E moved) moves too, unless it is wired; a
+-- wired one stays where its wires are.
+function addMissingPins(part, list, old, kind)
+  local def = component[part.name].data
+  local levelKey = kind == "input" and "inputLevel" or "outputLevel"
+  local dir = kind == "input" and "from" or "to"
+  part[levelKey] = part[levelKey] or {}
+  for node, new in ipairs(list) do
+    local prev = old and old[node]
+    local prevPin = prev and prev ~= new and self.pins[prev]
+    if prevPin and prevPin.node == kind and prevPin.num == node
+        and prevPin.connections and next(prevPin.connections[dir] or {}) then
+      list[node] = prev
+    elseif not self.pins[new] then
+      if prevPin and prevPin.node == kind and prevPin.num == node then self.pins[prev] = nil end
+      local level = part[levelKey][node]
+      if level == nil then
+        level = def[levelKey] and def[levelKey][node] or false
+        part[levelKey][node] = level
+      end
+      if kind == "input" then
+        self.pins[new] = {node = "input", num = node, connections = {from = {}}, level = level, OC = {}}
+      else
+        self.pins[new] = {node = "output", num = node, connections = {to = {}}, level = level, IC = {}}
+      end
+    end
+  end
 end
 
 function setWiring()
@@ -46,8 +84,17 @@ function isMirrored(name,mirror)
   return mirror == true and component[name] ~= nil and component[name].mirror == true
 end
 
-function partFrame(name,ori,mirror)
-  return (ori or 0) + (isMirrored(name,mirror) and 4 or 0)
+function partFrame(name,ori,mirror,mode)
+  ori = ori or 0
+  local comp = component[name]
+  if comp and comp.modeFrames then
+    -- Columns 5-8 hold a second mode (the Edge Switch's Falling setting).
+    -- The art reads the same mirrored, so a mirrored part keeps its frame;
+    -- turned on its side, a top-to-bottom flip shows the opposite turn.
+    if isMirrored(name,mirror) and (ori == 1 or ori == 3) then ori = (ori + 2) % 4 end
+    return ori + (mode and 4 or 0)
+  end
+  return ori + (isMirrored(name,mirror) and 4 or 0)
 end
 
 -- the pin row a mirrored part puts a pin on (rotated area flipped in place)

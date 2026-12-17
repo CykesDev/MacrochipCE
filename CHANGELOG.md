@@ -25,6 +25,25 @@ Fixes:
   showed the default art).
 - Random circuit names can now use every character, and names made in quick
   succession no longer repeat.
+- Data flip-flop: with Set and Reset both high, Q and Q' are now both high, as
+  the manual describes (before, Reset won and Q' alone was high).
+- JK flip-flop: added its missing manual page (after the Data flip-flop).
+- 4-bit Carry Look-Ahead (not yet in the menu): its carry outputs are fixed
+  (a typo made it compute them twice, the second time wrongly), and it now
+  pairs with the 4-bit ALU directly. Four ALUs and a CLA add 16 bits, and
+  its PG and GG outputs feed a second CLA for 64; checked against ripple
+  carry over thousands of random sums.
+- Pressing [I] over a component in the menu now opens its own manual page;
+  most opened the page before it, and the shift registers opened the
+  Demux page.
+- Circuits saved before a part gained its Enable (E) or Master Reset (MR)
+  input no longer stop the Macrochip (opening one dropped you from the
+  world). The missing pins are added, unwired, when the chip loads, so E
+  counts as on and the circuit behaves as before; the 4-bit Shift
+  Register's E moves to its new spot unless it is already wired.
+- A Macrochip whose script has stopped no longer disconnects you when you
+  interact with it (its fallback interaction used a name Starbound 1.4.4 no
+  longer has).
 
 Performance:
 - Chips rest when idle. After a tick in which nothing in the circuit changes
@@ -220,6 +239,51 @@ Interface:
   mirror.
 - The Inverted T Flip-flop is removed: mirror a T Flip-flop instead, or add a
   NOT gate in front of T for the old active-low behaviour.
+- The 2-to-4 and 3-to-8 Decoders, the 4-to-2 and 8-to-3 Encoders, the
+  Full Adder, the Full Subtractor and the 4-bit Shift Register are redrawn in the sub-circuit tile style, mirror, and
+  have all three styles.
+- The 4-to-16 Decoder, 16-to-4 Encoder, Half Adder and Half Subtractor,
+  4-bit Comparator, 4-bit Sync. Counter, 8-bit Shift Register, 16x4 Memory,
+  Data, JK and T Flip-flops and the SR Latch join them: built from the new
+  circuit tile set, they mirror and have all three styles. Enable (E) pins
+  are drawn as green squares and Master Reset (MR / CLR) pins as orange
+  diamonds.
+- Tile-built parts are labelled with their name in the new circuit font, in
+  every style, turn and mirror. Labels read bottom to top on parts standing
+  on end and never mirror.
+- New signal bus parts, each with an Enable (E) input:
+  - Bus Splitters (2-to-4, 4-to-8, 6-to-12) copy every input to an A and a
+    B output.
+  - Bus Combiners (4-to-2, 8-to-4, 12-to-6) OR each A and B input pair.
+  - Bus Reversers (4, 8 and 12-bit) flip the order of a bus.
+  - Bus Interleavers and Unweavers (4, 8 and 12-bit) weave an A and a B bus
+    together and back. Their Mode (M) input, high or unwired, gives
+    A1 B1 A2 B2...; low gives B1 A1 B2 A2..., which moves every signal, so
+    repeated passes shuffle a bus (three passes reverse 8 bits).
+- New Parity Generators (3 and 7-bit) and Parity Checkers (4 and 8-bit, the
+  data bits plus a parity bit), each with even and odd outputs and an
+  Enable (E) input.
+- Enable inputs: complex parts gain an Enable (E) input, placed inside their
+  existing footprint so wires on existing circuits keep their pins. Unwired,
+  E counts as on, so existing circuits behave as before. As in real
+  hardware, E off sets a combinational part's outputs low and freezes a
+  stateful part: it keeps its state and ignores its inputs, though Clear
+  still works. So far: the 4-to-2, 8-to-3 and 16-to-4 Encoders, the Half
+  and Full Adders and Subtractors, the 4-bit Comparator, the 4-bit and
+  8-bit Shift Registers, the 4-bit Sync. Counter and the 16x4 Memory (the
+  Decoders already had one). On the 4-bit Shift Register, E moves to the
+  top edge beside CLR, matching the 8-bit one.
+- Master Reset inputs: the 4-bit Sync. Counter gains MR (back to its
+  minimum count) and the 16x4 Memory gains MR (wipes all 16 addresses).
+  Both work even while E is off. On the memory, CS low still switches the
+  chip off; E low instead freezes it with its outputs held.
+- New part: the Edge Switch. It flips its Q and Q' outputs each time its C
+  input rises, or each time it falls; the lit R or F on the part shows
+  which. Right click while placing an Edge Detector cycles to the Edge
+  Switch (Rising), then (Falling). E off holds its state; CLR clears Q and
+  holds it clear. An input already high when the chip powers on is not an
+  edge.
+- The Edge Detector is redrawn and gains the Printed style.
 - Parts the mod no longer has: a chip loading a circuit that holds one
   powers itself Off (and can't be switched on), and the editor removes them
   with their wires, says which, and logs it. Nothing is changed silently.
