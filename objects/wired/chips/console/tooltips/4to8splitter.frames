@@ -1,0 +1,7 @@
+{
+  "frameGrid" : {
+    "size" : [55, 25],
+    "dimensions" : [1, 3],
+    "names" : [ [ "default" ], [ "iec" ], [ "printed" ] ]
+  }
+}
