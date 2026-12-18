@@ -482,7 +482,10 @@ end
 function componentMenuImage(i)
   local item = self.compMenuItems[i]
   local image = "/objects/wired/chips/console/components/"..item.image
-  if i == 3 or i == 6 then image = "/objects/wired/chips/console/tooltips/"..item.image end
+  -- the multi-remote nodes show their tooltip picture in the menu
+  if item.name == "multiremoteinput" or item.name == "multiremoteoutput" then
+    image = "/objects/wired/chips/console/tooltips/"..item.image
+  end
   local comp = component[item.name]
   local style = self.defaults.iconstyle or (self.defaults.iec and 1 or 0)
   local variant
@@ -657,120 +660,119 @@ function initComponentMenu()
   SUI.addElement("componentmenu",{
     zLevel = 2,pos = {0,0},
     images = {{ png = self.dir.."components/compmenu.png",offset = {-1,-11},zLevel = 2 }},
-    texts = {{ text = "COMPONENTS",offset = {114,199},hAnchor = "mid",vAnchor = "bottom",size = 10,color = "white",shadow = "black",zLevel = 3 }},
-    mouseOver = {0,0,228 ,211},visible = false,
-    draggable = {7,15,self.pane.width-239,self.pane.height-218},offset = {57,self.pane.height-229}
+    texts = {{ text = "COMPONENTS",offset = {157,204},hAnchor = "mid",vAnchor = "bottom",size = 10,color = "white",shadow = "black",zLevel = 3 }},
+    mouseOver = {0,0,315,216},visible = false,
+    draggable = {7,15,self.pane.width-326,self.pane.height-223},offset = {57,self.pane.height-234}
   })
   local compItems = {
+    -- Positions come from the menu testbed (components/compmenu_testbed.png, the
+    -- menu at twice size): offset = frame left / 2 - 1, (454 - frame bottom) / 2 - 11.
     -- Inputs / Outputs
-    { name = "maininput",text = "Main Input",image = "maininputmenu.png",offset = {5,180} },
-    { name = "remoteinput",text = "Remote Input",image = "remoteinput.png",offset = {35,180} },
-    { name = "multiremoteinput",text = "Multi-Remote Input",image = "multiremoteinput.png",offset = {65,180} },
-    { name = "mainoutput",text = "Main Output",image = "mainoutputmenu.png",offset = {95,180} },
-    { name = "remoteoutput",text = "Remote Output",image = "remoteoutput.png",offset = {125,180}  },
-    { name = "multiremoteoutput",text = "Multi-Remote Output",image = "multiremoteoutput.png",offset = {155,180}  },
-    -- Logic Gates / Tristate Buffers
-    { name = "buffer",text = "BUFFER",image = "buffer.png",offset = {5,160},hoverOffset = {0,2.5} },
-    { name = "and",text = "AND gate",image = "and.png",offset = {30,160},hoverOffset = {0,2.5} },
-    { name = "or",text = "OR gate",image = "or.png",offset = {55,160},hoverOffset = {0,2.5} },
-    { name = "xor",text = "XOR gate",image = "xor.png",offset = {80,160},hoverOffset = {0,2.5} },
-    { name = "and3",text = "3-input AND gate",image = "and3.png",offset = {105,160} },
-    { name = "or3",text = "3-input OR gate",image = "or3.png",offset = {130,160} },
-    { name = "xor3",text = "3-input XOR gate",image = "xor3.png",offset = {155,160}},
-    { name = "3statebufferlow",text = "3-State Buffer (low)",image = "3statebufferlow.png",offset = {180,160} },
-    { name = "3statebufferhigh",text = "3-State Buffer (hi)",image = "3statebufferhigh.png",offset = {205,160} },
-    -- Inverted Logic Gates / Inverted Tristate Buffers
-    { name = "not",text = "NOT gate",image = "not.png",offset = {5,140},hoverOffset = {0,2.5} },
-    { name = "nand",text = "NAND gate",image = "nand.png",offset = {30,140},hoverOffset = {0,2.5} },
-    { name = "nor",text = "NOR gate",image = "nor.png",offset = {55,140},hoverOffset = {0,2.5} },
-    { name = "xnor",text = "XNOR gate",image = "xnor.png",offset = {80,140},hoverOffset = {0,2.5} },
-    { name = "nand3",text = "3-input NAND gate",image = "nand3.png",offset = {105,140} },
-    { name = "nor3",text = "3-input NOR gate",image = "nor3.png",offset = {130,140} },
-    { name = "xnor3",text = "3-input XNOR gate",image = "xnor3.png",offset = {155,140} },
-    { name = "3statebufferlowinverting",text = "3-State Buffer (low-inv)",image = "3statebufferlowinverting.png",offset = {180,140} },
-    { name = "3statebufferhighinverting",text = "3-State Buffer (hi-inv)",image = "3statebufferhighinverting.png",offset = {205,140} },
-
-    -- Randomizer
-    -- { name = "randomizer",text = "Randomizer",image = "randomizer.png:6.0",offset = {150,125} },
-    -- Hex display/LED
-    -- { name = "hexdisplay",text = "Hexidecimal Display",image = "hexdisplay.png",offset = {109,171} },
-    -- { name = "indicator",text = "Indicator LED",image = "indicator.png:default.0",offset = {110,160} },
-    -- Switch/Button
-    -- { name = "switch",text = "Switch",image = "switch.png",offset = {135,176} },
-    -- { name = "button",text = "Button",image = "_button_off.png",offset = {133,156} },
-    -- Timers
-    -- { name = "delay",text = "Delay",image = "delay.png:default.0",offset = {206,180} ,hoverOffset = {0,2.5}},
-    -- { name = "timer",text = "Timer",image = "timer.png:0",offset = {206,163} },
-    -- { name = "countdowntimer",text = "Countdown Timer",image = "countdowntimer.png:default.0",offset = {206,146},hoverOffset = {0,2.5} },
-    -- Edge Detector
-    -- { name = "edgedetector",text = "Edge Detector",image = "edgedetector.png",offset = {181,132} },
-    -- Adders
-    -- { name = "halfadder",text = "Half Adder",image = "halfadder.png",offset = {149,98},hoverOffset = {0,2.5} },
-    -- { name = "fulladder",text = "Full Adder",image = "fulladder.png",offset = {149,76} },
-    -- Subtractors
-    -- { name = "halfsubtractor",text = "Half Subtractor",image = "halfsubtractor.png",offset = {175,98},hoverOffset = {0,2.5} },
-    -- { name = "fullsubtractor",text = "Full Subtractor",image = "fullsubtractor.png",offset = {175,76} },
-    -- SR Latch
-    -- { name = "srlatch",text = "SR Latch",image = "srlatch.png",offset = {201,124} },--,hoverOffset = {0,2.5} },
-    -- Flip-flops
-    -- { name = "toggleflipflop",text = "Toggle flip-flop",image = "toggleflipflop.png",offset = {201,108},hoverOffset = {0,5} },
-    -- { name = "dataflipflop",text = "Data flip-flop",image = "dataflipflop.png",offset = {201,90},hoverOffset = {0,5} },
-    -- { name = "jkflipflop",text = "JK flip-flop",image = "jkflipflop.png",offset = {201,72},hoverOffset = {0,5} },
-    -- Multiplexers
-    -- { name = "mux",text = "2-to-1 Multiplexer",image = "2to1mux.png:default.0",offset = {4,80} },
-    -- { name = "mux4to1",text = "4-to-1 Multiplexer",image = "4to1mux.png:default.0",offset = {-1,48},hoverOffset = {5,0} },
-    -- Demultiplexers
-    -- { name = "demux",text = "1-to-2 Demultiplexer",image = "1to2demux.png:default.0",offset = {30,80} },
-    -- { name = "demux1to4",text = "1-to-4 Demultiplexer",image = "1to4demux.png:default.0",offset = {25,48},hoverOffset = {5,0} },
-    -- { name = "mux8to1",text = "8-to-1 Multiplexer",image = "8to1mux.png:default.0",offset = {0,0},hoverOffset = {15,0} },
-    -- { name = "demux1to8",text = "1-to-8 Demultiplexer",image = "1to8demux.png:default.0",offset = {0,0},hoverOffset = {15,0} },
-    -- 'Chips'
-    -- { name = "4bitALU",text = "4 bit ALU Chip",image = "4bitALU.png:default.0",offset = {62,15}},
-    -- { name = "16x4memory",text = "16x4 Memory Chip",image = "16x4memory.png",offset = {11,12},hoverOffset = {0,2.5} },
-    -- { name = "4bitsynccounter",text = "4-bit Sync. Counter",image = "4bitsynccounter.png",offset = {50,52},hoverOffset = {5,0} },
-    -- { name = "4bitCLA",text = "4-bit CLA",image = "4bitCLA.png",offset = {64,74},hoverOffset = {0,6},rtr = true },
-    -- { name = "4bitComparator",text = "4-bit Comparator",image = "4bitComparator.png",offset = {77,51},hoverOffset = {0,5},rtr = true },
-    -- Shift Registers
-    -- { name = "4bitshiftreg",text = "4-bit Shift Register",image = "4bitshiftreg.png",offset = {108,54},hoverOffset = {5,0} },
-    -- { name = "8bitshiftreg",text = "8-bit Shift Register",image = "8bitshiftreg.png",offset = {105.5,16},hoverOffset = {7.5,0} },
-
+    { name = "maininput",text = "Main Input",image = "maininputmenu.png",offset = {2.5,182} },
+    { name = "remoteinput",text = "Remote Input",image = "remoteinput.png",offset = {30,182} },
+    { name = "multiremoteinput",text = "Multi-Remote Input",image = "multiremoteinput.png",offset = {57.5,182} },
+    { name = "mainoutput",text = "Main Output",image = "mainoutputmenu.png",offset = {85,182} },
+    { name = "remoteoutput",text = "Remote Output",image = "remoteoutput.png",offset = {112.5,182} },
+    { name = "multiremoteoutput",text = "Multi-Remote Output",image = "multiremoteoutput.png",offset = {140,182} },
+    -- Buttons / Switches / Indicator
+    { name = "button",text = "Button",image = "_button_off.png",offset = {167.5,179.5} },
+    { name = "buttonedge",text = "Edge Button",image = "_buttonedge_off.png",offset = {190,179.5} },
+    { name = "switch",text = "Switch",image = "switch.png",offset = {212.5,179.5} },
+    { name = "switchbank",text = "Switch Bank",image = "switchbank.png:0",offset = {230,179.5} },
+    { name = "indicator",text = "Indicator LED",image = "indicator.png:default.0",offset = {257.5,184.5} },
+    -- Logic Gates
+    { name = "buffer",text = "BUFFER",image = "buffer.png",offset = {5,162},hoverOffset = {0,2.5} },
+    { name = "and",text = "AND gate",image = "and.png",offset = {5,147},hoverOffset = {0,2.5} },
+    { name = "or",text = "OR gate",image = "or.png",offset = {5,132},hoverOffset = {0,2.5} },
+    { name = "xor",text = "XOR gate",image = "xor.png",offset = {5,117},hoverOffset = {0,2.5} },
+    { name = "and3",text = "3-input AND gate",image = "and3.png",offset = {25,159.5} },
+    { name = "or3",text = "3-input OR gate",image = "or3.png",offset = {25,139.5} },
+    { name = "xor3",text = "3-input XOR gate",image = "xor3.png",offset = {25,119.5} },
+    { name = "not",text = "NOT gate",image = "not.png",offset = {45,162},hoverOffset = {0,2.5} },
+    { name = "nand",text = "NAND gate",image = "nand.png",offset = {45,147},hoverOffset = {0,2.5} },
+    { name = "nor",text = "NOR gate",image = "nor.png",offset = {45,132},hoverOffset = {0,2.5} },
+    { name = "xnor",text = "XNOR gate",image = "xnor.png",offset = {45,117},hoverOffset = {0,2.5} },
+    { name = "nand3",text = "3-input NAND gate",image = "nand3.png",offset = {65,159.5} },
+    { name = "nor3",text = "3-input NOR gate",image = "nor3.png",offset = {65,139.5} },
+    { name = "xnor3",text = "3-input XNOR gate",image = "xnor3.png",offset = {65,119.5} },
+    -- Tristate Buffers
+    { name = "3statebufferhigh",text = "3-State Buffer (hi)",image = "3statebufferhigh.png",offset = {85,159.5} },
+    { name = "3statebufferhighinverting",text = "3-State Buffer (hi-inv)",image = "3statebufferhighinverting.png",offset = {85,139.5} },
+    { name = "3statebufferlow",text = "3-State Buffer (low)",image = "3statebufferlow.png",offset = {105,159.5} },
+    { name = "3statebufferlowinverting",text = "3-State Buffer (low-inv)",image = "3statebufferlowinverting.png",offset = {105,139.5} },
+    -- Randomizer / Timers / Edge parts
+    { name = "randomizer",text = "Randomizer",image = "randomizer.png:0.0",offset = {142.5,154.5} },
+    { name = "timer",text = "Timer",image = "timer.png:0",offset = {165,154.5} },
+    { name = "delay",text = "Delay",image = "delay.png:default.0",offset = {145,137},hoverOffset = {0,2.5} },
+    { name = "countdowntimer",text = "Countdown Timer",image = "countdowntimer.png:default.0",offset = {165,137},hoverOffset = {0,2.5} },
+    { name = "edgedetector",text = "Edge Detector",image = "edgedetector.png",offset = {150,124.5} },
+    { name = "edgeswitch",text = "Edge Switch",image = "edgeswitch.png",offset = {165,124.5} },
+    -- Signal Bus parts
+    { name = "4bitinterleaver",text = "4-bit Bus Interleaver",image = "4bitinterleaver.png",offset = {5,94.5},hoverOffset = {0,2.5} },
+    { name = "4bitreverser",text = "4-bit Bus Reverser",image = "4bitreverser.png",offset = {5,74.5},hoverOffset = {0,2.5} },
+    { name = "4bitunweaver",text = "4-bit Bus Unweaver",image = "4bitunweaver.png",offset = {5,54.5},hoverOffset = {0,2.5} },
+    { name = "2to4splitter",text = "2-to-4 Bus Splitter",image = "2to4splitter.png",offset = {5,37} },
+    { name = "4to2combiner",text = "4-to-2 Bus Combiner",image = "4to2combiner.png",offset = {5,17} },
+    { name = "8bitinterleaver",text = "8-bit Bus Interleaver",image = "8bitinterleaver.png",offset = {27.5,94.5},hoverOffset = {0,2.5},rtr = true },
+    { name = "8bitreverser",text = "8-bit Bus Reverser",image = "8bitreverser.png",offset = {27.5,74.5},hoverOffset = {0,2.5},rtr = true },
+    { name = "8bitunweaver",text = "8-bit Bus Unweaver",image = "8bitunweaver.png",offset = {27.5,54.5},hoverOffset = {0,2.5},rtr = true },
+    { name = "4to8splitter",text = "4-to-8 Bus Splitter",image = "4to8splitter.png",offset = {25,32},hoverOffset = {0,5},rtr = true },
+    { name = "8to4combiner",text = "8-to-4 Bus Combiner",image = "8to4combiner.png",offset = {25,12},hoverOffset = {0,5},rtr = true },
+    { name = "12bitinterleaver",text = "12-bit Bus Interleaver",image = "12bitinterleaver.png",offset = {57.5,89.5},hoverOffset = {0,7.5},rtr = true },
+    { name = "12bitreverser",text = "12-bit Bus Reverser",image = "12bitreverser.png",offset = {57.5,69.5},hoverOffset = {0,7.5},rtr = true },
+    { name = "12bitunweaver",text = "12-bit Bus Unweaver",image = "12bitunweaver.png",offset = {57.5,49.5},hoverOffset = {0,7.5},rtr = true },
+    { name = "6to12splitter",text = "6-to-12 Bus Splitter",image = "6to12splitter.png",offset = {55,24.5},hoverOffset = {0,12.5},rtr = true },
+    { name = "12to6combiner",text = "12-to-6 Bus Combiner",image = "12to6combiner.png",offset = {55,4.5},hoverOffset = {0,12.5},rtr = true },
+    -- Latches / Flip-Flops
+    { name = "srlatch",text = "Basic SR Latch",image = "basicsrlatch.png",offset = {117.5,104.5},hoverOffset = {0,5} },
+    { name = "datalatch",text = "Data Latch",image = "datalatch.png",offset = {102.5,84.5},hoverOffset = {2.5,7.5} },
+    { name = "dataflipflop",text = "Data Flip-Flop",image = "dataflipflop.png",offset = {130,87},hoverOffset = {0,5} },
+    { name = "earlelatch",text = "Earle Latch",image = "earlelatch.png",offset = {105,69.5},hoverOffset = {0,2.5} },
+    { name = "earleflipflop",text = "Earle Flip-Flop",image = "earleflipflop.png",offset = {130,69.5},hoverOffset = {0,2.5} },
+    { name = "jklatch",text = "JK Latch",image = "jklatch.png",offset = {105,49.5},hoverOffset = {0,2.5} },
+    { name = "jkflipflop",text = "JK Flip-Flop",image = "jkflipflop.png",offset = {130,49.5},hoverOffset = {0,2.5} },
+    { name = "gatedsrlatch",text = "SR Latch",image = "srlatch.png",offset = {105,29.5},hoverOffset = {0,2.5} },
+    { name = "srflipflop",text = "SR Flip-Flop",image = "srflipflop.png",offset = {130,29.5},hoverOffset = {0,2.5} },
+    { name = "togglelatch",text = "T Latch",image = "togglelatch.png",offset = {105,12},hoverOffset = {0,5} },
+    { name = "toggleflipflop",text = "T Flip-Flop",image = "toggleflipflop.png",offset = {130,12},hoverOffset = {0,5} },
     -- Encoders / Decoders
-    { name = "4to2encoder",text = "4-to-2 Encoder",image = "4to2encoder.png",offset = {5,117.5}, hoverOffset = {0,2.5}, rtr = true },
-    { name = "8to3encoder",text = "8-to-3 Encoder",image = "8to3encoder.png",offset = {35,115}, hoverOffset = {0,5}, rtr = true },
-    { name = "16to4encoder",text = "16-to-4 Encoder",image = "16to4encoder.png",offset = {65,107.5}, hoverOffset = {0,12.5}, rtr = true },
-    { name = "2to4decoder",text = "2-to-4 Decoder",image = "2to4decoder.png",offset = {115,117.5}, hoverOffset = {0,2.5}, rtr = true },
-    { name = "3to8decoder",text = "3-to-8 Decoder",image = "3to8decoder.png",offset = {145,115}, hoverOffset = {0,5}, rtr = true },
-    { name = "4to16decoder",text = "4-to-16 Decoder",image = "4to16decoder.png",offset = {175,107.5}, hoverOffset = {0,12.5}, rtr = true },
-
-    -- Signal Bus Splitters / Signal Bus Combiners
-    { name = "2to4splitter",text = "2-to-4 Bus Splitter",image = "2to4splitter.png",offset = {5,100}, hoverOffset = {0,2.5}, rtr = true },
-    { name = "4to8splitter",text = "4-to-8 Bus Splitter",image = "4to8splitter.png",offset = {30,95}, hoverOffset = {0,7.5}, rtr = true },
-    { name = "6to12splitter",text = "6-to-12 Bus Splitter",image = "6to12splitter.png",offset = {65,90}, hoverOffset = {0,12.5}, rtr = true },
-    { name = "4to2combiner",text = "4-to-2 Bus Combiner",image = "4to2combiner.png",offset = {115,100}, hoverOffset = {0,2.5}, rtr = true },
-    { name = "8to4combiner",text = "8-to-4 Bus Combiner",image = "8to4combiner.png",offset = {145,95}, hoverOffset = {0,7.5}, rtr = true },
-    { name = "12to6combiner",text = "12-to-6 Bus Combiner",image = "12to6combiner.png",offset = {175,90}, hoverOffset = {0,12.5}, rtr = true },
-
-    -- Signal Bus Interleavers / Signal Bus Unweavers
-    { name = "4bitinterleaver",text = "4-bit Bus Interleaver",image = "4bitinterleaver.png",offset = {5,85}, rtr = true },
-    { name = "8bitinterleaver",text = "8-bit Bus Interleaver",image = "8bitinterleaver.png",offset = {30,80}, hoverOffset = {0,5}, rtr = true },
-    { name = "12bitinterleaver",text = "12-bit Bus Interleaver",image = "12bitinterleaver.png",offset = {65,75}, hoverOffset = {0,10}, rtr = true },
-    { name = "4bitunweaver",text = "4-bit Bus Unweaver",image = "4bitunweaver.png",offset = {115,85}, rtr = true },
-    { name = "8bitunweaver",text = "8-bit Bus Unweaver",image = "8bitunweaver.png",offset = {145,80}, hoverOffset = {0,5}, rtr = true },
-    { name = "12bitunweaver",text = "12-bit Bus Unweaver",image = "12bitunweaver.png",offset = {175,75}, hoverOffset = {0,10}, rtr = true },
-
-    -- { name = "4bitreverser",text = "4-bit Bus Reverser",image = "4bitreverser.png",offset = {0,0} },
-    -- { name = "8bitreverser",text = "8-bit Bus Reverser",image = "8bitreverser.png",offset = {0,0} },
-    -- { name = "12bitreverser",text = "12-bit Bus Reverser",image = "12bitreverser.png",offset = {0,0} },
-
-    -- Parity Chips
-    -- { name = "3bitparitygen",text = "3-bit Parity Generator",image = "3bitparitygen.png",offset = {0,0} },
-    -- { name = "7bitparitygen",text = "7-bit Parity Generator",image = "7bitparitygen.png",offset = {0,0} },
-    -- { name = "4bitparitycheck",text = "4-bit Parity Checker",image = "4bitparitycheck.png",offset = {0,0} },
-    -- { name = "8bitparitycheck",text = "8-bit Parity Checker",image = "8bitparitycheck.png",offset = {0,0} },
+    { name = "4to2encoder",text = "4-to-2 Encoder",image = "4to2encoder.png",offset = {160,74.5},hoverOffset = {0,2.5},rtr = true },
+    { name = "8to3encoder",text = "8-to-3 Encoder",image = "8to3encoder.png",offset = {185,72},hoverOffset = {0,5},rtr = true },
+    { name = "16to4encoder",text = "16-to-4 Encoder",image = "16to4encoder.png",offset = {162.5,44.5},hoverOffset = {0,12.5},rtr = true },
+    { name = "4to16decoder",text = "4-to-16 Decoder",image = "4to16decoder.png",offset = {162.5,24.5},hoverOffset = {0,12.5},rtr = true },
+    { name = "2to4decoder",text = "2-to-4 Decoder",image = "2to4decoder.png",offset = {160,14.5},hoverOffset = {0,2.5},rtr = true },
+    { name = "3to8decoder",text = "3-to-8 Decoder",image = "3to8decoder.png",offset = {185,12},hoverOffset = {0,5},rtr = true },
+    -- Multiplexers / Demultiplexers
+    { name = "mux4to1",text = "4-to-1 Multiplexer",image = "4to1mux.png",offset = {217.5,72},hoverOffset = {0,5},rtr = true },
+    { name = "mux8to1",text = "8-to-1 Multiplexer",image = "8to1mux.png",offset = {217.5,42},hoverOffset = {0,15},rtr = true },
+    { name = "mux",text = "2-to-1 Multiplexer",image = "2to1mux.png",offset = {247.5,77},rtr = true },
+    { name = "demux1to8",text = "1-to-8 Demultiplexer",image = "1to8demux.png",offset = {217.5,22},hoverOffset = {0,15},rtr = true },
+    { name = "demux1to4",text = "1-to-4 Demultiplexer",image = "1to4demux.png",offset = {217.5,12},hoverOffset = {0,5},rtr = true },
+    { name = "demux",text = "1-to-2 Demultiplexer",image = "1to2demux.png",offset = {247.5,17},rtr = true },
+    -- Memory / Registers / Counters
+    { name = "16x4memory",text = "16x4 Memory Chip",image = "16x4memory.png",offset = {195,142},hoverOffset = {0,2.5} },
+    { name = "4bitshiftreg",text = "4-bit Shift Register",image = "4bitshiftreg.png",offset = {200,119.5},hoverOffset = {0,5},rtr = true },
+    { name = "8bitshiftreg",text = "8-bit Shift Register",image = "8bitshiftreg.png",offset = {190,97},hoverOffset = {0,7.5},rtr = true },
+    { name = "4bitComparator",text = "4-bit Comparator",image = "4bitcomparator.png",offset = {227.5,149.5},hoverOffset = {0,5},rtr = true },
+    { name = "4bitsynccounter",text = "4-bit Sync. Counter",image = "4bitsynccounter.png",offset = {227.5,129.5},hoverOffset = {0,5},rtr = true },
+    -- { name = "8bitsynccounter",text = "8-bit Sync. Counter",image = "8bitsynccounter.png",offset = {227.5,104.5} },   -- not coded yet
+    -- Arithmetic / Parity
+    { name = "halfadder",text = "Half Adder",image = "halfadder.png",offset = {257.5,157},hoverOffset = {0,2.5} },
+    { name = "halfsubtractor",text = "Half Subtractor",image = "halfsubtractor.png",offset = {257.5,142},hoverOffset = {0,2.5} },
+    { name = "fulladder",text = "Full Adder",image = "fulladder.png",offset = {257.5,124.5} },
+    { name = "fullsubtractor",text = "Full Subtractor",image = "fullsubtractor.png",offset = {257.5,104.5} },
+    { name = "7bitparitygen",text = "7-bit Parity Generator",image = "7bitparitygen.png",offset = {277.5,154.5},hoverOffset = {0,5},rtr = true },
+    { name = "8bitparitycheck",text = "8-bit Parity Checker",image = "8bitparitycheck.png",offset = {277.5,134.5},hoverOffset = {0,5},rtr = true },
+    { name = "3bitparitygen",text = "3-bit Parity Generator",image = "3bitparitygen.png",offset = {277.5,114.5},hoverOffset = {0,7.5},rtr = true },
+    { name = "4bitparitycheck",text = "4-bit Parity Checker",image = "4bitparitycheck.png",offset = {277.5,97},hoverOffset = {0,7.5},rtr = true },
+    { name = "4bitCLA",text = "4-bit CLA",image = "4bitcla.png",offset = {275,77},hoverOffset = {0,7.5},rtr = true },
+    { name = "4bitALU",text = "4-bit ALU Chip",image = "4bitalu.png:default.0",offset = {272.5,47} },
   }
 
   if world.entityName(pane.sourceEntity()) == "remotemacrochip" then
-    compItems[4].inactive = true
+    for _, item in ipairs(compItems) do
+      if item.name == "mainoutput" then item.inactive = true end
+    end
   end
 
   self.compMenuItems = compItems

@@ -87,6 +87,13 @@ BEHAVIOUR_CHANGES = {
    affects = function(part, pins)
      local overrides = LATCH_PARTS and LATCH_PARTS[part.name]
      return overrides ~= nil and pinWired(part, pins, overrides[1]) and pinWired(part, pins, overrides[2])
+   end},
+  -- 2: the JK flip-flop's Set and Reset are active high, like every other
+  -- latch and flip-flop (they were active low, S' and R'). Any JK with
+  -- either of them wired behaves differently.
+  {parts = {jkflipflop = true},
+   affects = function(part, pins)
+     return pinWired(part, pins, 4) or pinWired(part, pins, 5)
    end}
 }
 
@@ -127,7 +134,7 @@ function changedParts(netlist, pins)
 end
 
 -- Names players see for parts in behaviour notices.
-PART_DISPLAY_NAMES = {dataflipflop = "Data flip-flop", srlatch = "SR Latch", jkflipflop = "JK flip-flop"}
+PART_DISPLAY_NAMES = {dataflipflop = "Data Flip-Flop", srlatch = "Basic SR Latch", jkflipflop = "JK Flip-Flop"}
 function partDisplayNames(names)
   local shown = {}
   for i, name in ipairs(names or {}) do shown[i] = PART_DISPLAY_NAMES[name] or name end

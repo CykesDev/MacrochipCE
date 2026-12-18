@@ -8,7 +8,7 @@ function initManual(page,previous)
   local w,h = (self.pane.width-400)/2, (self.pane.height-250)/2
   self.screen = "manual"
   SUI.addElement("manual",{
-    totalpages = 29, currentpage = 1, zLevel = 1, pos = {0,0},
+    totalpages = 36, currentpage = 1, zLevel = 1, pos = {0,0},
     texts = {
       { text = "^shadow;MACROCHIP USERS MANUAL", pos = {200+w,230+h}, hAnchor = "mid", vAnchor = "top", size = 12, color = "white", zLevel = 1 }
     }
@@ -98,7 +98,7 @@ function initManual(page,previous)
   })
   -- NEXT PAGE
   SUI.addElement(">Next Page",{
-    parent = "manual", notpage = 29, zLevel = 2, pos = {283+w,13+h},
+    parent = "manual", notpage = 36, zLevel = 2, pos = {283+w,13+h},
     texts = {{ text = "^shadow;Next Page",
                offset = {65,3}, hAnchor = "right", vAnchor = "bottom", size = 8, color = "darkcyan", hovercolor = "cyan", zLevel = 2 }},
     images = {{ png = self.dir.."manual/blank.png", scale = 1, zLevel = 3, hover = { png = self.dir.."board/arrow_right.png", offset = {7,0}}}},
@@ -280,90 +280,215 @@ function initManual(page,previous)
                pos = {200+w,168+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "white",  zLevel = 2 }
     }
   })
-  -- Toggle Flip-flop
+  -- T Flip-Flop
   SUI.addElement("p.13",{
     parent = "manual", page = 13, zLevel = 1,
     images = {{ png = self.dir.."tooltips/toggleflipflop.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
     texts = {
-      { text = "^shadow;Toggle flip-flop",
+      { text = "^shadow;T Flip-Flop",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
-      { text = "^shadow;On the Toggle flip-flop, whilst the ^#6868c9;Toggle (T)^white; Input level is high, when the incoming ^#6868c9;Clock (C)^white;\n"..
-               "Input level changes to high, the ^#cc6464;Q^white; Output level switches from its current output state,\n"..
-               "with the ^#cc6464;Q'^white; Output level being the inverse of that\n\n"..
-               "If however ^#6868c9;T^white; is low, then the ^#cc6464;Q/Q'^white; Outputs keep their current state.\n\n"..
-               "For a flip-flop that toggles while ^#6868c9;T^white; is low instead, add a NOT gate in front of ^#6868c9;T^white;.",
-               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 },
-      { text = "^shadow;^#6868c9;T                  ^#cc6464;Q\n^#6868c9; C                   ^#cc6464;Q'",
-               pos = {200+w,168+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "white", zLevel = 2 }
+      { text = "^shadow;The T Flip-Flop is edge-triggered. Each time the ^#6868c9;Clock (C)^white; Input rises from low to high while\n"..
+               "the ^#6868c9;Toggle (T)^white; Input is high, ^#cc6464;Q^white; switches to its opposite state, with ^#cc6464;Q'^white; always its inverse. If ^#6868c9;T^white; is\n"..
+               "low at the edge, ^#cc6464;Q/Q'^white; keep their state.\n"..
+               "\n"..
+               "For a flip-flop that toggles while ^#6868c9;T^white; is low instead, add a NOT gate in front of ^#6868c9;T^white;.\n"..
+               "\n"..
+               "^#6868c9;Set (S)^white; and ^#6868c9;Reset (R)^white; are active high and override everything else: ^#6868c9;S^white; sets ^#cc6464;Q^white; high and ^#cc6464;Q'^white; low, ^#6868c9;R^white; sets\n"..
+               "^#cc6464;Q^white; low and ^#cc6464;Q'^white; high, and both together set ^#cc6464;Q/Q'^white; both high. Older chips have S and R unwired, which\n"..
+               "changes nothing.\n"..
+               "\n"..
+               "If ^#6868c9;S^white; and ^#6868c9;R^white; are released together they race, as on a real chip: ^#cc6464;Q^white; settles high or low at random, and\n"..
+               "now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
+               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
     }
   })
-  -- Data Flip-flop
+  -- Data Flip-Flop
   SUI.addElement("p.14",{
     parent = "manual", page = 14, zLevel = 1,
     images = {{ png = self.dir.."tooltips/dataflipflop.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
     texts = {
-      { text = "^shadow;Data flip-flop",
+      { text = "^shadow;Data Flip-Flop",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
-      { text = "^shadow;On the Data flip-flop, when the incoming ^#6868c9;Clock (C)^white; Input level changes to high, the ^#6868c9;Data (D)^white; \n"..
-               "Input level is passed through to the ^#cc6464;Q^white; Output, with the ^#cc6464;Q'^white; Output level being the inverse\n"..
-               "of that.  Otherwise, those Ouputs retain their previous states.\n\n"..
-               "If the ^#6868c9;Set (S)^white; Input is high then the ^#cc6464;Q^white; is set high and ^#cc6464;Q'^white; low, whilst if the ^#6868c9;Reset (R)^white;\n"..
-               "Input is high then ^#cc6464;Q^white; is set low and ^#cc6464;Q'^white; high.  If both ^#6868c9;R^white; and ^#6868c9;S^white; are high, then ^#cc6464;Q/Q'^white; are both\n"..
-               "set high. These apply irrespective of the ^#6868c9;D^white; and ^#6868c9;C^white; Inputs.\n\n"..
-               "If ^#6868c9;S^white; and ^#6868c9;R^white; are released together they race, as on a real chip: ^#cc6464;Q^white; settles high or low at\n"..
-               "random, and now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
-               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 },
-      { text = "^shadow;^#6868c9;S\n^#6868c9;D                 ^#cc6464;Q\n^#6868c9; C                  ^#cc6464;Q'\n^#6868c9;R",
-               pos = {200+w,168+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "white", zLevel = 2 }
+      { text = "^shadow;The Data Flip-Flop is edge-triggered. Each time the ^#6868c9;Clock (C)^white; Input rises from low to high, the ^#6868c9;Data\n"..
+               "(D)^white; Input level is copied to ^#cc6464;Q^white;, with ^#cc6464;Q'^white; its inverse. Between edges, ^#cc6464;Q/Q'^white; hold, whatever ^#6868c9;D^white; does.\n"..
+               "\n"..
+               "^#6868c9;Set (S)^white; and ^#6868c9;Reset (R)^white; are active high and override everything else: ^#6868c9;S^white; sets ^#cc6464;Q^white; high and ^#cc6464;Q'^white; low, ^#6868c9;R^white; sets\n"..
+               "^#cc6464;Q^white; low and ^#cc6464;Q'^white; high, and both together set ^#cc6464;Q/Q'^white; both high.\n"..
+               "\n"..
+               "If ^#6868c9;S^white; and ^#6868c9;R^white; are released together they race, as on a real chip: ^#cc6464;Q^white; settles high or low at random, and\n"..
+               "now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
+               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
     }
   })
-  -- JK Flip-flop
+  -- JK Flip-Flop
   SUI.addElement("p.15",{
     parent = "manual", page = 15, zLevel = 1,
     images = {{ png = self.dir.."tooltips/jkflipflop.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
     texts = {
-      { text = "^shadow;JK flip-flop",
+      { text = "^shadow;JK Flip-Flop",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
-      { text = "^shadow;On the JK flip-flop, when the incoming ^#6868c9;Clock (C)^white; Input level changes to high, the ^#6868c9;J^white; and ^#6868c9;K^white;\n"..
-               "Inputs decide the ^#cc6464;Q^white; Output: ^#6868c9;J^white; alone sets it high, ^#6868c9;K^white; alone sets it low, both together switch\n"..
-               "it from its current state, and neither keeps it as it is.  ^#cc6464;Q'^white; is always the inverse of ^#cc6464;Q^white;.\n\n"..
-               "The ^#6868c9;Set (S')^white; and ^#6868c9;Reset (R')^white; Inputs are active low, and only act when wired.  If ^#6868c9;S'^white; is low\n"..
-               "then ^#cc6464;Q^white; is set high and ^#cc6464;Q'^white; low, whilst if ^#6868c9;R'^white; is low then ^#cc6464;Q^white; is set low and ^#cc6464;Q'^white; high.  If both\n"..
-               "are low, ^#cc6464;Q/Q'^white; are both set high.  These apply irrespective of the ^#6868c9;J^white;, ^#6868c9;K^white; and ^#6868c9;C^white; Inputs.\n\n"..
-               "If ^#6868c9;S'^white; and ^#6868c9;R'^white; are released together they race, as on a real chip: ^#cc6464;Q^white; settles high or low at\n"..
-               "random, and now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
-               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 },
-      { text = "^shadow;^#6868c9;J\nC\nK",
-               pos = {172+w,168+h}, hAnchor = "right", vAnchor = "mid", size = 10, color = "white", zLevel = 2 },
-      { text = "^shadow;^#cc6464;Q\n\nQ'",
-               pos = {228+w,168+h}, hAnchor = "left", vAnchor = "mid", size = 10, color = "white", zLevel = 2 },
-      { text = "^shadow;^#6868c9;S'",
-               pos = {200+w,192+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "white", zLevel = 2 },
-      { text = "^shadow;^#6868c9;R'",
-               pos = {200+w,144+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "white", zLevel = 2 }
+      { text = "^shadow;The JK Flip-Flop is edge-triggered. Each time the ^#6868c9;Clock (C)^white; Input rises from low to high, ^#6868c9;J^white; and ^#6868c9;K^white;\n"..
+               "decide ^#cc6464;Q^white;: ^#6868c9;J^white; alone sets it high, ^#6868c9;K^white; alone sets it low, both together switch it to its opposite state,\n"..
+               "and neither keeps it as it is. ^#cc6464;Q'^white; is always the inverse of ^#cc6464;Q^white;.\n"..
+               "\n"..
+               "^#6868c9;Set (S)^white; and ^#6868c9;Reset (R)^white; are active high and override everything else: ^#6868c9;S^white; sets ^#cc6464;Q^white; high and ^#cc6464;Q'^white; low, ^#6868c9;R^white; sets\n"..
+               "^#cc6464;Q^white; low and ^#cc6464;Q'^white; high, and both together set ^#cc6464;Q/Q'^white; both high.\n"..
+               "\n"..
+               "If ^#6868c9;S^white; and ^#6868c9;R^white; are released together they race, as on a real chip: ^#cc6464;Q^white; settles high or low at random, and\n"..
+               "now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
+               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
+    }
+  })
+  -- Basic SR Latch
+  SUI.addElement("p.16",{
+    parent = "manual", page = 16, zLevel = 1,
+    images = {{ png = self.dir.."tooltips/basicsrlatch.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
+    texts = {
+      { text = "^shadow;Basic SR Latch",
+                pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
+      { text = "^shadow;On the Basic SR Latch, a high ^#6868c9;Set (S)^white; Input sets ^#cc6464;Q^white; high and ^#cc6464;Q'^white; low, whilst a high ^#6868c9;Reset (R)^white; Input\n"..
+               "sets ^#cc6464;Q^white; low and ^#cc6464;Q'^white; high. When both are low, ^#cc6464;Q/Q'^white; keep their state, so the latch remembers which of\n"..
+               "the two was last high. It has no clock or enable.\n"..
+               "\n"..
+               "If both ^#6868c9;S^white; and ^#6868c9;R^white; are high, then ^#cc6464;Q/Q'^white; are both set low.\n"..
+               "\n"..
+               "If ^#6868c9;S^white; and ^#6868c9;R^white; are released together they race, as on a real chip: ^#cc6464;Q^white; settles high or low at random, and\n"..
+               "now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
+               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
     }
   })
   -- SR Latch
-  SUI.addElement("p.16",{
-    parent = "manual", page = 16, zLevel = 1,
+  SUI.addElement("p.17",{
+    parent = "manual", page = 17, zLevel = 1,
     images = {{ png = self.dir.."tooltips/srlatch.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;SR Latch",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
-      { text = "^shadow;On the SR Latch, a high ^#6868c9;Set (S)^white; Input sets the ^#cc6464;Q^white; Output high and ^#cc6464;Q'^white; low, whilst a\n"..
-               "high ^#6868c9;Reset (R)^white; Input sets ^#cc6464;Q^white; low and ^#cc6464;Q'^white; high.  When both are low, ^#cc6464;Q/Q'^white; keep their current\n"..
-               "state, so the latch remembers which of the two was last high.\n\n"..
-               "If both ^#6868c9;S^white; and ^#6868c9;R^white; are high, then ^#cc6464;Q/Q'^white; are both set low.\n\n"..
-               "If ^#6868c9;S^white; and ^#6868c9;R^white; are released together they race, as on a real chip: ^#cc6464;Q^white; settles high or low at\n"..
-               "random, and now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
-               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 },
-      { text = "^shadow;^#6868c9;S                  ^#cc6464;Q\n^#6868c9;R                  ^#cc6464;Q'",
-               pos = {200+w,168+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "white", zLevel = 2 }
+      { text = "^shadow;The SR Latch is a Basic SR Latch with an ^#6868c9;Enable (E)^white; Input. While ^#6868c9;E^white; is on (or unwired), a high ^#6868c9;S^white; sets\n"..
+               "^#cc6464;Q^white; high and a high ^#6868c9;R^white; sets it low; while ^#6868c9;E^white; is off, both are ignored and ^#cc6464;Q/Q'^white; hold. This masks the Set\n"..
+               "and Reset sensors outside a time window without extra gates.\n"..
+               "\n"..
+               "With ^#6868c9;S^white; and ^#6868c9;R^white; both high while ^#6868c9;E^white; is on, ^#cc6464;Q/Q'^white; are both low.\n"..
+               "\n"..
+               "If ^#6868c9;S^white; and ^#6868c9;R^white; are released together, or ^#6868c9;E^white; turns off while both are high, they race, as on a real chip:\n"..
+               "^#cc6464;Q^white; settles high or low at random, and now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
+               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
+    }
+  })
+  -- Data Latch
+  SUI.addElement("p.18",{
+    parent = "manual", page = 18, zLevel = 1,
+    images = {{ png = self.dir.."tooltips/datalatch.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
+    texts = {
+      { text = "^shadow;Data Latch",
+                pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
+      { text = "^shadow;The Data Latch is level-sensitive. While its ^#6868c9;Enable (E)^white; Input is on (or unwired), it is transparent:\n"..
+               "^#cc6464;Q^white; follows ^#6868c9;Data (D)^white; at once, with ^#cc6464;Q'^white; its inverse. When ^#6868c9;E^white; turns off, ^#cc6464;Q^white; holds the last level of ^#6868c9;D^white; until\n"..
+               "^#6868c9;E^white; turns on again. Use it where waiting for a clock edge would add delay.\n"..
+               "\n"..
+               "^#6868c9;Set (S)^white; and ^#6868c9;Reset (R)^white; are active high and override everything else: ^#6868c9;S^white; sets ^#cc6464;Q^white; high and ^#cc6464;Q'^white; low, ^#6868c9;R^white; sets\n"..
+               "^#cc6464;Q^white; low and ^#cc6464;Q'^white; high, and both together set ^#cc6464;Q/Q'^white; both high.\n"..
+               "\n"..
+               "If ^#6868c9;S^white; and ^#6868c9;R^white; are released together they race, as on a real chip: ^#cc6464;Q^white; settles high or low at random, and\n"..
+               "now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
+               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
+    }
+  })
+  -- JK Latch
+  SUI.addElement("p.19",{
+    parent = "manual", page = 19, zLevel = 1,
+    images = {{ png = self.dir.."tooltips/jklatch.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
+    texts = {
+      { text = "^shadow;JK Latch",
+                pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
+      { text = "^shadow;The JK Latch is level-sensitive. While its ^#6868c9;Enable (E)^white; Input is on (or unwired), ^#6868c9;J^white; alone sets ^#cc6464;Q^white; high,\n"..
+               "^#6868c9;K^white; alone sets it low, and neither holds it. With ^#6868c9;J^white; and ^#6868c9;K^white; both high, ^#cc6464;Q^white; flips on every evaluation of\n"..
+               "the chip: an oscillator whose speed follows the chip's Update Delta, which stops and holds as soon\n"..
+               "as ^#6868c9;E^white;, ^#6868c9;J^white; or ^#6868c9;K^white; goes low.\n"..
+               "\n"..
+               "^#6868c9;Set (S)^white; and ^#6868c9;Reset (R)^white; are active high and override everything else: ^#6868c9;S^white; sets ^#cc6464;Q^white; high and ^#cc6464;Q'^white; low, ^#6868c9;R^white; sets\n"..
+               "^#cc6464;Q^white; low and ^#cc6464;Q'^white; high, and both together set ^#cc6464;Q/Q'^white; both high.\n"..
+               "\n"..
+               "If ^#6868c9;S^white; and ^#6868c9;R^white; are released together they race, as on a real chip: ^#cc6464;Q^white; settles high or low at random, and\n"..
+               "now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
+               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
+    }
+  })
+  -- T Latch
+  SUI.addElement("p.20",{
+    parent = "manual", page = 20, zLevel = 1,
+    images = {{ png = self.dir.."tooltips/togglelatch.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
+    texts = {
+      { text = "^shadow;T Latch",
+                pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
+      { text = "^shadow;The T Latch is level-sensitive. While its ^#6868c9;Toggle (T)^white; and ^#6868c9;Enable (E)^white; Inputs are both on (^#6868c9;E^white;\n"..
+               "counts as on when unwired), ^#cc6464;Q^white; flips on every evaluation of the chip: a one-part blinker whose speed\n"..
+               "follows the chip's Update Delta. When either turns off, ^#cc6464;Q^white; freezes at its last state.\n"..
+               "\n"..
+               "^#6868c9;Set (S)^white; and ^#6868c9;Reset (R)^white; are active high and override everything else: ^#6868c9;S^white; sets ^#cc6464;Q^white; high and ^#cc6464;Q'^white; low, ^#6868c9;R^white; sets\n"..
+               "^#cc6464;Q^white; low and ^#cc6464;Q'^white; high, and both together set ^#cc6464;Q/Q'^white; both high.\n"..
+               "\n"..
+               "If ^#6868c9;S^white; and ^#6868c9;R^white; are released together they race, as on a real chip: ^#cc6464;Q^white; settles high or low at random, and\n"..
+               "now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
+               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
+    }
+  })
+  -- Earle Latch
+  SUI.addElement("p.21",{
+    parent = "manual", page = 21, zLevel = 1,
+    images = {{ png = self.dir.."tooltips/earlelatch.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
+    texts = {
+      { text = "^shadow;Earle Latch",
+                pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
+      { text = "^shadow;The Earle Latch is a Data Latch built from the hazard-free Earle circuit, driven by two enables that\n"..
+               "should be opposites, ^#6868c9;E^white; and ^#6868c9;E'^white;. With ^#6868c9;E^white; high and ^#6868c9;E'^white; low it is transparent (^#cc6464;Q^white; follows ^#6868c9;D^white;); with ^#6868c9;E^white; low\n"..
+               "and ^#6868c9;E'^white; high it holds.\n"..
+               "\n"..
+               "Its circuit is ^#cc6464;Q^white; = (^#6868c9;E^white; and ^#6868c9;D^white;) or (^#6868c9;E'^white; and ^#cc6464;Q^white;) or (^#6868c9;D^white; and ^#cc6464;Q^white;). When ^#6868c9;E^white; and ^#6868c9;E'^white; disagree, it misbehaves as\n"..
+               "the real circuit does: both high, ^#6868c9;D^white; can set ^#cc6464;Q^white; but not clear it; both low, ^#6868c9;D^white; can clear ^#cc6464;Q^white; but not set\n"..
+               "it.\n"..
+               "\n"..
+               "With only one of ^#6868c9;E^white; or ^#6868c9;E'^white; wired, the other counts as its inverse. With neither wired, the latch stays\n"..
+               "closed and holds its value.",
+               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
+    }
+  })
+  -- SR Flip-Flop
+  SUI.addElement("p.22",{
+    parent = "manual", page = 22, zLevel = 1,
+    images = {{ png = self.dir.."tooltips/srflipflop.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
+    texts = {
+      { text = "^shadow;SR Flip-Flop",
+                pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
+      { text = "^shadow;The SR Flip-Flop is edge-triggered. Each time the ^#6868c9;Clock (C)^white; Input rises from low to high, a high ^#6868c9;S^white;\n"..
+               "sets ^#cc6464;Q^white; high, a high ^#6868c9;R^white; sets it low, and neither keeps it as it is. Between edges, ^#6868c9;S^white; and ^#6868c9;R^white; are\n"..
+               "ignored, so the state only changes on the clock tick.\n"..
+               "\n"..
+               "^#6868c9;S^white; and ^#6868c9;R^white; both high at an edge is undefined on a real chip. Here they race: ^#cc6464;Q^white; settles high or low at\n"..
+               "random, and now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles. Every later edge with\n"..
+               "both high races again.",
+               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
+    }
+  })
+  -- Earle Flip-Flop
+  SUI.addElement("p.23",{
+    parent = "manual", page = 23, zLevel = 1,
+    images = {{ png = self.dir.."tooltips/earleflipflop.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
+    texts = {
+      { text = "^shadow;Earle Flip-Flop",
+                pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
+      { text = "^shadow;The Earle Flip-Flop is edge-triggered on two complementary clocks, ^#6868c9;C^white; and ^#6868c9;C'^white;. It copies ^#6868c9;Data (D)^white; to ^#cc6464;Q^white;\n"..
+               "only when ^#6868c9;C^white; rises and ^#6868c9;C'^white; falls on the same tick, so a skewed or glitching clock pair cannot trigger\n"..
+               "it. If ^#6868c9;C^white; rises while ^#6868c9;C'^white; stays high, or ^#6868c9;C'^white; falls while ^#6868c9;C^white; stays low, nothing happens.\n"..
+               "\n"..
+               "With only one of ^#6868c9;C^white; or ^#6868c9;C'^white; wired, the other counts as its inverse. With neither wired, it never\n"..
+               "triggers and ^#cc6464;Q^white; holds.",
+               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
     }
   })
   -- Half Adder
-  SUI.addElement("p.17",{
-    parent = "manual", page = 17, zLevel = 1,
+  SUI.addElement("p.24",{
+    parent = "manual", page = 24, zLevel = 1,
     images = {{ png = self.dir.."tooltips/halfadder.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;Half Adder",
@@ -377,8 +502,8 @@ function initManual(page,previous)
     }
   })
   -- Full Adder
-  SUI.addElement("p.18",{
-    parent = "manual", page = 18, zLevel = 1,
+  SUI.addElement("p.25",{
+    parent = "manual", page = 25, zLevel = 1,
     images = {{ png = self.dir.."tooltips/fulladder.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;Full Adder",
@@ -394,8 +519,8 @@ function initManual(page,previous)
     }
   })
   -- Half Subtractor
-  SUI.addElement("p.19",{
-    parent = "manual", page = 19, zLevel = 1,
+  SUI.addElement("p.26",{
+    parent = "manual", page = 26, zLevel = 1,
     images = {{ png = self.dir.."tooltips/halfsubtractor.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;Half Subtractor",
@@ -412,8 +537,8 @@ function initManual(page,previous)
     }
   })
   -- Full Subtractor
-  SUI.addElement("p.20",{
-    parent = "manual", page = 20, zLevel = 1,
+  SUI.addElement("p.27",{
+    parent = "manual", page = 27, zLevel = 1,
     images = {{ png = self.dir.."tooltips/fullsubtractor.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;Full Subtractor",
@@ -430,8 +555,8 @@ function initManual(page,previous)
     }
   })
   -- 4-to-1 Mux
-  SUI.addElement("p.21",{
-    parent = "manual", page = 21, zLevel = 1,
+  SUI.addElement("p.28",{
+    parent = "manual", page = 28, zLevel = 1,
     images = {{ png = self.dir.."tooltips/4to1mux.png:default", pos = {200+w,163+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;4-to-1 Multiplexer",
@@ -452,8 +577,8 @@ function initManual(page,previous)
     }
   })
   -- 1-to-4 Demux
-  SUI.addElement("p.22",{
-    parent = "manual", page = 22, zLevel = 1,
+  SUI.addElement("p.29",{
+    parent = "manual", page = 29, zLevel = 1,
     images = {{ png = self.dir.."tooltips/1to4demux.png:default", pos = {200+w,163+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;1-to-4 Demultiplexer",
@@ -474,8 +599,8 @@ function initManual(page,previous)
     }
   })
   -- Sync. Counter
-  SUI.addElement("p.23",{
-    parent = "manual", page = 23, zLevel = 1,
+  SUI.addElement("p.30",{
+    parent = "manual", page = 30, zLevel = 1,
     images = {{ png = self.dir.."tooltips/4bitsynccounter.png"..di, pos = {250+w,183+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;4-bit Synchronous Counter",
@@ -503,8 +628,8 @@ function initManual(page,previous)
     }
   })
   -- Shift Registers
-  SUI.addElement("p.24",{
-    parent = "manual", page = 24, zLevel = 1,
+  SUI.addElement("p.31",{
+    parent = "manual", page = 31, zLevel = 1,
     images = {{ png = self.dir.."tooltips/4bitshiftreg.png"..di, pos = {147+w,168+h}, centered = true, zLevel = 2 },
               { png = self.dir.."tooltips/8bitshiftreg.png"..di, pos = {277+w,168+h}, centered = true, zLevel = 2 }},
     texts = {
@@ -539,8 +664,8 @@ function initManual(page,previous)
     }
   })
   -- ALU
-  SUI.addElement("p.25",{
-    parent = "manual", page = 25, zLevel = 1,
+  SUI.addElement("p.32",{
+    parent = "manual", page = 32, zLevel = 1,
     images = {
       { png = self.dir.."tooltips/4bitALU.png", pos = {277+w,168+h}, centered = true, zLevel = 2 },
       { png = self.dir.."manual/ALUdatasheet.png", pos = {38+w,50+h}, scale = 0.5, zLevel = 2 }
@@ -571,7 +696,7 @@ function initManual(page,previous)
   })
   -- 5. WIRING
   SUI.addElement("5. Wiring",{
-    parent = "manual", page = 26, zLevel = 1,
+    parent = "manual", page = 33, zLevel = 1,
     images = {{ png = self.dir.."board/wiringicon.png:selected.0", pos = {200+w,180+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;5. Wiring",
@@ -589,7 +714,7 @@ function initManual(page,previous)
   })
   -- 6. LABELS
   SUI.addElement("^shadow;6. Labels",{
-    parent = "manual", page = 27, zLevel = 1,
+    parent = "manual", page = 34, zLevel = 1,
     images = {{ png = self.dir.."board/labelicon.png:selected", pos = {200+w,180+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;6. Labels",
@@ -605,7 +730,7 @@ function initManual(page,previous)
   })
   -- 7. DELETING
   SUI.addElement("7. Deleting",{
-    parent = "manual", page = 28, zLevel = 1,
+    parent = "manual", page = 35, zLevel = 1,
     images = {{ png = self.dir.."board/deleteicon.png:selected", pos = {200+w,180+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;7. Deleting",
@@ -620,13 +745,13 @@ function initManual(page,previous)
   })
   -- CONTRIBUTORS
   SUI.addElement("Contributors",{
-    parent = "manual", page = 29, zLevel = 2,
+    parent = "manual", page = 36, zLevel = 2,
     texts = {{ text = "^shadow;With many thanks to the following...\n\n^orange;°^white; Chucklefish\nWinterbraid\nZoomah\nLoneSlider\nFevix",
                 pos = {200+w,140+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "white", zLevel = 4 }}
   })
   local UFOrow = 1
   SUI.addElement("UFO",{
-    parent = "manual", page = 29, zLevel = 2, pos = {205+w,135+h}, offset = {0,0}, scale = 2, centered = true,
+    parent = "manual", page = 36, zLevel = 2, pos = {205+w,135+h}, offset = {0,0}, scale = 2, centered = true,
     images = {{ png = self.dir.."manual/ufo.png", offset = {0,0}, centered = true, scale = 2, zLevel = 4,
                 anim = "loop", size = {27,20}, frames = 12, frameRow = UFOrow, fps = 24 }},
     mouseOver = {0,0,27,20},
@@ -656,9 +781,9 @@ function keyboardEvent.manual(key, shift, caps)
     elseif key == "2" then currentpage = 3
     elseif key == "3" then currentpage = 5
     elseif key == "4" then currentpage = 10
-    elseif key == "5" then currentpage = 26
-    elseif key == "6" then currentpage = 27
-    elseif key == "7" then currentpage = 28
+    elseif key == "5" then currentpage = 33
+    elseif key == "6" then currentpage = 34
+    elseif key == "7" then currentpage = 35
   end
   if key == "pageup" or key == "pagedown" then
     currentpage = math.clamp(currentpage+(key == "pagedown" and 1 or -1),1,totalpages)
@@ -682,9 +807,9 @@ function mouse.clickEvent.manual(position,button,buttonDown)
     elseif SUI.focus == ">Macrochip Nodes" then currentpage = 3
     elseif SUI.focus == ">Components" then currentpage = 5
     elseif SUI.focus == ">Advanced Components" then currentpage = 10
-    elseif SUI.focus == ">Wiring" then currentpage = 26
-    elseif SUI.focus == ">Labels" then currentpage = 27
-    elseif SUI.focus == ">Deleting" then currentpage = 28
+    elseif SUI.focus == ">Wiring" then currentpage = 33
+    elseif SUI.focus == ">Labels" then currentpage = 34
+    elseif SUI.focus == ">Deleting" then currentpage = 35
     elseif SUI.focus == ">Previous Page" or SUI.focus == ">Next Page" then
       currentpage = math.clamp(currentpage+((SUI.focus == ">Next Page" and 1) or -1),1,totalpages)
       if SUI.focus == ">Next Page" and currentpage == totalpages then self.ufoScore = 0 end
@@ -711,7 +836,7 @@ end
 
 function drawManual()
   self.canvas:drawImage(self.dir.."manual/manual.png", {(self.pane.width-400)/2,(self.pane.height-250)/2}, 1)
-  if SUI.screen["manual"].element.manual.currentpage == 28 then ufo() end
+  if SUI.screen["manual"].element.manual.currentpage == 35 then ufo() end
   SUI.drawScreen("manual")
   local currentpage = SUI.screen["manual"].element.manual.currentpage
   hobo.drawText("P. "..currentpage,(self.pane.width-400)/2+200,(self.pane.height-250)/2+4,"mid","bottom",8,"cyan")

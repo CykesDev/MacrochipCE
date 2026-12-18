@@ -42,8 +42,7 @@ Fixes:
   tick, then it rolls again). Set or Reset switched back on, or a clock
   edge that drives the part, ends a ring at once. While a part rings, its
   chip evaluates every tick, whatever its Update Delta and Rest Interval.
-  The new
-  `fixedChaosSeed` setting in macrochipce.config gives each chip its own
+  The new `fixedChaosSeed` setting in macrochipce.config gives each chip its own
   generator seeded from its circuit, so results repeat for testing.
 - Circuits saved before a part's behaviour changed, where the change can
   show (here, a Data, JK or SR part with both Set and Reset wired), power
@@ -270,6 +269,15 @@ Interface:
   circuit tile set, they mirror and have all three styles. Enable (E) pins
   are drawn as green squares and Master Reset (MR / CLR) pins as orange
   diamonds.
+- New component menu: a larger panel holding every part, laid out by
+  group (inputs and outputs, buttons and switches, gates, buffers, timers,
+  bus parts, latches and flip-flops, encoders and decoders, multiplexers,
+  memory, registers and counters, arithmetic and parity), with each icon's
+  hover box fitted to its part.
+- Bus Splitters, Combiners, Interleavers, Reversers and Unweavers are two
+  cells wider, in line with the other parts; the 6-to-12 Splitter and
+  12-to-6 Combiner are also a cell taller at each end, with Enable at the
+  bottom.
 - Tile-built parts are labelled with their name in the new circuit font, in
   every style, turn and mirror. Labels read bottom to top on parts standing
   on end and never mirror.
@@ -285,6 +293,36 @@ Interface:
 - Multiplexers and demultiplexers are redrawn in all three styles, can be
   mirrored, and gain an Enable (E) input on top. New 8-to-1 Multiplexer and
   1-to-8 Demultiplexer (selects S3 S2 S1; all low picks the top line).
+- Latches and flip-flops, redrawn in all three styles and mirrorable.
+  Latches are level-sensitive (they follow their inputs while Enable (E) is
+  on; unwired, E counts as on); flip-flops act on the rising clock edge.
+  Set (S) and Reset (R) are active high on every one of them, as on CMOS
+  4000-series chips, so unwired they do nothing.
+  - The original SR Latch is now the Basic SR Latch (same part, so saved
+    circuits keep it).
+  - New SR Latch: the Basic SR Latch gated by an Enable (E) input. E
+    turning off while S and R are both high releases them together, so
+    they race.
+  - New Data Latch: transparent while E is on, holds while it is off.
+  - New JK Latch: while E is on, J sets, K clears, and both together make Q
+    oscillate once per evaluation (paced by the chip's Update Delta).
+  - New T Latch: Q oscillates once per evaluation while T and E are on.
+  - New Earle Latch: a hazard-free Data Latch driven by complementary
+    enables E and E', modelled on its real circuit, Q = E·D + E'·Q + D·Q,
+    so mismatched enables misbehave as they do in hardware. With one of
+    them wired, the other counts as its inverse; with neither, it stays
+    closed and holds.
+  - New SR Flip-Flop: S sets and R clears Q on each rising clock edge; both
+    high at an edge race.
+  - New Earle Flip-Flop: copies D to Q only when C rises and C' falls on
+    the same tick. With one of them wired, the other counts as its inverse.
+  - T Flip-Flop gains Set (S) and Reset (R) on its top and bottom edges;
+    existing ones have them unwired and behave as before.
+  - JK Flip-Flop: Set and Reset are now active high (S and R), like every
+    other part (they were active low, S' and R'). Circuits with either one
+    wired power off when loaded so the change is noticed.
+  - Each has its own tooltip and manual page; the flip-flop pages are
+    rewritten to match.
 - New Parity Generators (3 and 7-bit) and Parity Checkers (4 and 8-bit, the
   data bits plus a parity bit), each with even and odd outputs and an
   Enable (E) input.

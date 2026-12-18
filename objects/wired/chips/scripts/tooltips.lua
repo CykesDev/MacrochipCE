@@ -67,37 +67,93 @@ tooltipData = {
       descOffset = 4,
       manualPage = 11
     },
+  ["toggleflipflop"] = {
+      name = "T Flip-Flop", type = "Advanced Component", iec = true, printed = true,
+      image = "toggleflipflop.png", imageOffset = 4,
+      nodes = { inputs = {left = "T\nC", top = "S", bottom = "R"}, outputs = {right = "Q\nQ'"} }, nodeOffset = 4,
+      desc = "Edge-triggered: flips ^#cc6464;Q^white; on each rising ^#6868c9;C^white; edge while ^#6868c9;T^white; is high. See the Macrochip Manual for more information.",
+      descOffset = 0,
+      manualPage = 13
+    },
   ["dataflipflop"] = {
-      name = "Data flip-flop", type = "Advanced Component", iec = true,
+      name = "Data Flip-Flop", type = "Advanced Component", iec = true, printed = true,
       image = "dataflipflop.png", imageOffset = 4,
-      nodes = { inputs = {left = "D\nC", top ="\n\nS", bottom = "R\n\n\n"}, outputs = {right = "Q\nQ'"} }, nodeOffset = 4,
-      desc = "A Data flip-flop. See the Macrochip Manual for more information.",
+      nodes = { inputs = {left = "D\nC", top = "S", bottom = "R"}, outputs = {right = "Q\nQ'"} }, nodeOffset = 4,
+      desc = "Edge-triggered: copies ^#6868c9;D^white; to ^#cc6464;Q^white; on each rising ^#6868c9;C^white; edge. See the Macrochip Manual for more information.",
       descOffset = 4,
       manualPage = 14
     },
-  ["toggleflipflop"] = {
-      name = "Toggle flip-flop", type = "Advanced Component", iec = true,
-      image = "toggleflipflop.png", imageOffset = 4,
-      nodes = { inputs = {left = "T\nC"}, outputs = {right = "Q\nQ'"} }, nodeOffset = 4,
-      desc = "A Toggle flip-flop. See the Macrochip Manual for more information.",
-      descOffset = 4,
-      manualPage = 13
-    },
   ["jkflipflop"] = {
-      name = "JK flip-flop", type = "Advanced Component", iec = true,
-      image = "jkflipflop.png", imageOffset = 12,
-      nodes = { inputs = {left = "J\nC\nK", top ="\n\nS'", bottom = "R'\n\n\n"}, outputs = {right = "Q\n\nQ'"} }, nodeOffset = 12,
-      desc = "A JK flip-flop. See the Macrochip Manual for more information.",
-      descOffset = 18,
+      name = "JK Flip-Flop", type = "Advanced Component", iec = true, printed = true,
+      image = "jkflipflop.png", imageOffset = 8,
+      nodes = { inputs = {left = "J\nC\nK", top = "S", bottom = "R"}, outputs = {right = "Q\n\nQ'"} }, nodeOffset = 8,
+      desc = "Edge-triggered: on each rising ^#6868c9;C^white; edge, ^#6868c9;J^white; sets, ^#6868c9;K^white; clears and both toggle. See the Macrochip Manual for more information.",
+      descOffset = 12,
       manualPage = 15
     },
   ["srlatch"] = {
-      name = "SR Latch", type = "Advanced Component", iec = true,
-      image = "srlatch.png", imageOffset = 4,
+      name = "Basic SR Latch", type = "Advanced Component", iec = true, printed = true,
+      image = "basicsrlatch.png", imageOffset = 4,
       nodes = { inputs = {left = "S\nR"}, outputs = {right = "Q\nQ'"} }, nodeOffset = 4,
-      desc = "A Set-Reset Latch. See the Macrochip Manual for more information.",
-      descOffset = 4,
+      desc = "The simplest memory: ^#6868c9;S^white; sets ^#cc6464;Q^white;, ^#6868c9;R^white; clears it, and it remembers which came last. See the Macrochip Manual for more information.",
+      descOffset = 0,
       manualPage = 16
+    },
+  ["gatedsrlatch"] = {
+      name = "SR Latch", type = "Advanced Component", iec = true, printed = true,
+      image = "srlatch.png", imageOffset = 8,
+      nodes = { inputs = {left = "S\nE\nR"}, outputs = {right = "Q\n\nQ'"} }, nodeOffset = 8,
+      desc = "Level-sensitive: ^#6868c9;S^white; sets and ^#6868c9;R^white; clears ^#cc6464;Q^white; while ^#6868c9;E^white; is on. See the Macrochip Manual for more information.",
+      descOffset = 12,
+      manualPage = 17
+    },
+  ["datalatch"] = {
+      name = "Data Latch", type = "Advanced Component", iec = true, printed = true,
+      image = "datalatch.png", imageOffset = 4,
+      nodes = { inputs = {left = "D\nE", top = "S", bottom = "R"}, outputs = {right = "Q\nQ'"} }, nodeOffset = 4,
+      desc = "Level-sensitive: ^#cc6464;Q^white; follows ^#6868c9;D^white; while ^#6868c9;E^white; is on, and holds while it is off. See the Macrochip Manual for more information.",
+      descOffset = 4,
+      manualPage = 18
+    },
+  ["jklatch"] = {
+      name = "JK Latch", type = "Advanced Component", iec = true, printed = true,
+      image = "jklatch.png", imageOffset = 8,
+      nodes = { inputs = {left = "J\nE\nK", top = "S", bottom = "R"}, outputs = {right = "Q\n\nQ'"} }, nodeOffset = 8,
+      desc = "Level-sensitive: while ^#6868c9;E^white; is on, ^#6868c9;J^white; sets, ^#6868c9;K^white; clears, and both make ^#cc6464;Q^white; oscillate. See the Macrochip Manual for more information.",
+      descOffset = 12,
+      manualPage = 19
+    },
+  ["togglelatch"] = {
+      name = "T Latch", type = "Advanced Component", iec = true, printed = true,
+      image = "togglelatch.png", imageOffset = 4,
+      nodes = { inputs = {left = "T\nE", top = "S", bottom = "R"}, outputs = {right = "Q\nQ'"} }, nodeOffset = 4,
+      desc = "Level-sensitive: ^#cc6464;Q^white; oscillates while ^#6868c9;T^white; and ^#6868c9;E^white; are both on. See the Macrochip Manual for more information.",
+      descOffset = 0,
+      manualPage = 20
+    },
+  ["earlelatch"] = {
+      name = "Earle Latch", type = "Advanced Component", iec = true, printed = true,
+      image = "earlelatch.png", imageOffset = 8,
+      nodes = { inputs = {left = "D\nE\nE'"}, outputs = {right = "Q\n\nQ'"} }, nodeOffset = 8,
+      desc = "A hazard-free Data Latch driven by complementary enables ^#6868c9;E^white; and ^#6868c9;E'^white;. See the Macrochip Manual for more information.",
+      descOffset = 12,
+      manualPage = 21
+    },
+  ["srflipflop"] = {
+      name = "SR Flip-Flop", type = "Advanced Component", iec = true, printed = true,
+      image = "srflipflop.png", imageOffset = 8,
+      nodes = { inputs = {left = "S\nC\nR"}, outputs = {right = "Q\n\nQ'"} }, nodeOffset = 8,
+      desc = "Edge-triggered: on each rising ^#6868c9;C^white; edge, ^#6868c9;S^white; sets ^#cc6464;Q^white; and ^#6868c9;R^white; clears it. See the Macrochip Manual for more information.",
+      descOffset = 12,
+      manualPage = 22
+    },
+  ["earleflipflop"] = {
+      name = "Earle Flip-Flop", type = "Advanced Component", iec = true, printed = true,
+      image = "earleflipflop.png", imageOffset = 8,
+      nodes = { inputs = {left = "D\nC\nC'"}, outputs = {right = "Q\n\nQ'"} }, nodeOffset = 8,
+      desc = "Edge-triggered on complementary clocks: copies ^#6868c9;D^white; to ^#cc6464;Q^white; when ^#6868c9;C^white; rises as ^#6868c9;C'^white; falls. See the Macrochip Manual for more information.",
+      descOffset = 12,
+      manualPage = 23
     },
   ["hexdisplay"] = {
       name = "Hexidecimal Display", type = "Advanced Component",
@@ -119,7 +175,7 @@ tooltipData = {
       nodes = { inputs = {left = "A\nB\nC\nD", bottom = "S2 S1", top = "E"}, outputs = {right = "Z"} }, nodeOffset = 8,
       desc = "A 4:1 Multiplexer. See the manual for more information. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
       descOffset = 25,
-      manualPage = 21
+      manualPage = 28
     },
   ["demux"] = {
       name = "1-to-2 Demultiplexer", type = "Advanced Component", iec = true, printed = true,
@@ -134,7 +190,7 @@ tooltipData = {
       nodes = { inputs = {left = "I", bottom = "S2 S1", top = "E"}, outputs = {right = "O1\nO2\nO3\nO4"} }, nodeOffset = 8,
       desc = "A 1:4 Demultiplexer. See the manual for more information. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
       descOffset = 25,
-      manualPage = 22
+      manualPage = 29
     },
   ["mux8to1"] = {
       name = "8-to-1 Multiplexer", type = "Advanced Component", iec = true, printed = true,
@@ -186,7 +242,7 @@ tooltipData = {
       nodes = { inputs = {left = "A\nB"}, outputs = {right = "S\nC"} }, nodeOffset = -6,
       desc = "A half adder adds the two single binary bits from its ^#6868c9;A^white; and ^#6868c9;B^white; Inputs, sending the result to the ^#cc6464;Sum (S)^white; Output and utilizing the ^#cc6464;Carry (C)^white; Output on an overflow. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
       descOffset = -15,
-      manualPage = 17
+      manualPage = 24
     },
   ["halfsubtractor"] = {
       name = "Half Subtractor", type = "Advanced Component", iec = true,
@@ -194,7 +250,7 @@ tooltipData = {
       nodes = { inputs = {left = "X\nY"}, outputs = {right = "D\nB"} }, nodeOffset = 4,
       desc = "A half subtractor is used to perform subtraction of two bits. See the Macrochip Manual for more information. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
       descOffset = 4,
-      manualPage = 19
+      manualPage = 26
     },
   ["fulladder"] = {
       name = "Full Adder", type = "Advanced Component", iec = true,
@@ -202,7 +258,7 @@ tooltipData = {
       nodes = { inputs = {left = "A\nB\nC-in"}, outputs = {right = "C-out\n\nS"} },
       desc = "A full adder adds binary bits and accounts for values carried in as well as out. See the Macrochip Manual for more details.",
       descOffset = -5,
-      manualPage = 18
+      manualPage = 25
     },
   ["fullsubtractor"] = {
       name = "Full Subtractor", type = "Advanced Component", iec = true,
@@ -210,7 +266,7 @@ tooltipData = {
       nodes = { inputs = {left = "X\nY\nB-in"}, outputs = {right = "D\n\nB-out"} }, nodeOffset = 4,
       desc = "A full subtractor is used to perform subtraction of three bits. See the Macrochip Manual for more information.",
       descOffset = 4,
-      manualPage = 20
+      manualPage = 27
     },
   ["3statebufferhigh"] = {
       name = "3-state Buffer (hi)", type = "Advanced Component",
@@ -364,7 +420,7 @@ tooltipData = {
                 outputs = {bottom = "   Q1-Q4", boto = 18} }, nodeOffset = 23,
       desc = "A 4-bit Shift Register. If its Enable ^#6868c9;E^white; Input is wired and false, it holds its Outputs and ignores the Clock (Clear still works). See the Manual for more info.",
       descOffset = 26,
-      manualPage = 24
+      manualPage = 31
     },
   ["8bitshiftreg"] = {
       name = "8-bit Shift Register", type = "Advanced Component", iec = true,
@@ -373,7 +429,7 @@ tooltipData = {
                 outputs = {bottom = "   Q1-Q8", boto = 18} }, nodeOffset = 23,
       desc = "An 8-bit Shift Register. See the Manual for more info. If its Enable ^#6868c9;E^white; Input is wired and false, it holds its Outputs and ignores the Clock (Clear still works).",
       descOffset = 26,
-      manualPage = 24
+      manualPage = 31
     },
   ["2to4decoder"] = {
       name = "2-to-4 Decoder", type = "Advanced Component", iec = true,

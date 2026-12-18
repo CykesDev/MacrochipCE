@@ -377,31 +377,99 @@ component = {
       },
     ["toggleflipflop"] = {
         data = {
-                 inputLevel = {false,false}, outputLevel = {false,true},
+                 inputLevel = {false,false,false,false}, outputLevel = {false,true},
                  clk = false
                },
-        inputPosition = {{-4,1},{-4,-1}}, outputPosition = {{4,1},{4,-1}},
-        inputName = {"T","C"}, outputName = {"Q","Q'"},
+        inputPosition = {{-4,1},{-4,-1},{0,2},{0,-2}}, outputPosition = {{4,1},{4,-1}},
+        inputName = {"T","C","S","R"}, outputName = {"Q","Q'"},
         area = {-4,-2,8,4}, anchor = {-20,-20},
         iec = true, printed = true, mirror = true, ori = 0
       },
     ["jkflipflop"] = {
         data = {
                  inputLevel = {false,false,false,false,false}, outputLevel = {false,true},
-                 clk = false, rev = 1
+                 clk = false, rev = 2
                },
         inputPosition = {{-4,2},{-4,-2},{-4,0},{0,3},{0,-3}}, outputPosition = {{4,2},{4,-2}},
-        inputName = {"J","K","C","S'","R'"}, outputName = {"Q","Q'"},
+        inputName = {"J","K","C","S","R"}, outputName = {"Q","Q'"},
         area = {-4,-3,8,6}, anchor = {-20,-20},
         iec = true, printed = true, mirror = true, ori = 0
       },
     ["srlatch"] = {
+        file = "basicsrlatch",
         data = {
                  inputLevel = {false,false}, outputLevel = {false,true}, rev = 1
                },
         inputPosition = {{-4,1},{-4,-1}}, outputPosition = {{4,1},{4,-1}},
         inputName = {"S","R"}, outputName = {"Q","Q'"},
         area = {-4,-2,8,4}, anchor = {-20,-20},
+        iec = true, printed = true, mirror = true, ori = 0
+      },
+    -- Latches (level-sensitive) and the newer flip-flops (edge-triggered)
+    ["gatedsrlatch"] = {
+        file = "srlatch",   -- image file (the Basic SR Latch's is basicsrlatch)
+        data = {
+                 inputLevel = {false,false,false}, outputLevel = {false,true}
+               },
+        inputPosition = {{-4,2},{-4,-2},{-4,0}}, outputPosition = {{4,2},{4,-2}},
+        inputName = {"S","R","E"}, outputName = {"Q","Q'"},
+        area = {-4,-3,8,6}, anchor = {-20,-20},
+        iec = true, printed = true, mirror = true, ori = 0
+      },
+    ["datalatch"] = {
+        data = {
+                 inputLevel = {false,false,false,false}, outputLevel = {false,true}
+               },
+        inputPosition = {{-4,2},{-4,-1},{0,3},{0,-2}}, outputPosition = {{4,2},{4,-1}},
+        inputName = {"D","E","S","R"}, outputName = {"Q","Q'"},
+        area = {-4,-2,8,5}, anchor = {-25,-25},
+        iec = true, printed = true, mirror = true, ori = {{0,0},{0,1},{1,0}}
+      },
+    ["jklatch"] = {
+        data = {
+                 inputLevel = {false,false,false,false,false}, outputLevel = {false,true}
+               },
+        inputPosition = {{-4,2},{-4,-2},{-4,0},{0,3},{0,-3}}, outputPosition = {{4,2},{4,-2}},
+        inputName = {"J","K","E","S","R"}, outputName = {"Q","Q'"},
+        area = {-4,-3,8,6}, anchor = {-20,-20},
+        iec = true, printed = true, mirror = true, ori = 0
+      },
+    ["togglelatch"] = {
+        data = {
+                 inputLevel = {false,false,false,false}, outputLevel = {false,true}
+               },
+        inputPosition = {{-4,1},{-4,-1},{0,2},{0,-2}}, outputPosition = {{4,1},{4,-1}},
+        inputName = {"T","E","S","R"}, outputName = {"Q","Q'"},
+        area = {-4,-2,8,4}, anchor = {-20,-20},
+        iec = true, printed = true, mirror = true, ori = 0
+      },
+    ["earlelatch"] = {
+        data = {
+                 inputLevel = {false,false,false}, outputLevel = {false,true}
+               },
+        inputPosition = {{-4,2},{-4,0},{-4,-2}}, outputPosition = {{4,2},{4,-2}},
+        inputName = {"D","E","E'"}, outputName = {"Q","Q'"},
+        area = {-4,-3,8,6}, anchor = {-20,-20},
+        iec = true, printed = true, mirror = true, ori = 0
+      },
+    ["srflipflop"] = {
+        data = {
+                 inputLevel = {false,false,false}, outputLevel = {false,true},
+                 clk = false
+               },
+        inputPosition = {{-4,2},{-4,0},{-4,-2}}, outputPosition = {{4,2},{4,-2}},
+        inputName = {"S","C","R"}, outputName = {"Q","Q'"},
+        area = {-4,-3,8,6}, anchor = {-20,-20},
+        iec = true, printed = true, mirror = true, ori = 0
+      },
+    ["earleflipflop"] = {
+        data = {
+                 inputLevel = {false,false,false}, outputLevel = {false,true},
+                 clk = false, clk2 = true
+               },
+        inputPosition = {{-4,2},{-4,0},{-4,-2}}, outputPosition = {{4,2},{4,-2}},
+        inputName = {"D","C","C'"}, outputName = {"Q","Q'"},
+        area = {-4,-3,8,6}, anchor = {-20,-20},
         iec = true, printed = true, mirror = true, ori = 0
       },
     ["fulladder"] = {
@@ -711,10 +779,10 @@ component = {
                  inputLevel = {false,false,false},
                  outputLevel = {false,false,false,false}
                },
-        inputPosition = {{-2,1},{-2,-1},{0,-3}},
-        outputPosition = {{2,2},{2,1},{2,-1},{2,-2}},
+        inputPosition = {{-3,1},{-3,-1},{0,-3}},
+        outputPosition = {{3,2},{3,1},{3,-1},{3,-2}},
         inputName = {"D1","D2","E"}, outputName = {"A1","A2","B1","B2"},
-        area = {-2,-3,4,6}, anchor = {-15,-15},
+        area = {-3,-3,6,6}, anchor = {-15,-15},
         iec = true, printed = true, mirror = true, ori = 0
       },
     ["4to8splitter"] = {
@@ -722,10 +790,10 @@ component = {
                  inputLevel = {false,false,false,false,false},
                  outputLevel = {false,false,false,false,false,false,false,false}
                },
-        inputPosition = {{-2,3},{-2,1},{-2,-1},{-2,-3},{0,-5}},
-        outputPosition = {{2,4},{2,3},{2,2},{2,1},{2,-1},{2,-2},{2,-3},{2,-4}},
+        inputPosition = {{-3,3},{-3,1},{-3,-1},{-3,-3},{0,-5}},
+        outputPosition = {{3,4},{3,3},{3,2},{3,1},{3,-1},{3,-2},{3,-3},{3,-4}},
         inputName = {"D1","D2","D3","D4","E"}, outputName = {"A1","A2","A3","A4","B1","B2","B3","B4"},
-        area = {-2,-5,4,10}, anchor = {-25,-25},
+        area = {-3,-5,6,10}, anchor = {-25,-25},
         iec = true, printed = true, mirror = true, ori = 0
       },
     ["6to12splitter"] = {
@@ -733,10 +801,10 @@ component = {
                  inputLevel = {false,false,false,false,false,false,false},
                  outputLevel = {false,false,false,false,false,false,false,false,false,false,false,false}
                },
-        inputPosition = {{-2,5},{-2,3},{-2,1},{-2,-1},{-2,-3},{-2,-5},{0,-7}},
-        outputPosition = {{2,6},{2,5},{2,4},{2,3},{2,2},{2,1},{2,-1},{2,-2},{2,-3},{2,-4},{2,-5},{2,-6}},
+        inputPosition = {{-3,5},{-3,3},{-3,1},{-3,-1},{-3,-3},{-3,-5},{0,-8}},
+        outputPosition = {{3,6},{3,5},{3,4},{3,3},{3,2},{3,1},{3,-1},{3,-2},{3,-3},{3,-4},{3,-5},{3,-6}},
         inputName = {"D1","D2","D3","D4","D5","D6","E"}, outputName = {"A1","A2","A3","A4","A5","A6","B1","B2","B3","B4","B5","B6"},
-        area = {-2,-7,4,14}, anchor = {-35,-35},
+        area = {-3,-8,6,16}, anchor = {-40,-40},
         iec = true, printed = true, mirror = true, ori = 0
       },
     ["4to2combiner"] = {
@@ -744,10 +812,10 @@ component = {
                  inputLevel = {false,false,false,false,false},
                  outputLevel = {false,false}
                },
-        inputPosition = {{-2,2},{-2,1},{-2,-1},{-2,-2},{0,-3}},
-        outputPosition = {{2,1},{2,-1}},
+        inputPosition = {{-3,2},{-3,1},{-3,-1},{-3,-2},{0,-3}},
+        outputPosition = {{3,1},{3,-1}},
         inputName = {"A1","A2","B1","B2","E"}, outputName = {"Q1","Q2"},
-        area = {-2,-3,4,6}, anchor = {-15,-15},
+        area = {-3,-3,6,6}, anchor = {-15,-15},
         iec = true, printed = true, mirror = true, ori = 0
       },
     ["8to4combiner"] = {
@@ -755,10 +823,10 @@ component = {
                  inputLevel = {false,false,false,false,false,false,false,false,false},
                  outputLevel = {false,false,false,false}
                },
-        inputPosition = {{-2,4},{-2,3},{-2,2},{-2,1},{-2,-1},{-2,-2},{-2,-3},{-2,-4},{0,-5}},
-        outputPosition = {{2,3},{2,1},{2,-1},{2,-3}},
+        inputPosition = {{-3,4},{-3,3},{-3,2},{-3,1},{-3,-1},{-3,-2},{-3,-3},{-3,-4},{0,-5}},
+        outputPosition = {{3,3},{3,1},{3,-1},{3,-3}},
         inputName = {"A1","A2","A3","A4","B1","B2","B3","B4","E"}, outputName = {"Q1","Q2","Q3","Q4"},
-        area = {-2,-5,4,10}, anchor = {-25,-25},
+        area = {-3,-5,6,10}, anchor = {-25,-25},
         iec = true, printed = true, mirror = true, ori = 0
       },
     ["12to6combiner"] = {
@@ -766,10 +834,10 @@ component = {
                  inputLevel = {false,false,false,false,false,false,false,false,false,false,false,false,false},
                  outputLevel = {false,false,false,false,false,false}
                },
-        inputPosition = {{-2,6},{-2,5},{-2,4},{-2,3},{-2,2},{-2,1},{-2,-1},{-2,-2},{-2,-3},{-2,-4},{-2,-5},{-2,-6},{0,-7}},
-        outputPosition = {{2,5},{2,3},{2,1},{2,-1},{2,-3},{2,-5}},
+        inputPosition = {{-3,6},{-3,5},{-3,4},{-3,3},{-3,2},{-3,1},{-3,-1},{-3,-2},{-3,-3},{-3,-4},{-3,-5},{-3,-6},{0,-8}},
+        outputPosition = {{3,5},{3,3},{3,1},{3,-1},{3,-3},{3,-5}},
         inputName = {"A1","A2","A3","A4","A5","A6","B1","B2","B3","B4","B5","B6","E"}, outputName = {"Q1","Q2","Q3","Q4","Q5","Q6"},
-        area = {-2,-7,4,14}, anchor = {-35,-35},
+        area = {-3,-8,6,16}, anchor = {-40,-40},
         iec = true, printed = true, mirror = true, ori = 0
       },
     ["4bitinterleaver"] = {
@@ -777,10 +845,10 @@ component = {
                  inputLevel = {false,false,false,false,false,false},
                  outputLevel = {false,false,false,false}
                },
-        inputPosition = {{-2,1},{-2,0},{-2,-1},{-2,-2},{0,2},{0,-3}},
-        outputPosition = {{2,1},{2,0},{2,-1},{2,-2}},
+        inputPosition = {{-3,1},{-3,0},{-3,-1},{-3,-2},{0,2},{0,-3}},
+        outputPosition = {{3,1},{3,0},{3,-1},{3,-2}},
         inputName = {"A1","A2","B1","B2","M","E"}, outputName = {"Q1","Q2","Q3","Q4"},
-        area = {-2,-3,4,5}, anchor = {-10,-15},
+        area = {-3,-3,6,5}, anchor = {-15,-20},
         iec = true, printed = true, mirror = true, ori = {{0,0},{0,-1},{-1,0}}
       },
     ["8bitinterleaver"] = {
@@ -788,10 +856,10 @@ component = {
                  inputLevel = {false,false,false,false,false,false,false,false,false,false},
                  outputLevel = {false,false,false,false,false,false,false,false}
                },
-        inputPosition = {{-2,3},{-2,2},{-2,1},{-2,0},{-2,-1},{-2,-2},{-2,-3},{-2,-4},{0,4},{0,-5}},
-        outputPosition = {{2,3},{2,2},{2,1},{2,0},{2,-1},{2,-2},{2,-3},{2,-4}},
+        inputPosition = {{-3,3},{-3,2},{-3,1},{-3,0},{-3,-1},{-3,-2},{-3,-3},{-3,-4},{0,4},{0,-5}},
+        outputPosition = {{3,3},{3,2},{3,1},{3,0},{3,-1},{3,-2},{3,-3},{3,-4}},
         inputName = {"A1","A2","A3","A4","B1","B2","B3","B4","M","E"}, outputName = {"Q1","Q2","Q3","Q4","Q5","Q6","Q7","Q8"},
-        area = {-2,-5,4,9}, anchor = {-20,-25},
+        area = {-3,-5,6,9}, anchor = {-20,-25},
         iec = true, printed = true, mirror = true, ori = {{0,0},{0,-1},{-1,0}}
       },
     ["12bitinterleaver"] = {
@@ -799,10 +867,10 @@ component = {
                  inputLevel = {false,false,false,false,false,false,false,false,false,false,false,false,false,false},
                  outputLevel = {false,false,false,false,false,false,false,false,false,false,false,false}
                },
-        inputPosition = {{-2,5},{-2,4},{-2,3},{-2,2},{-2,1},{-2,0},{-2,-1},{-2,-2},{-2,-3},{-2,-4},{-2,-5},{-2,-6},{0,6},{0,-7}},
-        outputPosition = {{2,5},{2,4},{2,3},{2,2},{2,1},{2,0},{2,-1},{2,-2},{2,-3},{2,-4},{2,-5},{2,-6}},
+        inputPosition = {{-3,5},{-3,4},{-3,3},{-3,2},{-3,1},{-3,0},{-3,-1},{-3,-2},{-3,-3},{-3,-4},{-3,-5},{-3,-6},{0,6},{0,-7}},
+        outputPosition = {{3,5},{3,4},{3,3},{3,2},{3,1},{3,0},{3,-1},{3,-2},{3,-3},{3,-4},{3,-5},{3,-6}},
         inputName = {"A1","A2","A3","A4","A5","A6","B1","B2","B3","B4","B5","B6","M","E"}, outputName = {"Q1","Q2","Q3","Q4","Q5","Q6","Q7","Q8","Q9","Q10","Q11","Q12"},
-        area = {-2,-7,4,13}, anchor = {-30,-35},
+        area = {-3,-7,6,13}, anchor = {-30,-35},
         iec = true, printed = true, mirror = true, ori = {{0,0},{0,-1},{-1,0}}
       },
     ["4bitreverser"] = {
@@ -810,10 +878,10 @@ component = {
                  inputLevel = {false,false,false,false,false},
                  outputLevel = {false,false,false,false}
                },
-        inputPosition = {{-2,1},{-2,0},{-2,-1},{-2,-2},{0,-3}},
-        outputPosition = {{2,1},{2,0},{2,-1},{2,-2}},
+        inputPosition = {{-3,1},{-3,0},{-3,-1},{-3,-2},{0,-3}},
+        outputPosition = {{3,1},{3,0},{3,-1},{3,-2}},
         inputName = {"D1","D2","D3","D4","E"}, outputName = {"Q1","Q2","Q3","Q4"},
-        area = {-2,-3,4,5}, anchor = {-10,-15},
+        area = {-3,-3,6,5}, anchor = {-15,-20},
         iec = true, printed = true, mirror = true, ori = {{0,0},{0,-1},{-1,0}}
       },
     ["8bitreverser"] = {
@@ -821,10 +889,10 @@ component = {
                  inputLevel = {false,false,false,false,false,false,false,false,false},
                  outputLevel = {false,false,false,false,false,false,false,false}
                },
-        inputPosition = {{-2,3},{-2,2},{-2,1},{-2,0},{-2,-1},{-2,-2},{-2,-3},{-2,-4},{0,-5}},
-        outputPosition = {{2,3},{2,2},{2,1},{2,0},{2,-1},{2,-2},{2,-3},{2,-4}},
+        inputPosition = {{-3,3},{-3,2},{-3,1},{-3,0},{-3,-1},{-3,-2},{-3,-3},{-3,-4},{0,-5}},
+        outputPosition = {{3,3},{3,2},{3,1},{3,0},{3,-1},{3,-2},{3,-3},{3,-4}},
         inputName = {"D1","D2","D3","D4","D5","D6","D7","D8","E"}, outputName = {"Q1","Q2","Q3","Q4","Q5","Q6","Q7","Q8"},
-        area = {-2,-5,4,9}, anchor = {-20,-25},
+        area = {-3,-5,6,9}, anchor = {-20,-25},
         iec = true, printed = true, mirror = true, ori = {{0,0},{0,-1},{-1,0}}
       },
     ["12bitreverser"] = {
@@ -832,10 +900,10 @@ component = {
                  inputLevel = {false,false,false,false,false,false,false,false,false,false,false,false,false},
                  outputLevel = {false,false,false,false,false,false,false,false,false,false,false,false}
                },
-        inputPosition = {{-2,5},{-2,4},{-2,3},{-2,2},{-2,1},{-2,0},{-2,-1},{-2,-2},{-2,-3},{-2,-4},{-2,-5},{-2,-6},{0,-7}},
-        outputPosition = {{2,5},{2,4},{2,3},{2,2},{2,1},{2,0},{2,-1},{2,-2},{2,-3},{2,-4},{2,-5},{2,-6}},
+        inputPosition = {{-3,5},{-3,4},{-3,3},{-3,2},{-3,1},{-3,0},{-3,-1},{-3,-2},{-3,-3},{-3,-4},{-3,-5},{-3,-6},{0,-7}},
+        outputPosition = {{3,5},{3,4},{3,3},{3,2},{3,1},{3,0},{3,-1},{3,-2},{3,-3},{3,-4},{3,-5},{3,-6}},
         inputName = {"D1","D2","D3","D4","D5","D6","D7","D8","D9","D10","D11","D12","E"}, outputName = {"Q1","Q2","Q3","Q4","Q5","Q6","Q7","Q8","Q9","Q10","Q11","Q12"},
-        area = {-2,-7,4,13}, anchor = {-30,-35},
+        area = {-3,-7,6,13}, anchor = {-30,-35},
         iec = true, printed = true, mirror = true, ori = {{0,0},{0,-1},{-1,0}}
       },
     ["4bitunweaver"] = {
@@ -843,10 +911,10 @@ component = {
                  inputLevel = {false,false,false,false,false,false},
                  outputLevel = {false,false,false,false}
                },
-        inputPosition = {{-2,1},{-2,0},{-2,-1},{-2,-2},{0,2},{0,-3}},
-        outputPosition = {{2,1},{2,0},{2,-1},{2,-2}},
+        inputPosition = {{-3,1},{-3,0},{-3,-1},{-3,-2},{0,2},{0,-3}},
+        outputPosition = {{3,1},{3,0},{3,-1},{3,-2}},
         inputName = {"D1","D2","D3","D4","M","E"}, outputName = {"A1","A2","B1","B2"},
-        area = {-2,-3,4,5}, anchor = {-10,-15},
+        area = {-3,-3,6,5}, anchor = {-15,-20},
         iec = true, printed = true, mirror = true, ori = {{0,0},{0,-1},{-1,0}}
       },
     ["8bitunweaver"] = {
@@ -854,10 +922,10 @@ component = {
                  inputLevel = {false,false,false,false,false,false,false,false,false,false},
                  outputLevel = {false,false,false,false,false,false,false,false}
                },
-        inputPosition = {{-2,3},{-2,2},{-2,1},{-2,0},{-2,-1},{-2,-2},{-2,-3},{-2,-4},{0,4},{0,-5}},
-        outputPosition = {{2,3},{2,2},{2,1},{2,0},{2,-1},{2,-2},{2,-3},{2,-4}},
+        inputPosition = {{-3,3},{-3,2},{-3,1},{-3,0},{-3,-1},{-3,-2},{-3,-3},{-3,-4},{0,4},{0,-5}},
+        outputPosition = {{3,3},{3,2},{3,1},{3,0},{3,-1},{3,-2},{3,-3},{3,-4}},
         inputName = {"D1","D2","D3","D4","D5","D6","D7","D8","M","E"}, outputName = {"A1","A2","A3","A4","B1","B2","B3","B4"},
-        area = {-2,-5,4,9}, anchor = {-20,-25},
+        area = {-3,-5,6,9}, anchor = {-20,-25},
         iec = true, printed = true, mirror = true, ori = {{0,0},{0,-1},{-1,0}}
       },
     ["12bitunweaver"] = {
@@ -865,10 +933,10 @@ component = {
                  inputLevel = {false,false,false,false,false,false,false,false,false,false,false,false,false,false},
                  outputLevel = {false,false,false,false,false,false,false,false,false,false,false,false}
                },
-        inputPosition = {{-2,5},{-2,4},{-2,3},{-2,2},{-2,1},{-2,0},{-2,-1},{-2,-2},{-2,-3},{-2,-4},{-2,-5},{-2,-6},{0,6},{0,-7}},
-        outputPosition = {{2,5},{2,4},{2,3},{2,2},{2,1},{2,0},{2,-1},{2,-2},{2,-3},{2,-4},{2,-5},{2,-6}},
+        inputPosition = {{-3,5},{-3,4},{-3,3},{-3,2},{-3,1},{-3,0},{-3,-1},{-3,-2},{-3,-3},{-3,-4},{-3,-5},{-3,-6},{0,6},{0,-7}},
+        outputPosition = {{3,5},{3,4},{3,3},{3,2},{3,1},{3,0},{3,-1},{3,-2},{3,-3},{3,-4},{3,-5},{3,-6}},
         inputName = {"D1","D2","D3","D4","D5","D6","D7","D8","D9","D10","D11","D12","M","E"}, outputName = {"A1","A2","A3","A4","A5","A6","B1","B2","B3","B4","B5","B6"},
-        area = {-2,-7,4,13}, anchor = {-30,-35},
+        area = {-3,-7,6,13}, anchor = {-30,-35},
         iec = true, printed = true, mirror = true, ori = {{0,0},{0,-1},{-1,0}}
       },
     ["3bitparitygen"] = {

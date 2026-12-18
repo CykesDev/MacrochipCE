@@ -103,72 +103,129 @@ local _GATES = {
     end
   end,
 
-  -- Flip-flops and the SR Latch follow real chips. Set and Reset (the
-  -- overrides) beat the clock. Both on at once drives Q and Q' to the same
-  -- level (both high on the flip-flops, both low on the NOR-style SR Latch).
-  -- Both released on the same evaluation is a race (see latchRelease).
+  -- Latches and flip-flops follow real chips (CMOS 4000-series style):
+  -- Set and Reset are active high, and beat the clock or enable. Both on at
+  -- once drives Q and Q' to the same level (both high on the D, T and JK
+  -- parts, both low on the NOR-style SR latches). Both released on the same
+  -- evaluation is a race (see latchRelease). Latches are level-sensitive
+  -- (they follow their inputs while E is on; unwired E counts as on);
+  -- flip-flops act only on the rising edge of C.
   -- Each returns its outputs, then clk, both (overrides both on) and meta
   -- (metastability phase), stored by netlistCalculation. No nil may come
   -- before a later value: the results are packed into a table, which would
   -- drop everything after a gap.
   ["dataflipflop"] = function(pos,levels)
-    -- levels = { Data,Clock,Set,Reset }; Set and Reset are active high
+    -- levels = { D,C,S,R }
     local part = self.netlist[pos]
-    local S,R = levels[3],levels[4]
-    if S and R then return {true,true},levels[2],true end
-    if S or R then return {S,not S},levels[2] end
     local edge = levels[2] and not part.clk
-    -- a clock edge drives the latch, so it ends a ring at once
-    if not (edge and part.meta) then
-      local q,meta = latchRelease(part)
-      if q ~= nil then return {q,not q},levels[2],false,meta end
-    end
-    local Q = part.outputLevel[1]
-    if edge then Q = levels[1] end
-    return {Q,not Q},levels[2]
+    local out,both,meta = latchCore(part, levels[3], levels[4], true, function(Q)
+      if edge then return levels[1], true end
+      return Q, false
+    end)
+    return out, levels[2], both, meta
   end,
   ["toggleflipflop"] = function(pos,levels)
-    local Q,clk = self.netlist[pos].outputLevel[1],self.netlist[pos].clk
-    if levels[1] and not clk and levels[2] then Q = not Q end
-    return {Q,not Q},levels[2]
-  end,
-  ["srlatch"] = function(pos,levels)
-    -- levels = { Set,Reset }, active high
+    -- levels = { T,C,S,R } (S and R were added in MacrochipCE; old chips
+    -- have them unwired, which changes nothing)
     local part = self.netlist[pos]
-    local S,R = levels[1],levels[2]
-    if S and R then return {false,false},false,true end
-    if S or R then return {S,not S} end
-    local q,meta = latchRelease(part)
-    if q ~= nil then return {q,not q},false,false,meta end
-    local Q = part.outputLevel[1] or false
-    return {Q,not Q}
+    local edge = levels[2] and not part.clk
+    local out,both,meta = latchCore(part, levels[3], levels[4], true, function(Q)
+      if edge and levels[1] then return not Q, true end
+      return Q, false
+    end)
+    return out, levels[2], both, meta
   end,
   ["jkflipflop"] = function(pos,levels)
-    -- levels = { J,K,Clock,Set (S'),Reset (R') }; S' and R' are active low
-    -- and only act when wired
+    -- levels = { J,K,C,S,R }
     local part = self.netlist[pos]
-    local S = isInputConnected(pos,4) and not levels[4]
-    local R = isInputConnected(pos,5) and not levels[5]
-    if S and R then return {true,true},levels[3],true end
-    if S or R then return {S,not S},levels[3] end
     local edge = levels[3] and not part.clk
-    -- a clock edge with J or K high drives the latch, so it ends a ring at
-    -- once (with both low the edge drives nothing)
-    if not (edge and part.meta and (levels[1] or levels[2])) then
-      local q,meta = latchRelease(part)
-      if q ~= nil then return {q,not q},levels[3],false,meta end
+    local out,both,meta = latchCore(part, levels[4], levels[5], true, function(Q)
+      return jkNext(Q, edge, levels[1], levels[2])
+    end)
+    return out, levels[3], both, meta
+  end,
+  ["srflipflop"] = function(pos,levels)
+    -- levels = { S,C,R }: on the rising edge of C, S sets Q, R clears it,
+    -- neither holds it, and both together (undefined on a real chip) race
+    local part = self.netlist[pos]
+    local S,R = levels[1],levels[3]
+    local edge = levels[2] and not part.clk
+    if edge and S and R then
+      local q,meta = raceRoll()
+      return {q,not q}, levels[2], false, meta
     end
-    local Q = part.outputLevel[1]
-    if edge then
-      if levels[1] and levels[2] then
-        Q = not Q
-      elseif levels[1] then
-        Q = true
-      elseif levels[2] then
-        Q = false
-      end
-    end
-    return {Q,not Q},levels[3]
+    local out,both,meta = latchCore(part, false, false, true, function(Q)
+      if edge and (S or R) then return S, true end
+      return Q, false
+    end)
+    return out, levels[2], both, meta
+  end,
+  ["earleflipflop"] = function(pos,levels)
+    -- levels = { D,C,C' }: takes D only when C rises and C' falls on the
+    -- same evaluation. With only one of them wired, the other counts as its
+    -- inverse; with neither wired, nothing ever triggers it.
+    local part = self.netlist[pos]
+    local Q = part.outputLevel[1] or false
+    local C,Cn = complementaryPair(pos, levels, 2, 3)
+    if C == nil then return {Q,not Q}, false, true end
+    if C and not part.clk and not Cn and part.clk2 then Q = levels[1] end
+    return {Q,not Q}, C, Cn
+  end,
+  ["srlatch"] = function(pos,levels)
+    -- Basic SR Latch. levels = { S,R }
+    local out,both,meta = latchCore(self.netlist[pos], levels[1], levels[2], false, holdLevel)
+    return out, false, both, meta
+  end,
+  ["gatedsrlatch"] = function(pos,levels)
+    -- levels = { S,R,E }: S and R only reach the latch while E is on, so E
+    -- falling while both are high releases them together, and they race
+    local E = isEnabled(pos,levels,3)
+    local out,both,meta = latchCore(self.netlist[pos], levels[1] and E, levels[2] and E, false, holdLevel)
+    return out, false, both, meta
+  end,
+  ["datalatch"] = function(pos,levels)
+    -- levels = { D,E,S,R }: transparent while E is on, holds while it is off
+    local E = isEnabled(pos,levels,2)
+    local out,both,meta = latchCore(self.netlist[pos], levels[3], levels[4], true, function(Q)
+      if E then return levels[1], true end
+      return Q, false
+    end)
+    return out, false, both, meta
+  end,
+  ["jklatch"] = function(pos,levels)
+    -- levels = { J,K,E,S,R }: while E is on, J sets, K clears, and both
+    -- toggle Q on every evaluation (an oscillator paced by the chip's Update
+    -- Delta)
+    local E = isEnabled(pos,levels,3)
+    local out,both,meta = latchCore(self.netlist[pos], levels[4], levels[5], true, function(Q)
+      return jkNext(Q, E, levels[1], levels[2])
+    end)
+    return out, false, both, meta
+  end,
+  ["togglelatch"] = function(pos,levels)
+    -- levels = { T,E,S,R }: while T and E are both on, Q toggles on every
+    -- evaluation (an oscillator paced by the chip's Update Delta)
+    local E = isEnabled(pos,levels,2)
+    local out,both,meta = latchCore(self.netlist[pos], levels[3], levels[4], true, function(Q)
+      if E and levels[1] then return not Q, true end
+      return Q, false
+    end)
+    return out, false, both, meta
+  end,
+  ["earlelatch"] = function(pos,levels)
+    -- levels = { D,E,E' }: the Earle latch's own circuit,
+    --   Q = (E and D) or (E' and Q) or (D and Q)
+    -- With E and E' complementary it is a clean D latch. When they disagree
+    -- it misbehaves as the real circuit does: both high can set Q but not
+    -- clear it, both low can clear Q but not set it. With only one of them
+    -- wired, the other counts as its inverse; with neither wired it stays
+    -- closed and holds.
+    local Q = self.netlist[pos].outputLevel[1] or false
+    local E,En = complementaryPair(pos, levels, 2, 3)
+    if E == nil then return {Q,not Q} end
+    local D = levels[1]
+    Q = (E and D) or (En and Q) or (D and Q) or false
+    return {Q,not Q}
   end,
 
   -- Multiplexers and demultiplexers: data runs bottom to top (input 1 is the
@@ -790,17 +847,60 @@ end
 -- value wins, as an active input overpowers the balanced loop.
 LATCH_SET_ODDS, LATCH_RESET_ODDS = 0.45, 0.45
 
+-- One roll of the race: the settled Q, and 1 when it rings instead.
+function raceRoll()
+  local r = chaosRandom()
+  if r < LATCH_SET_ODDS then return true, nil end
+  if r < LATCH_SET_ODDS + LATCH_RESET_ODDS then return false, nil end
+  return true, 1
+end
+
 -- Returns the settled Q and the new metastability phase, or nil when no
 -- race is running (the part goes on as normal).
 function latchRelease(part)
   if part.meta == 1 then return false, 2 end
-  if part.meta == 2 or part.both then
-    local r = chaosRandom()
-    if r < LATCH_SET_ODDS then return true, nil end
-    if r < LATCH_SET_ODDS + LATCH_RESET_ODDS then return false, nil end
-    return true, 1
-  end
+  if part.meta == 2 or part.both then return raceRoll() end
   return nil
+end
+
+-- The shared core of every latch and flip-flop. S and R are the overrides
+-- (active high); bothLevel is what Q and Q' both show while both are on.
+-- drive(Q) gives the part's own next Q from its current one, and whether
+-- an input actively drove it (which ends a ring at once, as a driven input
+-- overpowers the balanced loop). Returns the outputs, both and meta.
+function latchCore(part, S, R, bothLevel, drive)
+  if S and R then return {bothLevel,bothLevel}, true end
+  if S or R then return {S,not S}, false end
+  local Q = part.outputLevel[1] or false
+  local nextQ, driven = drive(Q)
+  if not (driven and part.meta) then
+    local q,meta = latchRelease(part)
+    if q ~= nil then return {q,not q}, false, meta end
+  end
+  return {nextQ,not nextQ}, false
+end
+
+-- For parts with nothing to drive them but their overrides.
+function holdLevel(Q) return Q, false end
+
+-- J and K: with go on, J sets, K clears, both toggle, neither holds.
+function jkNext(Q, go, J, K)
+  if go and (J or K) then
+    if J and K then return not Q, true end
+    return J, true
+  end
+  return Q, false
+end
+
+-- A complementary pair of inputs (E and E', or C and C'): with only one
+-- wired, the other counts as its inverse. Returns nil when neither is wired.
+function complementaryPair(pos, levels, a, b)
+  local wa, wb = isInputConnected(pos,a), isInputConnected(pos,b)
+  if not wa and not wb then return nil end
+  local A, B = levels[a], levels[b]
+  if not wa then A = not B end
+  if not wb then B = not A end
+  return A, B
 end
 
 -- Random numbers for chaos (the release race). With fixedChaosSeed
@@ -852,11 +952,18 @@ function chaosSeedText(circuitName, place, netlist)
 end
 
 -- Parts that run the release race, and their override pins, as
--- {set, reset, active level}. Used by the race and by behaviour checks.
+-- {set, reset} (none on the SR flip-flop, which races only on a clock
+-- edge). Used by the race and by behaviour checks.
 LATCH_PARTS = {
-  dataflipflop = {3, 4, true},
-  srlatch = {1, 2, true},
-  jkflipflop = {4, 5, false}
+  dataflipflop = {3, 4},
+  toggleflipflop = {3, 4},
+  jkflipflop = {4, 5},
+  srflipflop = {},
+  srlatch = {1, 2},
+  gatedsrlatch = {1, 2},
+  datalatch = {3, 4},
+  jklatch = {4, 5},
+  togglelatch = {3, 4}
 }
 
 -- Compare two values by content (scalars directly, tables key by key).
@@ -987,6 +1094,8 @@ function netlistCalculation(dt, changes)
       elseif name == "buttonedge" then
         set("on", v1); set("held", v2)
       end
+    elseif name == "earleflipflop" then
+      set("clk", v1); set("clk2", v2)
     elseif LATCH_PARTS[name] then
       set("clk", v1); set("both", v2); set("meta", v3)
       if v3 then self.metastable = true end
@@ -1273,7 +1382,7 @@ end
 -- orientations, intervals, remote names, colours, counter limits, and the
 -- positions of switches and switch banks (a control's setting, not activity).
 -- Memory chips are cleared. Every pin goes low.
-local COLD_FIELDS = {"inputLevel", "outputLevel", "clk", "roll", "pulse", "decimal"}
+local COLD_FIELDS = {"inputLevel", "outputLevel", "clk", "clk2", "roll", "pulse", "decimal"}
 local COLD_KEEP = {switch = true, switchbank = true}
 
 local function coldCopy(value)
