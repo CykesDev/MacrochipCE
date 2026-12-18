@@ -103,13 +103,28 @@ local _GATES = {
     end
   end,
 
+  -- Flip-flops and the SR Latch follow real chips. Set and Reset (the
+  -- overrides) beat the clock. Both on at once drives Q and Q' to the same
+  -- level (both high on the flip-flops, both low on the NOR-style SR Latch).
+  -- Both released on the same evaluation is a race (see latchRelease).
+  -- Each returns its outputs, then clk, both (overrides both on) and meta
+  -- (metastability phase), stored by netlistCalculation. No nil may come
+  -- before a later value: the results are packed into a table, which would
+  -- drop everything after a gap.
   ["dataflipflop"] = function(pos,levels)
-    -- levels = { Data,Clock,Set,Reset }
-    local Q,clk = self.netlist[pos].outputLevel[1],self.netlist[pos].clk
-    if levels[2] and not clk then Q = levels[1] end
-    -- Set and Reset both high: Q and Q' both high, as the manual describes
-    if levels[3] and levels[4] then return {true,true},levels[2] end
-    if levels[4] then Q = false elseif levels[3] then Q = true end
+    -- levels = { Data,Clock,Set,Reset }; Set and Reset are active high
+    local part = self.netlist[pos]
+    local S,R = levels[3],levels[4]
+    if S and R then return {true,true},levels[2],true end
+    if S or R then return {S,not S},levels[2] end
+    local edge = levels[2] and not part.clk
+    -- a clock edge drives the latch, so it ends a ring at once
+    if not (edge and part.meta) then
+      local q,meta = latchRelease(part)
+      if q ~= nil then return {q,not q},levels[2],false,meta end
+    end
+    local Q = part.outputLevel[1]
+    if edge then Q = levels[1] end
     return {Q,not Q},levels[2]
   end,
   ["toggleflipflop"] = function(pos,levels)
@@ -118,27 +133,38 @@ local _GATES = {
     return {Q,not Q},levels[2]
   end,
   ["srlatch"] = function(pos,levels)
-    local Q = self.netlist[pos].outputLevel[1] or levels[1]
-    if levels[2] then Q = false end
+    -- levels = { Set,Reset }, active high
+    local part = self.netlist[pos]
+    local S,R = levels[1],levels[2]
+    if S and R then return {false,false},false,true end
+    if S or R then return {S,not S} end
+    local q,meta = latchRelease(part)
+    if q ~= nil then return {q,not q},false,false,meta end
+    local Q = part.outputLevel[1] or false
     return {Q,not Q}
   end,
   ["jkflipflop"] = function(pos,levels)
-    -- levels = { J,K,Clock,Set/Preset,Reset/Clear }
-    local Q,clk = self.netlist[pos].outputLevel[1],self.netlist[pos].clk
-    if levels[3] and not clk then
+    -- levels = { J,K,Clock,Set (S'),Reset (R') }; S' and R' are active low
+    -- and only act when wired
+    local part = self.netlist[pos]
+    local S = isInputConnected(pos,4) and not levels[4]
+    local R = isInputConnected(pos,5) and not levels[5]
+    if S and R then return {true,true},levels[3],true end
+    if S or R then return {S,not S},levels[3] end
+    local edge = levels[3] and not part.clk
+    -- a clock edge with J or K high drives the latch, so it ends a ring at
+    -- once (with both low the edge drives nothing)
+    if not (edge and part.meta and (levels[1] or levels[2])) then
+      local q,meta = latchRelease(part)
+      if q ~= nil then return {q,not q},levels[3],false,meta end
+    end
+    local Q = part.outputLevel[1]
+    if edge then
       if levels[1] and levels[2] then
         Q = not Q
       elseif levels[1] then
         Q = true
       elseif levels[2] then
-        Q = false
-      end
-    end
-    local Set,Reset = isInputConnected(pos,4),isInputConnected(pos,5)
-    if Set or Reset then
-      if (Set and not levels[4]) and (not Reset or (Reset and levels[5])) then   -- Set/Preset on low
-        Q = true
-      elseif (not Set or (Set and levels[4])) and (Reset and not levels[5]) then -- Reset/Clear on low
         Q = false
       end
     end
@@ -747,6 +773,92 @@ function delayFromQueue(queue, index, out)
   return pending, level
 end
 
+-- Release race. On a real latch, Set and Reset released at the same instant
+-- race each other: one side of the latch switches first and wins (about
+-- equally often either way), or the latch is caught balanced on the edge
+-- (metastable) and rings before thermal noise settles it. Here, when both
+-- overrides were on in the last evaluation and both are off now, the part
+-- rolls:
+--   45%  Q=1, Q'=0
+--   45%  Q=0, Q'=1
+--   10%  metastable: Q=1/Q'=0, then Q=0/Q'=1 on the next evaluation, then
+--        it rolls again
+-- Each roll can ring again, so a long ring is rare but has no fixed limit.
+-- While any part rings its chip evaluates every tick (see calcNetlist).
+-- An override switched back on during the ring ends it at once; a clock
+-- edge that drives the part (D, or J or K high) ends it too, and the clocked
+-- value wins, as an active input overpowers the balanced loop.
+LATCH_SET_ODDS, LATCH_RESET_ODDS = 0.45, 0.45
+
+-- Returns the settled Q and the new metastability phase, or nil when no
+-- race is running (the part goes on as normal).
+function latchRelease(part)
+  if part.meta == 1 then return false, 2 end
+  if part.meta == 2 or part.both then
+    local r = chaosRandom()
+    if r < LATCH_SET_ODDS then return true, nil end
+    if r < LATCH_SET_ODDS + LATCH_RESET_ODDS then return false, nil end
+    return true, 1
+  end
+  return nil
+end
+
+-- Random numbers for chaos (the release race). With fixedChaosSeed
+-- (macrochipce.config) each chip runs its own xorshift32 generator, seeded
+-- from its circuit and kept in the chip's own state, so the same circuit at
+-- the same place replays the same rolls after every load or cold start, and
+-- nothing else in the world can disturb the sequence. Otherwise rolls come
+-- from math.random, and every run differs.
+function chaosRandom()
+  local x = self.chaosState
+  if not x then return math.random() end
+  x = x ~ ((x << 13) & 0xFFFFFFFF)
+  x = x ~ (x >> 17)
+  x = x ~ ((x << 5) & 0xFFFFFFFF)
+  self.chaosState = x
+  return x / 4294967296
+end
+
+-- The generator state for a seed text, or nil (unseeded) without one.
+function chaosSeedState(seedText)
+  if not seedText then return nil end
+  local x = chaosHash(seedText)
+  if x == 0 then x = 1 end   -- xorshift never leaves 0
+  return x
+end
+
+-- FNV-1a, 32 bits: a fast, stable hash of a string.
+function chaosHash(text)
+  local h = 2166136261
+  for i = 1, #text do
+    h = ((h ~ text:byte(i)) * 16777619) & 0xFFFFFFFF
+  end
+  return h
+end
+
+-- The text a fixed chaos seed is made from: the circuit's name, the chip's
+-- place in the world, and every part in the circuit (by position, so the
+-- order is always the same).
+function chaosSeedText(circuitName, place, netlist)
+  local keys = {}
+  for pos in pairs(netlist or {}) do keys[#keys + 1] = tostring(pos) end
+  table.sort(keys)
+  local parts = {}
+  for i, pos in ipairs(keys) do
+    local part = netlist[pos]
+    parts[i] = pos..":"..tostring(part.name)..":"..tostring(part.ori)..":"..tostring(part.mirror)
+  end
+  return tostring(circuitName).."|"..tostring(place).."|"..table.concat(parts, ";")
+end
+
+-- Parts that run the release race, and their override pins, as
+-- {set, reset, active level}. Used by the race and by behaviour checks.
+LATCH_PARTS = {
+  dataflipflop = {3, 4, true},
+  srlatch = {1, 2, true},
+  jkflipflop = {4, 5, false}
+}
+
 -- Compare two values by content (scalars directly, tables key by key).
 local function sameValue(a, b)
   if a == b then return true end
@@ -784,6 +896,7 @@ local CLOCK_FIELDS = {
 function netlistCalculation(dt, changes)
   local computed = {}
   local changed, real = false, false
+  self.metastable = false   -- set when a latch is still ringing (latchRelease)
 
   for pos in pairs(self.netlist) do
     local name = self.netlist[pos].name
@@ -874,6 +987,9 @@ function netlistCalculation(dt, changes)
       elseif name == "buttonedge" then
         set("on", v1); set("held", v2)
       end
+    elseif LATCH_PARTS[name] then
+      set("clk", v1); set("both", v2); set("meta", v3)
+      if v3 then self.metastable = true end
     elseif type(v1) ~= "nil" then
       set("clk", v1)
       if type(v2) ~= "nil" then set("on", v2) end
@@ -1184,6 +1300,8 @@ function coldStart(netlist, pins)
         part.pulse = 0.05                   -- no pulse running
       elseif name == "edgeswitch" then
         part.clk = nil                      -- no edge from the input already high at power-up
+      elseif LATCH_PARTS[name] then
+        part.both, part.meta = nil, nil     -- no race running
       elseif name == "button" then
         part.on, part.clk = false, 0
       elseif name == "buttonedge" then

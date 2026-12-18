@@ -134,6 +134,13 @@ function initialUpload()
       saveData()
       self.hint = {text = wrapHint("^orange;"..#removed.." unknown component"..(#removed == 1 and "" or "s")
         .." removed:^white; "..list..". The chip stays off until you switch it on.", 40), timer = 0, hold = 6, always = true}
+    elseif self.review and self.review.reason == "changed" then
+      -- parts whose behaviour changed (see BEHAVIOUR_CHANGES in circuitinfo.lua)
+      local list = table.concat(partDisplayNames(self.review.parts), ", ")
+      editorLog("changedparts", {parts = list})
+      self.hint = {text = wrapHint("^orange;Behaviour changed:^white; "..list.." now work"
+        ..(#self.review.parts == 1 and "s" or "").." differently (see the Manual). The chip stays off until you switch it on.", 40),
+        timer = 0, hold = 6, always = true}
     end
     setOccupied()
     initBoard()

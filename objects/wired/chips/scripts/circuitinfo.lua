@@ -71,6 +71,77 @@ function unknownParts(netlist)
   return names
 end
 
+-- Behaviour revisions. When a part's behaviour changes in a way that can
+-- change what an existing circuit does, its revision goes up here and in its
+-- component data (rev, so newly placed parts carry it). A saved part with an
+-- older revision (no rev at all counts as 0) is checked against each change
+-- it missed; if the change could affect it, the chip powers off and the
+-- editor says which parts changed. Switching the chip back on accepts the
+-- change: every part is stamped with its current revision.
+--   affects(part, pins) says whether the change can show in this part.
+BEHAVIOUR_CHANGES = {
+  -- 1: flip-flops and the SR Latch follow real chips when Set and Reset are
+  -- both on (and race when both are released). Only parts with both
+  -- overrides wired can ever have both on.
+  {parts = {dataflipflop = true, srlatch = true, jkflipflop = true},
+   affects = function(part, pins)
+     local overrides = LATCH_PARTS and LATCH_PARTS[part.name]
+     return overrides ~= nil and pinWired(part, pins, overrides[1]) and pinWired(part, pins, overrides[2])
+   end}
+}
+
+-- The current revision of each component (0 for those never changed).
+function behaviourRevision(name)
+  local rev = 0
+  for i, change in ipairs(BEHAVIOUR_CHANGES) do
+    if change.parts[name] then rev = i end
+  end
+  return rev
+end
+
+-- Whether a part's input is wired, from a pins table (works before the chip
+-- has set up its own).
+function pinWired(part, pins, node)
+  local id = part.inputPins and part.inputPins[node]
+  local pin = id and pins and pins[id]
+  return type(pin) == "table" and type(pin.connections) == "table"
+    and type(pin.connections.from) == "table" and next(pin.connections.from) ~= nil
+end
+
+-- The parts of a circuit whose behaviour changed since they were saved, in
+-- a way that can show, as a sorted list of their names.
+function changedParts(netlist, pins)
+  local names, seen = {}, {}
+  for _, part in pairs(netlist or {}) do
+    local rev = part.rev or 0
+    for i = rev + 1, #BEHAVIOUR_CHANGES do
+      local change = BEHAVIOUR_CHANGES[i]
+      if change.parts[part.name] and change.affects(part, pins) and not seen[part.name] then
+        seen[part.name] = true
+        names[#names + 1] = tostring(part.name)
+      end
+    end
+  end
+  table.sort(names)
+  return names
+end
+
+-- Names players see for parts in behaviour notices.
+PART_DISPLAY_NAMES = {dataflipflop = "Data flip-flop", srlatch = "SR Latch", jkflipflop = "JK flip-flop"}
+function partDisplayNames(names)
+  local shown = {}
+  for i, name in ipairs(names or {}) do shown[i] = PART_DISPLAY_NAMES[name] or name end
+  return shown
+end
+
+-- Accepts every behaviour change: stamps each part with its current revision.
+function stampRevisions(netlist)
+  for _, part in pairs(netlist or {}) do
+    local rev = behaviourRevision(part.name)
+    if rev > 0 then part.rev = rev end
+  end
+end
+
 -- Whether saved circuit data is a sub-circuit rather than a full circuit.
 function isSubCircuit(savedData)
   return type(savedData) == "table" and savedData.subCircuit == true

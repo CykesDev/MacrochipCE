@@ -8,7 +8,7 @@ function initManual(page,previous)
   local w,h = (self.pane.width-400)/2, (self.pane.height-250)/2
   self.screen = "manual"
   SUI.addElement("manual",{
-    totalpages = 28, currentpage = 1, zLevel = 1, pos = {0,0},
+    totalpages = 29, currentpage = 1, zLevel = 1, pos = {0,0},
     texts = {
       { text = "^shadow;MACROCHIP USERS MANUAL", pos = {200+w,230+h}, hAnchor = "mid", vAnchor = "top", size = 12, color = "white", zLevel = 1 }
     }
@@ -98,7 +98,7 @@ function initManual(page,previous)
   })
   -- NEXT PAGE
   SUI.addElement(">Next Page",{
-    parent = "manual", notpage = 28, zLevel = 2, pos = {283+w,13+h},
+    parent = "manual", notpage = 29, zLevel = 2, pos = {283+w,13+h},
     texts = {{ text = "^shadow;Next Page",
                offset = {65,3}, hAnchor = "right", vAnchor = "bottom", size = 8, color = "darkcyan", hovercolor = "cyan", zLevel = 2 }},
     images = {{ png = self.dir.."manual/blank.png", scale = 1, zLevel = 3, hover = { png = self.dir.."board/arrow_right.png", offset = {7,0}}}},
@@ -240,7 +240,7 @@ function initManual(page,previous)
       { text = "^shadow;4. Advanced Components",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;A number of more advanced components are also available for use on the virtual circuit.\n"..
-               "Some of these are too complicated to detail fully on their tooltips, so they are explained\n"..
+               "Some of these are too complicated to detail fully on their tooltips, so they are\n"..
                "explained more clearly within this chapter.\n",
                pos = {38+w,100+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
     }
@@ -291,7 +291,7 @@ function initManual(page,previous)
                "Input level changes to high, the ^#cc6464;Q^white; Output level switches from its current output state,\n"..
                "with the ^#cc6464;Q'^white; Output level being the inverse of that\n\n"..
                "If however ^#6868c9;T^white; is low, then the ^#cc6464;Q/Q'^white; Outputs keep their current state.\n\n"..
-               "^#6868c9;T^white; is invertable to ^#6868c9;'T^white; whilst in Inspect mode with the ^green;Right Mouse Button^white;, and vice-versa.",
+               "For a flip-flop that toggles while ^#6868c9;T^white; is low instead, add a NOT gate in front of ^#6868c9;T^white;.",
                pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 },
       { text = "^shadow;^#6868c9;T                  ^#cc6464;Q\n^#6868c9; C                   ^#cc6464;Q'",
                pos = {200+w,168+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "white", zLevel = 2 }
@@ -309,7 +309,9 @@ function initManual(page,previous)
                "of that.  Otherwise, those Ouputs retain their previous states.\n\n"..
                "If the ^#6868c9;Set (S)^white; Input is high then the ^#cc6464;Q^white; is set high and ^#cc6464;Q'^white; low, whilst if the ^#6868c9;Reset (R)^white;\n"..
                "Input is high then ^#cc6464;Q^white; is set low and ^#cc6464;Q'^white; high.  If both ^#6868c9;R^white; and ^#6868c9;S^white; are high, then ^#cc6464;Q/Q'^white; are both\n"..
-               "set high. These apply irrespective of the ^#6868c9;D^white; and ^#6868c9;C^white; Inputs.",
+               "set high. These apply irrespective of the ^#6868c9;D^white; and ^#6868c9;C^white; Inputs.\n\n"..
+               "If ^#6868c9;S^white; and ^#6868c9;R^white; are released together they race, as on a real chip: ^#cc6464;Q^white; settles high or low at\n"..
+               "random, and now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
                pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 },
       { text = "^shadow;^#6868c9;S\n^#6868c9;D                 ^#cc6464;Q\n^#6868c9; C                  ^#cc6464;Q'\n^#6868c9;R",
                pos = {200+w,168+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "white", zLevel = 2 }
@@ -327,7 +329,9 @@ function initManual(page,previous)
                "it from its current state, and neither keeps it as it is.  ^#cc6464;Q'^white; is always the inverse of ^#cc6464;Q^white;.\n\n"..
                "The ^#6868c9;Set (S')^white; and ^#6868c9;Reset (R')^white; Inputs are active low, and only act when wired.  If ^#6868c9;S'^white; is low\n"..
                "then ^#cc6464;Q^white; is set high and ^#cc6464;Q'^white; low, whilst if ^#6868c9;R'^white; is low then ^#cc6464;Q^white; is set low and ^#cc6464;Q'^white; high.  If both\n"..
-               "are low, ^#cc6464;Q/Q'^white; keep their current state.  These apply irrespective of the ^#6868c9;J^white;, ^#6868c9;K^white; and ^#6868c9;C^white; Inputs.",
+               "are low, ^#cc6464;Q/Q'^white; are both set high.  These apply irrespective of the ^#6868c9;J^white;, ^#6868c9;K^white; and ^#6868c9;C^white; Inputs.\n\n"..
+               "If ^#6868c9;S'^white; and ^#6868c9;R'^white; are released together they race, as on a real chip: ^#cc6464;Q^white; settles high or low at\n"..
+               "random, and now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
                pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 },
       { text = "^shadow;^#6868c9;J\nC\nK",
                pos = {172+w,168+h}, hAnchor = "right", vAnchor = "mid", size = 10, color = "white", zLevel = 2 },
@@ -339,9 +343,27 @@ function initManual(page,previous)
                pos = {200+w,144+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "white", zLevel = 2 }
     }
   })
-  -- Half Adder
+  -- SR Latch
   SUI.addElement("p.16",{
     parent = "manual", page = 16, zLevel = 1,
+    images = {{ png = self.dir.."tooltips/srlatch.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
+    texts = {
+      { text = "^shadow;SR Latch",
+                pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
+      { text = "^shadow;On the SR Latch, a high ^#6868c9;Set (S)^white; Input sets the ^#cc6464;Q^white; Output high and ^#cc6464;Q'^white; low, whilst a\n"..
+               "high ^#6868c9;Reset (R)^white; Input sets ^#cc6464;Q^white; low and ^#cc6464;Q'^white; high.  When both are low, ^#cc6464;Q/Q'^white; keep their current\n"..
+               "state, so the latch remembers which of the two was last high.\n\n"..
+               "If both ^#6868c9;S^white; and ^#6868c9;R^white; are high, then ^#cc6464;Q/Q'^white; are both set low.\n\n"..
+               "If ^#6868c9;S^white; and ^#6868c9;R^white; are released together they race, as on a real chip: ^#cc6464;Q^white; settles high or low at\n"..
+               "random, and now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
+               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 },
+      { text = "^shadow;^#6868c9;S                  ^#cc6464;Q\n^#6868c9;R                  ^#cc6464;Q'",
+               pos = {200+w,168+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "white", zLevel = 2 }
+    }
+  })
+  -- Half Adder
+  SUI.addElement("p.17",{
+    parent = "manual", page = 17, zLevel = 1,
     images = {{ png = self.dir.."tooltips/halfadder.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;Half Adder",
@@ -355,8 +377,8 @@ function initManual(page,previous)
     }
   })
   -- Full Adder
-  SUI.addElement("p.17",{
-    parent = "manual", page = 17, zLevel = 1,
+  SUI.addElement("p.18",{
+    parent = "manual", page = 18, zLevel = 1,
     images = {{ png = self.dir.."tooltips/fulladder.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;Full Adder",
@@ -372,8 +394,8 @@ function initManual(page,previous)
     }
   })
   -- Half Subtractor
-  SUI.addElement("p.18",{
-    parent = "manual", page = 18, zLevel = 1,
+  SUI.addElement("p.19",{
+    parent = "manual", page = 19, zLevel = 1,
     images = {{ png = self.dir.."tooltips/halfsubtractor.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;Half Subtractor",
@@ -390,8 +412,8 @@ function initManual(page,previous)
     }
   })
   -- Full Subtractor
-  SUI.addElement("p.19",{
-    parent = "manual", page = 19, zLevel = 1,
+  SUI.addElement("p.20",{
+    parent = "manual", page = 20, zLevel = 1,
     images = {{ png = self.dir.."tooltips/fullsubtractor.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;Full Subtractor",
@@ -408,8 +430,8 @@ function initManual(page,previous)
     }
   })
   -- 4-to-1 Mux
-  SUI.addElement("p.20",{
-    parent = "manual", page = 20, zLevel = 1,
+  SUI.addElement("p.21",{
+    parent = "manual", page = 21, zLevel = 1,
     images = {{ png = self.dir.."tooltips/4to1mux.png:default", pos = {200+w,163+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;4-to-1 Multiplexer",
@@ -430,8 +452,8 @@ function initManual(page,previous)
     }
   })
   -- 1-to-4 Demux
-  SUI.addElement("p.21",{
-    parent = "manual", page = 21, zLevel = 1,
+  SUI.addElement("p.22",{
+    parent = "manual", page = 22, zLevel = 1,
     images = {{ png = self.dir.."tooltips/1to4demux.png:default", pos = {200+w,163+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;1-to-4 Demultiplexer",
@@ -452,8 +474,8 @@ function initManual(page,previous)
     }
   })
   -- Sync. Counter
-  SUI.addElement("p.22",{
-    parent = "manual", page = 22, zLevel = 1,
+  SUI.addElement("p.23",{
+    parent = "manual", page = 23, zLevel = 1,
     images = {{ png = self.dir.."tooltips/4bitsynccounter.png"..di, pos = {250+w,183+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;4-bit Synchronous Counter",
@@ -481,8 +503,8 @@ function initManual(page,previous)
     }
   })
   -- Shift Registers
-  SUI.addElement("p.23",{
-    parent = "manual", page = 23, zLevel = 1,
+  SUI.addElement("p.24",{
+    parent = "manual", page = 24, zLevel = 1,
     images = {{ png = self.dir.."tooltips/4bitshiftreg.png"..di, pos = {147+w,168+h}, centered = true, zLevel = 2 },
               { png = self.dir.."tooltips/8bitshiftreg.png"..di, pos = {277+w,168+h}, centered = true, zLevel = 2 }},
     texts = {
@@ -517,8 +539,8 @@ function initManual(page,previous)
     }
   })
   -- ALU
-  SUI.addElement("p.24",{
-    parent = "manual", page = 24, zLevel = 1,
+  SUI.addElement("p.25",{
+    parent = "manual", page = 25, zLevel = 1,
     images = {
       { png = self.dir.."tooltips/4bitALU.png", pos = {277+w,168+h}, centered = true, zLevel = 2 },
       { png = self.dir.."manual/ALUdatasheet.png", pos = {38+w,50+h}, scale = 0.5, zLevel = 2 }
@@ -549,7 +571,7 @@ function initManual(page,previous)
   })
   -- 5. WIRING
   SUI.addElement("5. Wiring",{
-    parent = "manual", page = 25, zLevel = 1,
+    parent = "manual", page = 26, zLevel = 1,
     images = {{ png = self.dir.."board/wiringicon.png:selected.0", pos = {200+w,180+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;5. Wiring",
@@ -567,7 +589,7 @@ function initManual(page,previous)
   })
   -- 6. LABELS
   SUI.addElement("^shadow;6. Labels",{
-    parent = "manual", page = 26, zLevel = 1,
+    parent = "manual", page = 27, zLevel = 1,
     images = {{ png = self.dir.."board/labelicon.png:selected", pos = {200+w,180+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;6. Labels",
@@ -583,7 +605,7 @@ function initManual(page,previous)
   })
   -- 7. DELETING
   SUI.addElement("7. Deleting",{
-    parent = "manual", page = 27, zLevel = 1,
+    parent = "manual", page = 28, zLevel = 1,
     images = {{ png = self.dir.."board/deleteicon.png:selected", pos = {200+w,180+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;7. Deleting",
@@ -598,13 +620,13 @@ function initManual(page,previous)
   })
   -- CONTRIBUTORS
   SUI.addElement("Contributors",{
-    parent = "manual", page = 28, zLevel = 2,
+    parent = "manual", page = 29, zLevel = 2,
     texts = {{ text = "^shadow;With many thanks to the following...\n\n^orange;°^white; Chucklefish\nWinterbraid\nZoomah\nLoneSlider\nFevix",
                 pos = {200+w,140+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "white", zLevel = 4 }}
   })
   local UFOrow = 1
   SUI.addElement("UFO",{
-    parent = "manual", page = 28, zLevel = 2, pos = {205+w,135+h}, offset = {0,0}, scale = 2, centered = true,
+    parent = "manual", page = 29, zLevel = 2, pos = {205+w,135+h}, offset = {0,0}, scale = 2, centered = true,
     images = {{ png = self.dir.."manual/ufo.png", offset = {0,0}, centered = true, scale = 2, zLevel = 4,
                 anim = "loop", size = {27,20}, frames = 12, frameRow = UFOrow, fps = 24 }},
     mouseOver = {0,0,27,20},
@@ -634,9 +656,9 @@ function keyboardEvent.manual(key, shift, caps)
     elseif key == "2" then currentpage = 3
     elseif key == "3" then currentpage = 5
     elseif key == "4" then currentpage = 10
-    elseif key == "5" then currentpage = 25
-    elseif key == "6" then currentpage = 26
-    elseif key == "7" then currentpage = 27
+    elseif key == "5" then currentpage = 26
+    elseif key == "6" then currentpage = 27
+    elseif key == "7" then currentpage = 28
   end
   if key == "pageup" or key == "pagedown" then
     currentpage = math.clamp(currentpage+(key == "pagedown" and 1 or -1),1,totalpages)
@@ -660,9 +682,9 @@ function mouse.clickEvent.manual(position,button,buttonDown)
     elseif SUI.focus == ">Macrochip Nodes" then currentpage = 3
     elseif SUI.focus == ">Components" then currentpage = 5
     elseif SUI.focus == ">Advanced Components" then currentpage = 10
-    elseif SUI.focus == ">Wiring" then currentpage = 25
-    elseif SUI.focus == ">Labels" then currentpage = 26
-    elseif SUI.focus == ">Deleting" then currentpage = 27
+    elseif SUI.focus == ">Wiring" then currentpage = 26
+    elseif SUI.focus == ">Labels" then currentpage = 27
+    elseif SUI.focus == ">Deleting" then currentpage = 28
     elseif SUI.focus == ">Previous Page" or SUI.focus == ">Next Page" then
       currentpage = math.clamp(currentpage+((SUI.focus == ">Next Page" and 1) or -1),1,totalpages)
       if SUI.focus == ">Next Page" and currentpage == totalpages then self.ufoScore = 0 end
@@ -689,7 +711,7 @@ end
 
 function drawManual()
   self.canvas:drawImage(self.dir.."manual/manual.png", {(self.pane.width-400)/2,(self.pane.height-250)/2}, 1)
-  if SUI.screen["manual"].element.manual.currentpage == 27 then ufo() end
+  if SUI.screen["manual"].element.manual.currentpage == 28 then ufo() end
   SUI.drawScreen("manual")
   local currentpage = SUI.screen["manual"].element.manual.currentpage
   hobo.drawText("P. "..currentpage,(self.pane.width-400)/2+200,(self.pane.height-250)/2+4,"mid","bottom",8,"cyan")

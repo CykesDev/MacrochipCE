@@ -368,7 +368,7 @@ component = {
     ["dataflipflop"] = {
         data = {
                  inputLevel = {false,false,false,false}, outputLevel = {false,true},
-                 clk = false
+                 clk = false, rev = 1
                },
         inputPosition = {{-4,2},{-4,-1},{0,3},{0,-2}}, outputPosition = {{4,2},{4,-1}},
         inputName = {"D","C","S","R"}, outputName = {"Q","Q'"},
@@ -388,7 +388,7 @@ component = {
     ["jkflipflop"] = {
         data = {
                  inputLevel = {false,false,false,false,false}, outputLevel = {false,true},
-                 clk = false
+                 clk = false, rev = 1
                },
         inputPosition = {{-4,2},{-4,-2},{-4,0},{0,3},{0,-3}}, outputPosition = {{4,2},{4,-2}},
         inputName = {"J","K","C","S'","R'"}, outputName = {"Q","Q'"},
@@ -397,7 +397,7 @@ component = {
       },
     ["srlatch"] = {
         data = {
-                 inputLevel = {false,false}, outputLevel = {false,true}
+                 inputLevel = {false,false}, outputLevel = {false,true}, rev = 1
                },
         inputPosition = {{-4,1},{-4,-1}}, outputPosition = {{4,1},{4,-1}},
         inputName = {"S","R"}, outputName = {"Q","Q'"},

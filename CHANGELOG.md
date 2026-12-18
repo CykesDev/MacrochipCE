@@ -28,6 +28,27 @@ Fixes:
 - Data flip-flop: with Set and Reset both high, Q and Q' are now both high, as
   the manual describes (before, Reset won and Q' alone was high).
 - JK flip-flop: added its missing manual page (after the Data flip-flop).
+- SR Latch: added its own manual page (after the JK flip-flop); later pages
+  move up one.
+- Toggle flip-flop manual page: no longer mentions inverting T, which went
+  with the Inverted T Flip-flop; it suggests a NOT gate in front of T.
+- SR Latch and JK flip-flop follow real chips too. On the SR Latch, Set and
+  Reset both high make Q and Q' both low (before, Reset won). On the JK
+  flip-flop, S' and R' both low make Q and Q' both high (before, it kept its
+  state and its clock still worked).
+- Flip-flops and the SR Latch race when Set and Reset are released on the
+  same tick, as real latches do: Q settles high or low at random (45% each),
+  and 10% of the time it rings first (Q high for a tick, then Q' high for a
+  tick, then it rolls again). Set or Reset switched back on, or a clock
+  edge that drives the part, ends a ring at once. While a part rings, its
+  chip evaluates every tick, whatever its Update Delta and Rest Interval.
+  The new
+  `fixedChaosSeed` setting in macrochipce.config gives each chip its own
+  generator seeded from its circuit, so results repeat for testing.
+- Circuits saved before a part's behaviour changed, where the change can
+  show (here, a Data, JK or SR part with both Set and Reset wired), power
+  off when loaded, and the editor names the parts. Switching the chip on
+  accepts the change. Other circuits run as before.
 - 4-bit Carry Look-Ahead (not yet in the menu): its carry outputs are fixed
   (a typo made it compute them twice, the second time wrongly), and it now
   pairs with the 4-bit ALU directly. Four ALUs and a CLA add 16 bits, and

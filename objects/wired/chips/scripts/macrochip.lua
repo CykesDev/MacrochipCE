@@ -154,12 +154,7 @@ function init()
   -- a circuit holding parts the mod no longer has cannot run: the chip
   -- powers off until the editor removes them
   local missing = unknownParts(storage.netlist)
-  if #missing > 0 then
-    storage.power = "off"
-    sb.logWarn("[MCE] Macrochip %s (%s): unknown parts, powered off until the editor removes them: %s",
-      self.pos, storage.circuitName, table.concat(missing, ", "))
-    chipLog("missingparts", {parts = table.concat(missing, ",")})
-  end
+  if #missing > 0 then holdForReview("missing", missing) end
 
   -- data management
   message.setHandler("saveData", function(_,_,data)
@@ -251,6 +246,21 @@ function init()
   end
   storage.pins, storage.wiring = self.pins, self.wiring
   storage.wireData,self.wireData = nil,nil
+
+  -- parts whose behaviour changed since the circuit was saved, in a way that
+  -- can show: the chip powers off until a player switches it back on, which
+  -- accepts the change. Parts the change cannot affect are accepted now.
+  -- (Missing parts come first: the editor removes those before anything.)
+  if #missing == 0 then
+    local changed = changedParts(storage.netlist, self.pins)
+    if #changed > 0 then
+      holdForReview("changed", changed)
+    else
+      stampRevisions(storage.netlist)
+      storage.review = nil
+    end
+  end
+  reseedChaos()
 
   -- set initial appearance/description
   matSpaces()
@@ -358,9 +368,13 @@ function setPower(power, data, cause)
     start = (old == "off" and power ~= "off" and "cold") or (old == "pause" and power == "on" and "warm") or nil,
     pasted = data and true or nil})
   if old == "off" and power ~= "off" then
+    -- switching on accepts any behaviour changes the chip was held for
+    stampRevisions(storage.netlist)
+    storage.review = nil
     -- leaving Power Off, to Power On or to Pause, is a cold start: all
     -- activity wiped, every part back to its start
     coldStart(storage.netlist, self.pins)
+    reseedChaos()
     local parts = 0
     for _ in pairs(storage.netlist or {}) do parts = parts + 1 end
     chipLog("coldstart", {parts = parts})
@@ -385,6 +399,36 @@ function setPower(power, data, cause)
   self.statusCandidate, self.statusSince = self.statusShown, world.time()
   setMacrochipAnim()
   return uploadData(false)
+end
+
+-- Powers the chip off until a player switches it on in the editor, and
+-- records why, so the editor can tell them. reason is "missing" (parts the
+-- mod no longer has; the editor removes them) or "changed" (parts whose
+-- behaviour changed; switching on accepts it). parts is a list of names.
+function holdForReview(reason, parts)
+  storage.power = "off"
+  storage.review = {reason = reason, parts = parts}
+  local list = table.concat(parts, ", ")
+  if reason == "missing" then
+    sb.logWarn("[MCE] Macrochip %s (%s): unknown parts, powered off until the editor removes them: %s",
+      self.pos, storage.circuitName, list)
+    chipLog("missingparts", {parts = table.concat(parts, ",")})
+  else
+    sb.logWarn("[MCE] Macrochip %s (%s): parts whose behaviour changed, powered off until switched on: %s",
+      self.pos, storage.circuitName, list)
+    chipLog("changedparts", {parts = table.concat(parts, ",")})
+  end
+end
+
+-- Restarts the release race's random rolls (see chaosRandom in
+-- logicgates.lua). With fixedChaosSeed the chip's own generator is seeded
+-- from its circuit, so a load or a cold start replays the same rolls.
+function reseedChaos()
+  local seedText
+  if getSetting("fixedChaosSeed", false) == true then
+    seedText = chaosSeedText(storage.circuitName, self.pos, storage.netlist)
+  end
+  self.chaosState = chaosSeedState(seedText)
 end
 
 -- Bug-report logging for this chip (see mceLog in circuitinfo.lua).
@@ -635,6 +679,8 @@ function saveData(data)
   self.remotesChanged = true
   self.liveSent = nil   -- the editor's copy was replaced: next report is full
   if data.netlist then registerSubCircuitParts(data.netlist) end
+  -- edits to a running chip are made under the current behaviour
+  if data.netlist and storage.power ~= "off" then stampRevisions(storage.netlist) end
   self.netlist = storage.netlist
   self.pins = storage.pins
   self.wiring = storage.wiring
@@ -676,7 +722,8 @@ function uploadData(init)
     skin = storage.skin,
     updateDelta = storage.updateDelta,
     restInterval = storage.restInterval,
-    power = storage.power
+    power = storage.power,
+    review = storage.review
   }
   if init then data.pane = storage.pane end
   return data
@@ -729,6 +776,16 @@ function calcNetlist(dt)
     self.clocks = findClocks()
   elseif self.state == "deep" then
     script.setUpdateDelta(0)
+  end
+  -- a ringing latch (see latchRelease) runs the chip every tick, whatever
+  -- its update delta and rest interval, until it settles
+  if self.metastable then
+    self.state = "active"
+    script.setUpdateDelta(1)
+    self.ringing = true
+  elseif self.ringing then
+    self.ringing = false
+    if self.state == "active" then script.setUpdateDelta(self.stepTicks) end
   end
   if self.sleepVerify then verifyTick(changed, real, changes, remote) end
   self.remotesChanged = false
