@@ -697,7 +697,7 @@ function initComponentMenu()
     -- { name = "indicator",text = "Indicator LED",image = "indicator.png:default.0",offset = {110,160} },
     -- Switch/Button
     -- { name = "switch",text = "Switch",image = "switch.png",offset = {135,176} },
-    -- { name = "button",text = "Button",image = "button.png",offset = {133,156} },
+    -- { name = "button",text = "Button",image = "_button_off.png",offset = {133,156} },
     -- Timers
     -- { name = "delay",text = "Delay",image = "delay.png:default.0",offset = {206,180} ,hoverOffset = {0,2.5}},
     -- { name = "timer",text = "Timer",image = "timer.png:0",offset = {206,163} },
@@ -717,11 +717,13 @@ function initComponentMenu()
     -- { name = "dataflipflop",text = "Data flip-flop",image = "dataflipflop.png",offset = {201,90},hoverOffset = {0,5} },
     -- { name = "jkflipflop",text = "JK flip-flop",image = "jkflipflop.png",offset = {201,72},hoverOffset = {0,5} },
     -- Multiplexers
-    -- { name = "mux",text = "2-to-1 Mulitplexer",image = "mux.png:default.0",offset = {4,80} },
-    -- { name = "mux4to1",text = "4-to-1 Mulitplexer",image = "mux4to1.png:default.0",offset = {-1,48},hoverOffset = {5,0} },
+    -- { name = "mux",text = "2-to-1 Multiplexer",image = "2to1mux.png:default.0",offset = {4,80} },
+    -- { name = "mux4to1",text = "4-to-1 Multiplexer",image = "4to1mux.png:default.0",offset = {-1,48},hoverOffset = {5,0} },
     -- Demultiplexers
-    -- { name = "demux",text = "1-to-2 Demulitplexer",image = "demux.png:default.0",offset = {30,80} },
-    -- { name = "demux1to4",text = "1-to-4 Demulitplexer",image = "demux1to4.png:default.0",offset = {25,48},hoverOffset = {5,0} },
+    -- { name = "demux",text = "1-to-2 Demultiplexer",image = "1to2demux.png:default.0",offset = {30,80} },
+    -- { name = "demux1to4",text = "1-to-4 Demultiplexer",image = "1to4demux.png:default.0",offset = {25,48},hoverOffset = {5,0} },
+    -- { name = "mux8to1",text = "8-to-1 Multiplexer",image = "8to1mux.png:default.0",offset = {0,0},hoverOffset = {15,0} },
+    -- { name = "demux1to8",text = "1-to-8 Demultiplexer",image = "1to8demux.png:default.0",offset = {0,0},hoverOffset = {15,0} },
     -- 'Chips'
     -- { name = "4bitALU",text = "4 bit ALU Chip",image = "4bitALU.png:default.0",offset = {62,15}},
     -- { name = "16x4memory",text = "16x4 Memory Chip",image = "16x4memory.png",offset = {11,12},hoverOffset = {0,2.5} },
@@ -854,7 +856,7 @@ function drawBoard()
         anchor = {anchor[2],anchor[1]}
       end
       local imagePos = vec2.add({cx,cy},anchor)
-      local image = table.concat({self.dir,"components/",name,".png"})
+      local image = table.concat({self.dir,"components/",component[name].file or name,".png"})
       -- same rule as the component menu: a frame name only for images that
       -- have style variants or orientations
       local style = self.defaults.iconstyle or (self.defaults.iec and 1 or 0)
@@ -1314,13 +1316,13 @@ local _componentDraw = {
   end,
 
   ["button"] = function(pos,image,directives,imagePos)
-    if self.netlist[pos].on == true then image = table.concat({self.dir,"components/button_on.png",directives}) end
+    if self.netlist[pos].on == true then image = table.concat({self.dir,"components/_button_on.png",directives}) end
     self.canvas:drawImage(image..directives,imagePos,1)
   end,
 
   ["buttonedge"] = function(pos,image,directives,imagePos)
     local part = self.netlist[pos]
-    if part.on or part.held then image = self.dir.."components/buttonedge_on.png" end
+    if part.on or part.held then image = self.dir.."components/_buttonedge_on.png" end
     self.canvas:drawImage(image..directives,imagePos,1)
   end,
 
@@ -1350,7 +1352,7 @@ function drawComponents()
 
     if rect.overlap({x+ax,y+ay,aw,ah},{math.ceil(self.offset.x*0.2),math.ceil(self.offset.y*0.2),self.pane.width*0.2,self.pane.height*0.2}) then
       local cx,cy = x*5-self.offset.x,y*5-self.offset.y
-      local image,anchor = table.concat({self.dir,"components/",name,".png"}),{component[name].anchor()}
+      local image,anchor = table.concat({self.dir,"components/",component[name].file or name,".png"}),{component[name].anchor()}
       if (self.defaults.iconstyle == 2) then
         if component[name].printed then
           image = image..(":printed")

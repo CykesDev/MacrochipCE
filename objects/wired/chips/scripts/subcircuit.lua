@@ -25,7 +25,7 @@ local STATELESS = {}
 for _, name in ipairs({"and", "or", "not", "nand", "nor", "xor", "xnor", "buffer",
     "and3", "or3", "nand3", "nor3", "xor3", "xnor3",
     "3statebufferhigh", "3statebufferhighinverting", "3statebufferlow", "3statebufferlowinverting",
-    "mux", "mux4to1", "demux", "demux1to4",
+    "mux", "mux4to1", "mux8to1", "demux", "demux1to4", "demux1to8",
     "halfadder", "halfsubtractor", "fulladder", "fullsubtractor",
     "4to2encoder", "8to3encoder", "16to4encoder", "2to4decoder", "3to8decoder", "4to16decoder",
     "4bitComparator", "4bitALU",

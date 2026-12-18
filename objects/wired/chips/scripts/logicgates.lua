@@ -145,21 +145,37 @@ local _GATES = {
     return {Q,not Q},levels[3]
   end,
 
+  -- Multiplexers and demultiplexers: data runs bottom to top (input 1 is the
+  -- lowest), selects all low pick the top one. E, the last input, forces every
+  -- output low when wired and off.
   ["mux"] = function(pos,levels)
-    return {levels[(levels[3] and 1 or 2)]}
+    if not isEnabled(pos,levels,4) then return {false} end
+    return {levels[(levels[3] and 1 or 2)] or false}
   end,
   ["mux4to1"] = function(pos,levels)
-    return {levels[4-(levels[5] and 2 or 0)-(levels[6] and 1 or 0)]}
+    if not isEnabled(pos,levels,7) then return {false} end
+    return {levels[4-(levels[5] and 2 or 0)-(levels[6] and 1 or 0)] or false}
+  end,
+  ["mux8to1"] = function(pos,levels)
+    if not isEnabled(pos,levels,12) then return {false} end
+    return {levels[8-(levels[9] and 4 or 0)-(levels[10] and 2 or 0)-(levels[11] and 1 or 0)] or false}
   end,
   ["demux"] = function(pos,levels)
     local Q = {false,false}
-    Q[(levels[2] and 1 or 2)] = levels[1]
+    if not isEnabled(pos,levels,3) then return Q end
+    Q[(levels[2] and 1 or 2)] = levels[1] or false
     return {Q[1],Q[2]}
   end,
   ["demux1to4"] = function(pos,levels)
-    local out = 4-(levels[2] and 2 or 0)-(levels[3] and 1 or 0)
     local Q = {false,false,false,false}
-    Q[out] = levels[1] or false
+    if not isEnabled(pos,levels,4) then return Q end
+    Q[4-(levels[2] and 2 or 0)-(levels[3] and 1 or 0)] = levels[1] or false
+    return Q
+  end,
+  ["demux1to8"] = function(pos,levels)
+    local Q = {false,false,false,false,false,false,false,false}
+    if not isEnabled(pos,levels,5) then return Q end
+    Q[8-(levels[2] and 4 or 0)-(levels[3] and 2 or 0)-(levels[4] and 1 or 0)] = levels[1] or false
     return Q
   end,
 

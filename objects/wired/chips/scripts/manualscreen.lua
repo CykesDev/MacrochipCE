@@ -410,7 +410,7 @@ function initManual(page,previous)
   -- 4-to-1 Mux
   SUI.addElement("p.20",{
     parent = "manual", page = 20, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/mux4to1.png", pos = {200+w,163+h}, centered = true, zLevel = 2 }},
+    images = {{ png = self.dir.."tooltips/4to1mux.png:default", pos = {200+w,163+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;4-to-1 Multiplexer",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
@@ -432,7 +432,7 @@ function initManual(page,previous)
   -- 1-to-4 Demux
   SUI.addElement("p.21",{
     parent = "manual", page = 21, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/Demux1to4.png", pos = {200+w,163+h}, centered = true, zLevel = 2 }},
+    images = {{ png = self.dir.."tooltips/1to4demux.png:default", pos = {200+w,163+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;1-to-4 Demultiplexer",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },

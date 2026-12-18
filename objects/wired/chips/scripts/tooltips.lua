@@ -106,34 +106,50 @@ tooltipData = {
       descOffset = 15
     },
   ["mux"] = {
-      name = "2-to-1 Mulitplexer", type = "Advanced Component",
-      image = "mux.png",
-      nodes = { inputs = {left = "A\nB", bottom = "S"}, outputs = {right = "Z"} },
-      desc = "A 2:1 Multiplexer passes to the ^#cc6464;Z^white; Output either its ^#6868c9;A^white; or ^#6868c9;B^white; Input level, depending on the level of the ^#6868c9;S^white; Input.",
+      name = "2-to-1 Multiplexer", type = "Advanced Component", iec = true, printed = true,
+      image = "2to1mux.png",
+      nodes = { inputs = {left = "A\nB", bottom = "S", top = "E"}, outputs = {right = "Z"} },
+      desc = "A 2:1 Multiplexer passes to the ^#cc6464;Z^white; Output either its ^#6868c9;A^white; or ^#6868c9;B^white; Input level, depending on the level of the ^#6868c9;S^white; Input. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
       descOffset = 4
     },
   ["mux4to1"] = {
-      name = "4-to-1 Mulitplexer", type = "Advanced Component",
-      image = "mux4to1.png", imageOffset = 10,
-      nodes = { inputs = {left = "A\nB\nC\nD", bottom = "S2 S1"}, outputs = {right = "Z"} }, nodeOffset = 8,
-      desc = "A 4:1 Multiplexer. See the manual for more information.",
+      name = "4-to-1 Multiplexer", type = "Advanced Component", iec = true, printed = true,
+      image = "4to1mux.png", imageOffset = 10,
+      nodes = { inputs = {left = "A\nB\nC\nD", bottom = "S2 S1", top = "E"}, outputs = {right = "Z"} }, nodeOffset = 8,
+      desc = "A 4:1 Multiplexer. See the manual for more information. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
       descOffset = 25,
       manualPage = 20
     },
   ["demux"] = {
-      name = "1-to-2 Demultiplexer", type = "Advanced Component",
-      image = "demux.png",
-      nodes = { inputs = {left = "I", bottom = "S"}, outputs = {right = "O1\nO2"} },
-      desc = "A 1:2 Demultiplexer sends to either its ^#cc6464;O1^white; or ^#cc6464;O2^white; Output its ^#6868c9;I^white; Input level, which one determined by its ^#6868c9;S^white; Input.",
+      name = "1-to-2 Demultiplexer", type = "Advanced Component", iec = true, printed = true,
+      image = "1to2demux.png",
+      nodes = { inputs = {left = "I", bottom = "S", top = "E"}, outputs = {right = "O1\nO2"} },
+      desc = "A 1:2 Demultiplexer sends to either its ^#cc6464;O1^white; or ^#cc6464;O2^white; Output its ^#6868c9;I^white; Input level, which one determined by its ^#6868c9;S^white; Input. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
       descOffset = 4
     },
   ["demux1to4"] = {
-      name = "1-to-4 Demultiplexer", type = "Advanced Component",
-      image = "demux1to4.png", imageOffset = 10,
-      nodes = { inputs = {left = "I", bottom = "S2 S1"}, outputs = {right = "O1\nO2\nO3\nO4"} }, nodeOffset = 8,
-      desc = "A 1:4 Demultiplexer. See the manual for more information.",
+      name = "1-to-4 Demultiplexer", type = "Advanced Component", iec = true, printed = true,
+      image = "1to4demux.png", imageOffset = 10,
+      nodes = { inputs = {left = "I", bottom = "S2 S1", top = "E"}, outputs = {right = "O1\nO2\nO3\nO4"} }, nodeOffset = 8,
+      desc = "A 1:4 Demultiplexer. See the manual for more information. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
       descOffset = 25,
       manualPage = 21
+    },
+  ["mux8to1"] = {
+      name = "8-to-1 Multiplexer", type = "Advanced Component", iec = true, printed = true,
+      image = "8to1mux.png", imageOffset = 8,
+      nodes = { inputs = {bottom = "D1 to D8", boto = 15, left = "E", right = "S1\nS2\nS3"}, outputs = {top = "Z", topo = 18} }, nodeOffset = 6,
+      desc = "Passes one of its Data ^#6868c9;D1-8^white; Inputs to ^#cc6464;Z^white;, chosen by ^#6868c9;S3 S2 S1^white; as a binary number: all low picks ^#6868c9;D1^white;, all high picks ^#6868c9;D8^white;. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
+    },
+  ["demux1to8"] = {
+      name = "1-to-8 Demultiplexer", type = "Advanced Component", iec = true, printed = true,
+      image = "1to8demux.png", imageOffset = 8,
+      nodes = { inputs = {bottom = "I", boto = 15, left = "E", right = "S1\nS2\nS3"}, outputs = {top = "O1 to O8", topo = 18} }, nodeOffset = 6,
+      desc = "Sends its ^#6868c9;I^white; Input to one of its ^#cc6464;O1-8^white; Outputs, chosen by ^#6868c9;S3 S2 S1^white; as a binary number: all low picks ^#cc6464;O1^white;, all high picks ^#cc6464;O8^white;; the rest stay false. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
+      descOffset = 12,
+      large = 3
     },
   ["delay"] = {
       name = "Delay", type = "Advanced Component",
@@ -268,25 +284,25 @@ tooltipData = {
     },
   ["button"] = {
       name = "Button", type = "Manual Component", imageOffset = 3,
-      image = "button.png", nodeOffset = 3,
+      image = "_button_off.png", nodeOffset = 3,
       nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "The ^#cc6464;Q^white; Output of a button is true for a second after it has been pressed if the ^#6868c9;A^white; Input is unconnected/true.\n"
   },
   ["button_hover"] = {
       name = "Button", type = "Manual Component", imageOffset = 3,
-      image = "button.png", nodeOffset = 3,
+      image = "_button_off.png", nodeOffset = 3,
       nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "A virtual Big Red button. Is it labeled 'DO NOT PRESS'? No? Then activate by clicking the ^green;Left Mouse Button^white; now!"
   },
   ["buttonedge"] = {
       name = "Pulse Button", type = "Manual Component", imageOffset = 3,
-      image = "buttonedge.png", nodeOffset = 3,
+      image = "_buttonedge_off.png", nodeOffset = 3,
       nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "The ^#cc6464;Q^white; Output of a pulse button is true for exactly one evaluation after it has been pressed if the ^#6868c9;A^white; Input is unconnected/true. Switch between the Button and the Pulse Button with ^green;[Page Up]^white; and ^green;[Page Down]^white;."
   },
   ["buttonedge_hover"] = {
       name = "Pulse Button", type = "Manual Component", imageOffset = 3,
-      image = "buttonedge.png", nodeOffset = 3,
+      image = "_buttonedge_off.png", nodeOffset = 3,
       nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "One press, one pulse, one evaluation. Activate by clicking the ^green;Left Mouse Button^white;."
   },

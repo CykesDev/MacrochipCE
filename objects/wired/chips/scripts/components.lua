@@ -233,6 +233,7 @@ component = {
         area = {-3,-3,5,6}, anchor = {-15,-15}
       },
     ["button"] = {
+        file = "_button_off",   -- image file; saved circuits keep the code name
         data = {
                  inputLevel = {false}, outputLevel = {false},
                  on = false, clk = 0, interval = 1
@@ -244,6 +245,7 @@ component = {
     -- Pulse Button: a press outputs for exactly one evaluation (reached from
     -- the Button with Page Up / Page Down, like the Switch Bank)
     ["buttonedge"] = {
+        file = "_buttonedge_off",   -- image file; saved circuits keep the code name
         data = {
                  inputLevel = {false}, outputLevel = {false},
                  on = false, held = false
@@ -306,36 +308,62 @@ component = {
         special = true
       },
     ["mux"] = {
+        file = "2to1mux",   -- image file; saved circuits keep the code name
         data = {
-                 inputLevel = {false,false,false}, outputLevel = {false}
+                 inputLevel = {false,false,false,false}, outputLevel = {false}
                },
-        inputPosition = {{-3,-1},{-3,1},{0,-3}}, outputPosition = {{3,0}},
-        inputName = {"B","A","S"}, outputName = {"Z"},
-        area = {-3,-3,6,6}, anchor = {-15,-15}, ori = 0
+        inputPosition = {{-3,-1},{-3,1},{0,-3},{0,3}}, outputPosition = {{3,0}},
+        inputName = {"B","A","S","E"}, outputName = {"Z"},
+        area = {-3,-3,6,6}, anchor = {-15,-15}, iec = true, printed = true, mirror = true, ori = 0
       },
     ["mux4to1"] = {
+        file = "4to1mux",   -- image file; saved circuits keep the code name
         data = {
-                 inputLevel = {false,false,false,false,false,false}, outputLevel = {false}
+                 inputLevel = {false,false,false,false,false,false,false}, outputLevel = {false}
                },
-        inputPosition = {{-3,-3},{-3,-1},{-3,1},{-3,3},{-1,-5},{1,-5}}, outputPosition = {{3,0}},
-        inputName = {"D","C","B","A","S2","S1"}, outputName = {"Z"},
-        area = {-3,-5,6,10}, anchor = {-25,-25}, ori = 0
+        inputPosition = {{-3,-3},{-3,-1},{-3,1},{-3,3},{-1,-5},{1,-5},{0,5}}, outputPosition = {{3,0}},
+        inputName = {"D","C","B","A","S2","S1","E"}, outputName = {"Z"},
+        area = {-3,-5,6,10}, anchor = {-25,-25}, iec = true, printed = true, mirror = true, ori = 0
       },
     ["demux"] = {
+        file = "1to2demux",   -- image file; saved circuits keep the code name
         data = {
-                 inputLevel = {false,false}, outputLevel = {false,false}
+                 inputLevel = {false,false,false}, outputLevel = {false,false}
                },
-        inputPosition = {{-3,0},{0,-3}}, outputPosition = {{3,-1},{3,1}},
-        inputName = {"I","S"}, outputName = {"O2","O1"},
-        area = {-3,-3,6,6}, anchor = {-15,-15}, ori = 0
+        inputPosition = {{-3,0},{0,-3},{0,3}}, outputPosition = {{3,-1},{3,1}},
+        inputName = {"I","S","E"}, outputName = {"O2","O1"},
+        area = {-3,-3,6,6}, anchor = {-15,-15}, iec = true, printed = true, mirror = true, ori = 0
       },
     ["demux1to4"] = {
+        file = "1to4demux",   -- image file; saved circuits keep the code name
         data = {
-                 inputLevel = {false,false,false}, outputLevel = {false,false,false,false}
+                 inputLevel = {false,false,false,false}, outputLevel = {false,false,false,false}
                },
-        inputPosition = {{-3,0},{-1,-5},{1,-5}}, outputPosition = {{3,-3},{3,-1},{3,1},{3,3}},
-        inputName = {"I","S2","S1"}, outputName = {"O4","O3","O2","O1"},
-        area = {-3,-5,6,10}, anchor = {-25,-25}, ori = 0
+        inputPosition = {{-3,0},{-1,-5},{1,-5},{0,5}}, outputPosition = {{3,-3},{3,-1},{3,1},{3,3}},
+        inputName = {"I","S2","S1","E"}, outputName = {"O4","O3","O2","O1"},
+        area = {-3,-5,6,10}, anchor = {-25,-25}, iec = true, printed = true, mirror = true, ori = 0
+      },
+    -- 8-way pair: data and outputs run bottom to top like the 4-way ones (D8/O8
+    -- at the bottom, D1/O1 at the top); S3 S2 S1 left to right; E on top.
+    ["mux8to1"] = {
+        file = "8to1mux",
+        data = {
+                 inputLevel = {false,false,false,false,false,false,false,false,false,false,false,false}, outputLevel = {false}
+               },
+        inputPosition = {{-3,-7},{-3,-5},{-3,-3},{-3,-1},{-3,1},{-3,3},{-3,5},{-3,7},{-1,-9},{0,-9},{1,-9},{0,9}},
+        outputPosition = {{3,0}},
+        inputName = {"D8","D7","D6","D5","D4","D3","D2","D1","S3","S2","S1","E"}, outputName = {"Z"},
+        area = {-3,-9,6,18}, anchor = {-45,-45}, iec = true, printed = true, mirror = true, ori = 0
+      },
+    ["demux1to8"] = {
+        file = "1to8demux",
+        data = {
+                 inputLevel = {false,false,false,false,false}, outputLevel = {false,false,false,false,false,false,false,false}
+               },
+        inputPosition = {{-3,0},{-1,-9},{0,-9},{1,-9},{0,9}},
+        outputPosition = {{3,-7},{3,-5},{3,-3},{3,-1},{3,1},{3,3},{3,5},{3,7}},
+        inputName = {"I","S3","S2","S1","E"}, outputName = {"O8","O7","O6","O5","O4","O3","O2","O1"},
+        area = {-3,-9,6,18}, anchor = {-45,-45}, iec = true, printed = true, mirror = true, ori = 0
       },
     ["dataflipflop"] = {
         data = {

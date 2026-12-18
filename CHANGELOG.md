@@ -36,6 +36,7 @@ Fixes:
 - Pressing [I] over a component in the menu now opens its own manual page;
   most opened the page before it, and the shift registers opened the
   Demux page.
+- Menu: "Multiplexer" and "Demultiplexer" spelling fixed.
 - Circuits saved before a part gained its Enable (E) or Master Reset (MR)
   input no longer stop the Macrochip (opening one dropped you from the
   world). The missing pins are added, unwired, when the chip loads, so E
@@ -260,6 +261,9 @@ Interface:
     together and back. Their Mode (M) input, high or unwired, gives
     A1 B1 A2 B2...; low gives B1 A1 B2 A2..., which moves every signal, so
     repeated passes shuffle a bus (three passes reverse 8 bits).
+- Multiplexers and demultiplexers are redrawn in all three styles, can be
+  mirrored, and gain an Enable (E) input on top. New 8-to-1 Multiplexer and
+  1-to-8 Demultiplexer (selects S3 S2 S1; all low picks the top line).
 - New Parity Generators (3 and 7-bit) and Parity Checkers (4 and 8-bit, the
   data bits plus a parity bit), each with even and odd outputs and an
   Enable (E) input.
