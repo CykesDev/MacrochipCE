@@ -250,15 +250,22 @@ function init()
   -- parts whose behaviour changed since the circuit was saved, in a way that
   -- can show: the chip powers off until a player switches it back on, which
   -- accepts the change. Parts the change cannot affect are accepted now.
-  -- (Missing parts come first: the editor removes those before anything.)
-  if #missing == 0 then
-    local changed = changedParts(storage.netlist, self.pins)
+  -- When parts are missing too, the chip is already held for those: the
+  -- changed parts ride along, so the editor names both and switching on
+  -- (after the editor removes the missing ones) accepts the changes knowingly.
+  local changed = changedParts(storage.netlist, self.pins)
+  if #missing > 0 then
     if #changed > 0 then
-      holdForReview("changed", changed)
-    else
-      stampRevisions(storage.netlist)
-      storage.review = nil
+      storage.review.changed = changed
+      sb.logWarn("[MCE] Macrochip %s (%s): parts whose behaviour changed, also held: %s",
+        self.pos, storage.circuitName, table.concat(changed, ", "))
+      chipLog("changedparts", {parts = table.concat(changed, ",")})
     end
+  elseif #changed > 0 then
+    holdForReview("changed", changed)
+  else
+    stampRevisions(storage.netlist)
+    storage.review = nil
   end
   reseedChaos()
 

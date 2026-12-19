@@ -132,8 +132,18 @@ function initialUpload()
       sb.logWarn("[MCE] Editor removed %s unknown part(s): %s", #removed, list)
       editorLog("missingparts", {removed = list})
       saveData()
-      self.hint = {text = wrapHint("^orange;"..#removed.." unknown component"..(#removed == 1 and "" or "s")
-        .." removed:^white; "..list..". The chip stays off until you switch it on.", 40), timer = 0, hold = 6, always = true}
+      local text = "^orange;"..#removed.." unknown component"..(#removed == 1 and "" or "s")
+        .." removed:^white; "..list.."."
+      -- parts whose behaviour changed were held along with the missing ones
+      local changed = self.review and self.review.changed
+      if changed and #changed > 0 then
+        local names = table.concat(partDisplayNames(changed), ", ")
+        editorLog("changedparts", {parts = names})
+        text = text.." ^orange;Behaviour changed:^white; "..names.." now work"
+          ..(#changed == 1 and "s" or "").." differently (see the Manual)."
+      end
+      self.hint = {text = wrapHint(text.." The chip stays off until you switch it on.", 40),
+        timer = 0, hold = changed and #changed > 0 and 9 or 6, always = true}
     elseif self.review and self.review.reason == "changed" then
       -- parts whose behaviour changed (see BEHAVIOUR_CHANGES in circuitinfo.lua)
       local list = table.concat(partDisplayNames(self.review.parts), ", ")

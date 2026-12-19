@@ -69,90 +69,57 @@ tooltipData = {
     },
   ["toggleflipflop"] = {
       name = "T Flip-Flop", type = "Advanced Component", iec = true, printed = true,
-      image = "toggleflipflop.png", imageOffset = 4,
-      nodes = { inputs = {left = "T\nC", top = "S", bottom = "R"}, outputs = {right = "Q\nQ'"} }, nodeOffset = 4,
-      desc = "Edge-triggered: flips ^#cc6464;Q^white; on each rising ^#6868c9;C^white; edge while ^#6868c9;T^white; is high. See the Macrochip Manual for more information.",
-      descOffset = 0,
+      desc = "Edge-triggered: flips ^#cc6464;Q^white; on each rising ^#6868c9;C^white; edge while ^#6868c9;T^white; is high; ^#cc6464;Q'^white; is always its inverse. Set ^#6868c9;S^white; and Reset ^#6868c9;R^white; override everything else. See the Macrochip Manual for more information.",
       manualPage = 13
     },
   ["dataflipflop"] = {
       name = "Data Flip-Flop", type = "Advanced Component", iec = true, printed = true,
-      image = "dataflipflop.png", imageOffset = 4,
-      nodes = { inputs = {left = "D\nC", top = "S", bottom = "R"}, outputs = {right = "Q\nQ'"} }, nodeOffset = 4,
-      desc = "Edge-triggered: copies ^#6868c9;D^white; to ^#cc6464;Q^white; on each rising ^#6868c9;C^white; edge. See the Macrochip Manual for more information.",
-      descOffset = 4,
+      desc = "Edge-triggered: copies ^#6868c9;D^white; to ^#cc6464;Q^white; on each rising ^#6868c9;C^white; edge; ^#cc6464;Q'^white; is always its inverse. Set ^#6868c9;S^white; and Reset ^#6868c9;R^white; override everything else. See the Macrochip Manual for more information.",
       manualPage = 14
     },
   ["jkflipflop"] = {
       name = "JK Flip-Flop", type = "Advanced Component", iec = true, printed = true,
-      image = "jkflipflop.png", imageOffset = 8,
-      nodes = { inputs = {left = "J\nC\nK", top = "S", bottom = "R"}, outputs = {right = "Q\n\nQ'"} }, nodeOffset = 8,
-      desc = "Edge-triggered: on each rising ^#6868c9;C^white; edge, ^#6868c9;J^white; sets, ^#6868c9;K^white; clears and both toggle. See the Macrochip Manual for more information.",
-      descOffset = 12,
+      desc = "Edge-triggered: on each rising ^#6868c9;C^white; edge, ^#6868c9;J^white; sets ^#cc6464;Q^white;, ^#6868c9;K^white; clears it, and both together toggle it. Set ^#6868c9;S^white; and Reset ^#6868c9;R^white; override everything else. See the Macrochip Manual for more information.",
       manualPage = 15
     },
   ["srlatch"] = {
       name = "Basic SR Latch", type = "Advanced Component", iec = true, printed = true,
-      image = "basicsrlatch.png", imageOffset = 4,
-      nodes = { inputs = {left = "S\nR"}, outputs = {right = "Q\nQ'"} }, nodeOffset = 4,
-      desc = "The simplest memory: ^#6868c9;S^white; sets ^#cc6464;Q^white;, ^#6868c9;R^white; clears it, and it remembers which came last. See the Macrochip Manual for more information.",
-      descOffset = 0,
+      desc = "The simplest memory: ^#6868c9;S^white; sets ^#cc6464;Q^white;, ^#6868c9;R^white; clears it, and it remembers which came last. Both on drives ^#cc6464;Q^white; and ^#cc6464;Q'^white; low. See the Macrochip Manual for more information.",
       manualPage = 16
     },
   ["gatedsrlatch"] = {
       name = "SR Latch", type = "Advanced Component", iec = true, printed = true,
-      image = "srlatch.png", imageOffset = 8,
-      nodes = { inputs = {left = "S\nE\nR"}, outputs = {right = "Q\n\nQ'"} }, nodeOffset = 8,
-      desc = "Level-sensitive: ^#6868c9;S^white; sets and ^#6868c9;R^white; clears ^#cc6464;Q^white; while ^#6868c9;E^white; is on. See the Macrochip Manual for more information.",
-      descOffset = 12,
+      desc = "Level-sensitive: while ^#5fc95f;E^white; is on, ^#6868c9;S^white; sets ^#cc6464;Q^white; and ^#6868c9;R^white; clears it; while ^#5fc95f;E^white; is off, ^#cc6464;Q^white; holds. See the Macrochip Manual for more information.",
       manualPage = 17
     },
   ["datalatch"] = {
       name = "Data Latch", type = "Advanced Component", iec = true, printed = true,
-      image = "datalatch.png", imageOffset = 4,
-      nodes = { inputs = {left = "D\nE", top = "S", bottom = "R"}, outputs = {right = "Q\nQ'"} }, nodeOffset = 4,
-      desc = "Level-sensitive: ^#cc6464;Q^white; follows ^#6868c9;D^white; while ^#6868c9;E^white; is on, and holds while it is off. See the Macrochip Manual for more information.",
-      descOffset = 4,
+      desc = "Level-sensitive: ^#cc6464;Q^white; follows ^#6868c9;D^white; while ^#5fc95f;E^white; is on, and holds while it is off. Set ^#6868c9;S^white; and Reset ^#6868c9;R^white; override everything else. See the Macrochip Manual for more information.",
       manualPage = 18
     },
   ["jklatch"] = {
       name = "JK Latch", type = "Advanced Component", iec = true, printed = true,
-      image = "jklatch.png", imageOffset = 8,
-      nodes = { inputs = {left = "J\nE\nK", top = "S", bottom = "R"}, outputs = {right = "Q\n\nQ'"} }, nodeOffset = 8,
-      desc = "Level-sensitive: while ^#6868c9;E^white; is on, ^#6868c9;J^white; sets, ^#6868c9;K^white; clears, and both make ^#cc6464;Q^white; oscillate. See the Macrochip Manual for more information.",
-      descOffset = 12,
+      desc = "Level-sensitive: while ^#5fc95f;E^white; is on, ^#6868c9;J^white; sets ^#cc6464;Q^white;, ^#6868c9;K^white; clears it, and both together make it oscillate; while ^#5fc95f;E^white; is off, it holds. Set ^#6868c9;S^white; and Reset ^#6868c9;R^white; override everything else. See the Macrochip Manual for more information.",
       manualPage = 19
     },
   ["togglelatch"] = {
       name = "T Latch", type = "Advanced Component", iec = true, printed = true,
-      image = "togglelatch.png", imageOffset = 4,
-      nodes = { inputs = {left = "T\nE", top = "S", bottom = "R"}, outputs = {right = "Q\nQ'"} }, nodeOffset = 4,
-      desc = "Level-sensitive: ^#cc6464;Q^white; oscillates while ^#6868c9;T^white; and ^#6868c9;E^white; are both on. See the Macrochip Manual for more information.",
-      descOffset = 0,
+      desc = "Level-sensitive: ^#cc6464;Q^white; oscillates while ^#6868c9;T^white; and ^#5fc95f;E^white; are both on, and holds otherwise. Set ^#6868c9;S^white; and Reset ^#6868c9;R^white; override everything else. See the Macrochip Manual for more information.",
       manualPage = 20
     },
   ["earlelatch"] = {
       name = "Earle Latch", type = "Advanced Component", iec = true, printed = true,
-      image = "earlelatch.png", imageOffset = 8,
-      nodes = { inputs = {left = "D\nE\nE'"}, outputs = {right = "Q\n\nQ'"} }, nodeOffset = 8,
-      desc = "A hazard-free Data Latch driven by complementary enables ^#6868c9;E^white; and ^#6868c9;E'^white;. See the Macrochip Manual for more information.",
-      descOffset = 12,
+      desc = "A hazard-free Data Latch with two Enables, the only part with two: ^#cc6464;Q^white; follows ^#6868c9;D^white; while ^#5fc95f;E^white; is on and ^#5fc95f;E'^white; is off, and holds while ^#5fc95f;E^white; is off and ^#5fc95f;E'^white; is on. Drive them as opposites; with one unwired it acts as the other's inverse, and with both unwired it holds. See the Macrochip Manual for more information.",
       manualPage = 21
     },
   ["srflipflop"] = {
       name = "SR Flip-Flop", type = "Advanced Component", iec = true, printed = true,
-      image = "srflipflop.png", imageOffset = 8,
-      nodes = { inputs = {left = "S\nC\nR"}, outputs = {right = "Q\n\nQ'"} }, nodeOffset = 8,
-      desc = "Edge-triggered: on each rising ^#6868c9;C^white; edge, ^#6868c9;S^white; sets ^#cc6464;Q^white; and ^#6868c9;R^white; clears it. See the Macrochip Manual for more information.",
-      descOffset = 12,
+      desc = "Edge-triggered: on each rising ^#6868c9;C^white; edge, ^#6868c9;S^white; sets ^#cc6464;Q^white; and ^#6868c9;R^white; clears it; with neither, it holds. Both together make it race to a random state. See the Macrochip Manual for more information.",
       manualPage = 22
     },
   ["earleflipflop"] = {
       name = "Earle Flip-Flop", type = "Advanced Component", iec = true, printed = true,
-      image = "earleflipflop.png", imageOffset = 8,
-      nodes = { inputs = {left = "D\nC\nC'"}, outputs = {right = "Q\n\nQ'"} }, nodeOffset = 8,
-      desc = "Edge-triggered on complementary clocks: copies ^#6868c9;D^white; to ^#cc6464;Q^white; when ^#6868c9;C^white; rises as ^#6868c9;C'^white; falls. See the Macrochip Manual for more information.",
-      descOffset = 12,
+      desc = "Edge-triggered on two opposite clocks: copies ^#6868c9;D^white; to ^#cc6464;Q^white; when ^#6868c9;C^white; rises as ^#6868c9;C'^white; falls on the same tick, and holds otherwise. See the Macrochip Manual for more information.",
       manualPage = 23
     },
   ["hexdisplay"] = {
@@ -164,49 +131,29 @@ tooltipData = {
     },
   ["mux"] = {
       name = "2-to-1 Multiplexer", type = "Advanced Component", iec = true, printed = true,
-      image = "2to1mux.png",
-      nodes = { inputs = {left = "A\nB", bottom = "S", top = "E"}, outputs = {right = "Z"} },
-      desc = "A 2:1 Multiplexer passes to the ^#cc6464;Z^white; Output either its ^#6868c9;A^white; or ^#6868c9;B^white; Input level, depending on the level of the ^#6868c9;S^white; Input. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 4
+      desc = "A 2:1 Multiplexer passes to the ^#cc6464;Z^white; Output either its ^#6868c9;A^white; or ^#6868c9;B^white; Input level, depending on the level of the ^#6868c9;S^white; Input. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["mux4to1"] = {
       name = "4-to-1 Multiplexer", type = "Advanced Component", iec = true, printed = true,
-      image = "4to1mux.png", imageOffset = 10,
-      nodes = { inputs = {left = "A\nB\nC\nD", bottom = "S2 S1", top = "E"}, outputs = {right = "Z"} }, nodeOffset = 8,
-      desc = "A 4:1 Multiplexer. See the manual for more information. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 25,
+      desc = "A 4:1 Multiplexer. See the manual for more information. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false.",
       manualPage = 28
     },
   ["demux"] = {
       name = "1-to-2 Demultiplexer", type = "Advanced Component", iec = true, printed = true,
-      image = "1to2demux.png",
-      nodes = { inputs = {left = "I", bottom = "S", top = "E"}, outputs = {right = "O1\nO2"} },
-      desc = "A 1:2 Demultiplexer sends to either its ^#cc6464;O1^white; or ^#cc6464;O2^white; Output its ^#6868c9;I^white; Input level, which one determined by its ^#6868c9;S^white; Input. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 4
+      desc = "A 1:2 Demultiplexer sends to either its ^#cc6464;O1^white; or ^#cc6464;O2^white; Output its ^#6868c9;I^white; Input level, which one determined by its ^#6868c9;S^white; Input. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["demux1to4"] = {
       name = "1-to-4 Demultiplexer", type = "Advanced Component", iec = true, printed = true,
-      image = "1to4demux.png", imageOffset = 10,
-      nodes = { inputs = {left = "I", bottom = "S2 S1", top = "E"}, outputs = {right = "O1\nO2\nO3\nO4"} }, nodeOffset = 8,
-      desc = "A 1:4 Demultiplexer. See the manual for more information. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 25,
+      desc = "A 1:4 Demultiplexer. See the manual for more information. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false.",
       manualPage = 29
     },
   ["mux8to1"] = {
       name = "8-to-1 Multiplexer", type = "Advanced Component", iec = true, printed = true,
-      image = "8to1mux.png", imageOffset = 8,
-      nodes = { inputs = {bottom = "D1 to D8", boto = 15, left = "E", right = "S1\nS2\nS3"}, outputs = {top = "Z", topo = 18} }, nodeOffset = 6,
-      desc = "Passes one of its Data ^#6868c9;D1-8^white; Inputs to ^#cc6464;Z^white;, chosen by ^#6868c9;S3 S2 S1^white; as a binary number: all low picks ^#6868c9;D1^white;, all high picks ^#6868c9;D8^white;. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "Passes one of its Data ^#6868c9;D1-8^white; Inputs to ^#cc6464;Z^white;, chosen by ^#6868c9;S3 S2 S1^white; as a binary number: all low picks ^#6868c9;D1^white;, all high picks ^#6868c9;D8^white;. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["demux1to8"] = {
       name = "1-to-8 Demultiplexer", type = "Advanced Component", iec = true, printed = true,
-      image = "1to8demux.png", imageOffset = 8,
-      nodes = { inputs = {bottom = "I", boto = 15, left = "E", right = "S1\nS2\nS3"}, outputs = {top = "O1 to O8", topo = 18} }, nodeOffset = 6,
-      desc = "Sends its ^#6868c9;I^white; Input to one of its ^#cc6464;O1-8^white; Outputs, chosen by ^#6868c9;S3 S2 S1^white; as a binary number: all low picks ^#cc6464;O1^white;, all high picks ^#cc6464;O8^white;; the rest stay false. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "Sends its ^#6868c9;I^white; Input to one of its ^#cc6464;O1-8^white; Outputs, chosen by ^#6868c9;S3 S2 S1^white; as a binary number: all low picks ^#cc6464;O1^white;, all high picks ^#cc6464;O8^white;; the rest stay false. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["delay"] = {
       name = "Delay", type = "Advanced Component",
@@ -219,14 +166,15 @@ tooltipData = {
       name = "Edge Detector", type = "Advanced Component", iec = true, printed = true,
       image = "edgedetector.png",
       nodes = { inputs = {left = "C"}, outputs = {right = "R\nF"} },
-      desc = "When the ^#6868c9;C^white; input 'rises' to a high state or 'falls' to a low state, the edge detector will output a high signal for exactly one evaluation on the relevant ^#cc6464;R^white; or ^#cc6464;F^white; Output. ^green;Right click^white; while placing for the Edge Switch.",
+      desc = "When the ^#6868c9;C^white; input 'rises' to a high state or 'falls' to a low state, the edge detector outputs a high signal for exactly one evaluation on the matching ^#cc6464;R^white; or ^#cc6464;F^white; Output.\n^green;Right-click^white; while placing for the Edge Switch.",
       descOffset = -8
     },
-  ["edgeswitch"] = {
+  ["edgeswitch"] = { -- keeps its own picture (two modes on one sheet)
+      sheet = false,
       name = "Edge Switch", type = "Advanced Component", iec = true, printed = true,
       image = "edgeswitch.png",
       nodes = { inputs = {left = "C\nE\nCLR"}, outputs = {right = "Q\n\nQ'"} },
-      desc = "Flips its ^#cc6464;Q^white; and ^#cc6464;Q'^white; Outputs each time ^#6868c9;C^white; rises (R lit) or falls (F lit); ^green;right click^white; while placing to choose. If ^#6868c9;E^white; is wired and false, it holds its state. ^#6868c9;CLR^white; clears ^#cc6464;Q^white;.",
+      desc = "Flips its ^#cc6464;Q^white; and ^#cc6464;Q'^white; Outputs each time ^#6868c9;C^white; rises (R lit) or falls (F lit). If ^#5fc95f;E^white; is wired and false, it holds its state. ^#e0b040;CLR^white; clears ^#cc6464;Q^white;.\n^green;Right-click^white; while placing to choose rising or falling.",
       descOffset = -8
     },
   ["countdowntimer"] = {
@@ -238,63 +186,39 @@ tooltipData = {
     },
   ["halfadder"] = {
       name = "Half Adder", type = "Advanced Component", iec = true,
-      image = "halfadder.png", imageOffset = -6,
-      nodes = { inputs = {left = "A\nB"}, outputs = {right = "S\nC"} }, nodeOffset = -6,
-      desc = "A half adder adds the two single binary bits from its ^#6868c9;A^white; and ^#6868c9;B^white; Inputs, sending the result to the ^#cc6464;Sum (S)^white; Output and utilizing the ^#cc6464;Carry (C)^white; Output on an overflow. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = -15,
+      desc = "A half adder adds the two single binary bits from its ^#6868c9;A^white; and ^#6868c9;B^white; Inputs, sending the result to the ^#cc6464;Sum (S)^white; Output and utilizing the ^#cc6464;Carry (C)^white; Output on an overflow. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false.",
       manualPage = 24
     },
   ["halfsubtractor"] = {
       name = "Half Subtractor", type = "Advanced Component", iec = true,
-      image = "halfsubtractor.png", imageOffset = 4,
-      nodes = { inputs = {left = "X\nY"}, outputs = {right = "D\nB"} }, nodeOffset = 4,
-      desc = "A half subtractor is used to perform subtraction of two bits. See the Macrochip Manual for more information. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 4,
+      desc = "A half subtractor is used to perform subtraction of two bits. See the Macrochip Manual for more information. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false.",
       manualPage = 26
     },
   ["fulladder"] = {
       name = "Full Adder", type = "Advanced Component", iec = true,
-      image = "fulladder.png",
-      nodes = { inputs = {left = "A\nB\nC-in"}, outputs = {right = "C-out\n\nS"} },
       desc = "A full adder adds binary bits and accounts for values carried in as well as out. See the Macrochip Manual for more details.",
-      descOffset = -5,
       manualPage = 25
     },
   ["fullsubtractor"] = {
       name = "Full Subtractor", type = "Advanced Component", iec = true,
-      image = "fullsubtractor.png", imageOffset = 4,
-      nodes = { inputs = {left = "X\nY\nB-in"}, outputs = {right = "D\n\nB-out"} }, nodeOffset = 4,
       desc = "A full subtractor is used to perform subtraction of three bits. See the Macrochip Manual for more information.",
-      descOffset = 4,
       manualPage = 27
     },
   ["3statebufferhigh"] = {
       name = "3-state Buffer (hi)", type = "Advanced Component",
-      image = "3statebufferhigh.png",
-      nodes = { inputs = {left = "A", bottom = "C"}, outputs = {right = "A"} },
-      desc = "This buffer passes to its ^#cc6464;A^white; Output its ^#6868c9;A^white; Input level as long as the ^#6868c9;Control (C)^white; Input is high.",
-      descOffset = 4
+      desc = "This buffer passes to its ^#cc6464;Q^white; Output its ^#6868c9;A^white; Input level as long as the ^#6868c9;Control (C)^white; Input is high."
     },
   ["3statebufferhighinverting"] = {
       name = "3-state Buffer (hi-inv)", type = "Advanced Component",
-      image = "3statebufferhighinverting.png",
-      nodes = { inputs = {left = "A", bottom = "C"}, outputs = {right = "A'"} },
-      desc = "This buffer passes to its ^#cc6464;A'^white; Output the inverse of its ^#6868c9;A^white; Input level as long as the ^#6868c9;Control (C)^white; Input is high.",
-      descOffset = 4
+      desc = "This buffer passes to its ^#cc6464;Q^white; Output the inverse of its ^#6868c9;A^white; Input level as long as the ^#6868c9;Control (C)^white; Input is high."
     },
   ["3statebufferlow"] = {
       name = "3-state Buffer (low)", type = "Advanced Component",
-      image = "3statebufferlow.png",
-      nodes = { inputs = {left = "A", bottom = "C"}, outputs = {right = "A"} },
-      desc = "This buffer passes to its ^#cc6464;A^white; Output its ^#6868c9;A^white; Input level as long as the ^#6868c9;Control (C)^white; Input is low.",
-      descOffset = 4
+      desc = "This buffer passes to its ^#cc6464;Q^white; Output its ^#6868c9;A^white; Input level as long as the ^#6868c9;Control (C)^white; Input is low."
     },
   ["3statebufferlowinverting"] = {
       name = "3-state Buffer (low-inv)", type = "Advanced Component",
-      image = "3statebufferlowinverting.png",
-      nodes = { inputs = {left = "A", bottom = "C"}, outputs = {right = "A'"} },
-      desc = "This buffer passes to its ^#cc6464;A'^white; Output the inverse of its ^#6868c9;A^white; Input level as long as the ^#6868c9;Control (C)^white; Input is low.",
-      descOffset = 4
+      desc = "This buffer passes to its ^#cc6464;Q^white; Output the inverse of its ^#6868c9;A^white; Input level as long as the ^#6868c9;Control (C)^white; Input is low."
     },
   ["remoteinput"] = {
       name = "Remote Input", type = "Remote Macrochip Node",
@@ -341,28 +265,33 @@ tooltipData = {
     },
   ["button"] = {
       name = "Button", type = "Manual Component", imageOffset = 3,
-      image = "_button_off.png", nodeOffset = 3,
+      image = "button.png", nodeOffset = 3,
       nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "The ^#cc6464;Q^white; Output of a button is true for a second after it has been pressed if the ^#6868c9;A^white; Input is unconnected/true.\n"
   },
   ["button_hover"] = {
       name = "Button", type = "Manual Component", imageOffset = 3,
-      image = "_button_off.png", nodeOffset = 3,
+      image = "button.png", nodeOffset = 3,
       nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "A virtual Big Red button. Is it labeled 'DO NOT PRESS'? No? Then activate by clicking the ^green;Left Mouse Button^white; now!"
   },
   ["buttonedge"] = {
       name = "Pulse Button", type = "Manual Component", imageOffset = 3,
-      image = "_buttonedge_off.png", nodeOffset = 3,
+      image = "buttonedge.png", nodeOffset = 3,
       nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "The ^#cc6464;Q^white; Output of a pulse button is true for exactly one evaluation after it has been pressed if the ^#6868c9;A^white; Input is unconnected/true. Switch between the Button and the Pulse Button with ^green;[Page Up]^white; and ^green;[Page Down]^white;."
   },
   ["buttonedge_hover"] = {
       name = "Pulse Button", type = "Manual Component", imageOffset = 3,
-      image = "_buttonedge_off.png", nodeOffset = 3,
+      image = "buttonedge.png", nodeOffset = 3,
       nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "One press, one pulse, one evaluation. Activate by clicking the ^green;Left Mouse Button^white;."
   },
+  ["switchbank"] = {
+      name = "Switch Bank", type = "Manual Component", pins = true,
+      image = "switchbank.png",
+      desc = "Four switches in one. Click a switch to toggle its ^#cc6464;A^white;, ^#cc6464;B^white;, ^#cc6464;C^white; or ^#cc6464;D^white; Output on or off."
+    },
   ["indicator"] = {
       name = "Indicator LED", type = "Light",
       image = "indicator.png",
@@ -407,256 +336,138 @@ tooltipData = {
     },
   ["16x4memory"] = {
       name = "16x4 Memory Chip", type = "Advanced Component", iec = true,
-      image = "16x4memory.png", imageOffset = 5,
-      nodes = { inputs = {left = "D4\nD3\nD2\nD1", bottom = "CS A4-A1 RW", boto = 23}, outputs = {right = "D4\nD3\nD2\nD1"} }, nodeOffset = 5,
-      desc = "A 16x4 Memory Chip. When its Chip Select ^#6868c9;CS^white; Input is high, it will either write to its ^#6868c9;A1-A4^white; Address the values of its ^#6868c9;D1-4^white; Data-in Inputs or read that address and send those stored values to its ^#cc6464;D1-4^white; Data-out Outputs for high and low states on its Read/Write ^#6868c9;RW^white; Input respectively. If its Enable ^#6868c9;E^white; Input is wired and false, it holds its Outputs and writes nothing; Master Reset ^#6868c9;MR^white; wipes all 16 addresses.",
-      descOffset = 15,
-      large = 5
+      desc = "Stores sixteen 4-bit words. While Chip Select ^#6868c9;CS^white; is high, it writes its ^#6868c9;D1-D4^white; Inputs to address ^#6868c9;A1-A4^white; when ^#6868c9;RW^white; is high, or reads that address onto its ^#cc6464;D1-D4^white; Outputs when ^#6868c9;RW^white; is low. If ^#5fc95f;E^white; is wired and false, it holds and writes nothing. ^#e0b040;MR^white; wipes all 16 addresses."
     },
   ["4bitshiftreg"] = {
       name = "4-bit Shift Register", type = "Advanced Component", iec = true,
-      image = "4bitshiftreg.png", imageOffset = 23,
-      nodes = { inputs = {right = "CLR", top = "      P1-P4\nCLK SLI ¦ SRI ", topo = 10, left = "S1\nS2"},
-                outputs = {bottom = "   Q1-Q4", boto = 18} }, nodeOffset = 23,
-      desc = "A 4-bit Shift Register. If its Enable ^#6868c9;E^white; Input is wired and false, it holds its Outputs and ignores the Clock (Clear still works). See the Manual for more info.",
-      descOffset = 26,
+      desc = "A 4-bit Shift Register. If its Enable ^#5fc95f;E^white; Input is wired and false, it holds its Outputs and ignores the Clock (Clear still works). See the Manual for more info.",
       manualPage = 31
     },
   ["8bitshiftreg"] = {
       name = "8-bit Shift Register", type = "Advanced Component", iec = true,
-      image = "8bitshiftreg.png", imageOffset = 23,
-      nodes = { inputs = {right = "CLR", top = "     P1-P8\nCLK  SLI  ¦  SRI   ", topo = 10, left = "S1\nS2"},
-                outputs = {bottom = "   Q1-Q8", boto = 18} }, nodeOffset = 23,
-      desc = "An 8-bit Shift Register. See the Manual for more info. If its Enable ^#6868c9;E^white; Input is wired and false, it holds its Outputs and ignores the Clock (Clear still works).",
-      descOffset = 26,
+      desc = "An 8-bit Shift Register. See the Manual for more info. If its Enable ^#5fc95f;E^white; Input is wired and false, it holds its Outputs and ignores the Clock (Clear still works).",
       manualPage = 31
     },
   ["2to4decoder"] = {
       name = "2-to-4 Decoder", type = "Advanced Component", iec = true,
-      image = "2to4decoder.png", imageOffset = 8,
-      nodes = { inputs = {top = "E A B   ", topo = 18}, outputs = {bottom = "D1 D2 D3 D4", boto = 15} }, nodeOffset = 6,
-      desc = "A 2-to-4 Decoder. Takes the binary value of its ^#6868c9;A^white; and ^#6868c9;B^white; Inputs to determine which of its Data ^#cc6464;D1-4^white; Outputs should be set true.",
-      descOffset = 12,
-      large = 2
+      desc = "Reads its ^#6868c9;A^white; and ^#6868c9;B^white; Inputs as a binary number and sets the matching one of its ^#cc6464;D1-4^white; Outputs true, the rest false. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["3to8decoder"] = {
       name = "3-to-8 Decoder", type = "Advanced Component", iec = true,
-      image = "3to8decoder.png", imageOffset = 8,
-      nodes = { inputs = {top = "E A B C ", topo = 18}, outputs = {bottom = "D1 to D8", boto = 15} }, nodeOffset = 6,
-      desc = "A 3-to-8 Decoder. Takes the binary value of its ^#6868c9;A B^white; and ^#6868c9;C^white; Inputs to determine which of its Data ^#cc6464;D1-8^white; Outputs should be set true.",
-      descOffset = 12,
-      large = 2
+      desc = "Reads its ^#6868c9;A^white;, ^#6868c9;B^white; and ^#6868c9;C^white; Inputs as a binary number and sets the matching one of its ^#cc6464;D1-8^white; Outputs true, the rest false. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["4to16decoder"] = {
       name = "4-to-16 Decoder", type = "Advanced Component", iec = true,
-      image = "4to16decoder.png", imageOffset = 8,
-      nodes = { inputs = {top = "E      A B C D      ", topo = 18}, outputs = {bottom = "D1 to D16", boto = 15} }, nodeOffset = 6,
-      desc = "A 4-to-16 Decoder. Takes the binary value of its ^#6868c9;A B^white; ^#6868c9;C^white; and ^#6868c9;D^white; Inputs to determine which of its Data ^#cc6464;D1-16^white; Outputs should be set true.",
-      descOffset = 12,
-      large = 2
+      desc = "Reads its ^#6868c9;A^white;, ^#6868c9;B^white;, ^#6868c9;C^white; and ^#6868c9;D^white; Inputs as a binary number and sets the matching one of its ^#cc6464;D1-16^white; Outputs true, the rest false. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["4to2encoder"] = {
       name = "4-to-2 Encoder", type = "Advanced Component", iec = true,
-      image = "4to2encoder.png", imageOffset = 8,
-      nodes = { inputs = {top = "D1 to D4", topo = 18}, outputs = {bottom = "Q1 Q2", boto = 15} }, nodeOffset = 6,
-      desc = "A 4-to-2 Priority Encoder. Takes the highest set Data ^#6868c9;D1-4^white; Input to determine the total binary value of its ^#cc6464;Q1-2^white; Outputs. If no Inputs are true, the Outputs remain unchanged. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "A 4-to-2 Priority Encoder. Takes the highest set Data ^#6868c9;D1-4^white; Input to determine the total binary value of its ^#cc6464;Q1-2^white; Outputs. If no Inputs are true, the Outputs remain unchanged. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["8to3encoder"] = {
       name = "8-to-3 Encoder", type = "Advanced Component", iec = true,
-      image = "8to3encoder.png", imageOffset = 8,
-      nodes = { inputs = {top = "D1 to D8", topo = 18}, outputs = {bottom = "  Q1 Q2 Q3", boto = 15} }, nodeOffset = 6,
-      desc = "A 8-to-3 Priority Encoder. Takes the highest set Data ^#6868c9;D1-8^white; Input to determine the total binary value of its ^#cc6464;Q1-3^white; Outputs. If no Inputs are true, the Outputs remain unchanged. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "A 8-to-3 Priority Encoder. Takes the highest set Data ^#6868c9;D1-8^white; Input to determine the total binary value of its ^#cc6464;Q1-3^white; Outputs. If no Inputs are true, the Outputs remain unchanged. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["16to4encoder"] = {
       name = "16-to-4 Encoder", type = "Advanced Component", iec = true,
-      image = "16to4encoder.png", imageOffset = 8,
-      nodes = { inputs = {top = "D1 to D16", topo = 18}, outputs = {bottom = "  Q1 to Q4", boto = 15} }, nodeOffset = 6,
-      desc = "A 16-to-4 Priority Encoder. Takes the highest set Data ^#6868c9;D1-16^white; Input to determine the total binary value of its ^#cc6464;Q1-4^white; Outputs. If no Inputs are true, the Outputs remain unchanged. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "A 16-to-4 Priority Encoder. Takes the highest set Data ^#6868c9;D1-16^white; Input to determine the total binary value of its ^#cc6464;Q1-4^white; Outputs. If no Inputs are true, the Outputs remain unchanged. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["4bitsynccounter"] = {
       name = "4-bit Sync. Counter", type = "Advanced Component", iec = true,
-      image = "4bitsynccounter.png", imageOffset = 8,
-      nodes = { inputs = { bottom = "Min/Max  D/Clk", boto = 15, left = "Set\nS4\nto\nS1" },
-                outputs = { top = "      B-out/C-out", topo = 18, right = "Q4\nto\nQ1" } }, nodeOffset = 6,
-      desc = "A 4-bit Synchronous Counter. When ^#6868c9;Clk^white; changes to high, adds or subtracts one to/from its outputs total binary value, subtracting if ^#6868c9;D^white; is high. Min/max and output initial state can also be set. If its Enable ^#6868c9;E^white; Input is wired and false, the count is frozen; Master Reset ^#6868c9;MR^white; returns it to its minimum.",
-      descOffset = 12,
-      large = 3
+      desc = "A 4-bit Synchronous Counter. When its clock ^#6868c9;C^white; changes to high, adds or subtracts one to/from its outputs total binary value, subtracting if ^#6868c9;U/D^white; is high. Min/max and output initial state can also be set. If its Enable ^#5fc95f;E^white; Input is wired and false, the count is frozen; Master Reset ^#e0b040;MR^white; returns it to its minimum."
     },
   ["4bitALU"] = {
       name = "4-bit ALU", type = "Advanced Component",
-      image = "4bitALU.png", imageOffset = 28,
+      image = "4bitalu.png", imageOffset = 28,
       nodes = { inputs = { bottom = "        M  S3-S0  Cn", boto = -2, left = "A3\nto\nA0\n\nB3\nto\nB0" },
                 outputs = { top = "        A=B  G P  Cn+4", topo = 0, right = "F3\nto\nF0" } }, nodeOffset = 26,
       desc = "A 4-bit Arithmetic Logic Circuit. See the Manual for more info.",
       descOffset = 50,
       large = 3
   },
+  ["4bitCLA"] = {
+      name = "4-bit CLA", type = "Advanced Component", iec = true, printed = true,
+      desc = "A Carry Look-Ahead unit for 4-bit ALUs. From each stage's Generate ^#6868c9;G0-G3^white; and Propagate ^#6868c9;P0-P3^white; and the carry in ^#6868c9;Cn^white;, it works out the carries ^#cc6464;Cn+X^white;, ^#cc6464;Cn+Y^white; and ^#cc6464;Cn+Z^white; into the next three stages at once, plus the group ^#cc6464;GG^white; and ^#cc6464;PG^white; for a second-level CLA. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
+    },
   ["4bitComparator"] = {
       name = "4-bit Comparator", type = "Advanced Component", iec = true,
-      image = "4bitComparator.png", imageOffset = 8,
-      nodes = { inputs = { top = "B0-B3  A0-A3", topo = 17, left = "A>B\nA=B\nA<B" },
-                outputs = { bottom = "A<B A=B A>B", boto = 19 } }, nodeOffset = 8,
-      desc = "A 4-bit Magnitude Comparator. Compares the A and B nibble Inputs to determine which is higher or if they are equal. Can be cascaded to compare longer bit words. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 15,
-      large = 3
-  },
+      desc = "A 4-bit Magnitude Comparator. Compares the A and B nibble Inputs to determine which is higher or if they are equal. Can be cascaded to compare longer bit words. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
+    },
   ["2to4splitter"] = {
       name = "2-to-4 Signal Bus Splitter", type = "Advanced Component", iec = true, printed = true,
-      image = "2to4splitter.png", imageOffset = 8,
-      nodes = { inputs = {bottom = "D1 to D2", boto = 10}, outputs = {top = "A1-A2  B1-B2", topo = 13} }, nodeOffset = 6,
-      desc = "Copies each Data ^#6868c9;D1-2^white; Input to two Outputs: ^#6868c9;D1^white; drives ^#cc6464;A1^white; and ^#cc6464;B1^white;, ^#6868c9;D2^white; drives ^#cc6464;A2^white; and ^#cc6464;B2^white;, and so on. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "Copies each Data ^#6868c9;D1-2^white; Input to two Outputs: ^#6868c9;D1^white; drives ^#cc6464;A1^white; and ^#cc6464;B1^white;, ^#6868c9;D2^white; drives ^#cc6464;A2^white; and ^#cc6464;B2^white;, and so on. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["4to8splitter"] = {
       name = "4-to-8 Signal Bus Splitter", type = "Advanced Component", iec = true, printed = true,
-      image = "4to8splitter.png", imageOffset = 8,
-      nodes = { inputs = {bottom = "D1 to D4", boto = 10}, outputs = {top = "A1-A4  B1-B4", topo = 13} }, nodeOffset = 6,
-      desc = "Copies each Data ^#6868c9;D1-4^white; Input to two Outputs: ^#6868c9;D1^white; drives ^#cc6464;A1^white; and ^#cc6464;B1^white;, ^#6868c9;D2^white; drives ^#cc6464;A2^white; and ^#cc6464;B2^white;, and so on. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "Copies each Data ^#6868c9;D1-4^white; Input to two Outputs: ^#6868c9;D1^white; drives ^#cc6464;A1^white; and ^#cc6464;B1^white;, ^#6868c9;D2^white; drives ^#cc6464;A2^white; and ^#cc6464;B2^white;, and so on. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["6to12splitter"] = {
       name = "6-to-12 Signal Bus Splitter", type = "Advanced Component", iec = true, printed = true,
-      image = "6to12splitter.png", imageOffset = 8,
-      nodes = { inputs = {bottom = "D1 to D6", boto = 10}, outputs = {top = "A1-A6  B1-B6", topo = 13} }, nodeOffset = 6,
-      desc = "Copies each Data ^#6868c9;D1-6^white; Input to two Outputs: ^#6868c9;D1^white; drives ^#cc6464;A1^white; and ^#cc6464;B1^white;, ^#6868c9;D2^white; drives ^#cc6464;A2^white; and ^#cc6464;B2^white;, and so on. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "Copies each Data ^#6868c9;D1-6^white; Input to two Outputs: ^#6868c9;D1^white; drives ^#cc6464;A1^white; and ^#cc6464;B1^white;, ^#6868c9;D2^white; drives ^#cc6464;A2^white; and ^#cc6464;B2^white;, and so on. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["4to2combiner"] = {
       name = "4-to-2 Signal Bus Combiner", type = "Advanced Component", iec = true, printed = true,
-      image = "4to2combiner.png", imageOffset = 8,
-      nodes = { inputs = {bottom = "A1-A2  B1-B2", boto = 10}, outputs = {top = "Q1 to Q2", topo = 13} }, nodeOffset = 6,
-      desc = "ORs each pair of its ^#6868c9;A1-2^white; and ^#6868c9;B1-2^white; Inputs: ^#cc6464;Q1^white; is true if ^#6868c9;A1^white; or ^#6868c9;B1^white; is true, ^#cc6464;Q2^white; if ^#6868c9;A2^white; or ^#6868c9;B2^white; is, and so on. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "ORs each pair of its ^#6868c9;A1-2^white; and ^#6868c9;B1-2^white; Inputs: ^#cc6464;Q1^white; is true if ^#6868c9;A1^white; or ^#6868c9;B1^white; is true, ^#cc6464;Q2^white; if ^#6868c9;A2^white; or ^#6868c9;B2^white; is, and so on. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["8to4combiner"] = {
       name = "8-to-4 Signal Bus Combiner", type = "Advanced Component", iec = true, printed = true,
-      image = "8to4combiner.png", imageOffset = 8,
-      nodes = { inputs = {bottom = "A1-A4  B1-B4", boto = 10}, outputs = {top = "Q1 to Q4", topo = 13} }, nodeOffset = 6,
-      desc = "ORs each pair of its ^#6868c9;A1-4^white; and ^#6868c9;B1-4^white; Inputs: ^#cc6464;Q1^white; is true if ^#6868c9;A1^white; or ^#6868c9;B1^white; is true, ^#cc6464;Q2^white; if ^#6868c9;A2^white; or ^#6868c9;B2^white; is, and so on. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "ORs each pair of its ^#6868c9;A1-4^white; and ^#6868c9;B1-4^white; Inputs: ^#cc6464;Q1^white; is true if ^#6868c9;A1^white; or ^#6868c9;B1^white; is true, ^#cc6464;Q2^white; if ^#6868c9;A2^white; or ^#6868c9;B2^white; is, and so on. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["12to6combiner"] = {
       name = "12-to-6 Signal Bus Combiner", type = "Advanced Component", iec = true, printed = true,
-      image = "12to6combiner.png", imageOffset = 8,
-      nodes = { inputs = {bottom = "A1-A6  B1-B6", boto = 10}, outputs = {top = "Q1 to Q6", topo = 13} }, nodeOffset = 6,
-      desc = "ORs each pair of its ^#6868c9;A1-6^white; and ^#6868c9;B1-6^white; Inputs: ^#cc6464;Q1^white; is true if ^#6868c9;A1^white; or ^#6868c9;B1^white; is true, ^#cc6464;Q2^white; if ^#6868c9;A2^white; or ^#6868c9;B2^white; is, and so on. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "ORs each pair of its ^#6868c9;A1-6^white; and ^#6868c9;B1-6^white; Inputs: ^#cc6464;Q1^white; is true if ^#6868c9;A1^white; or ^#6868c9;B1^white; is true, ^#cc6464;Q2^white; if ^#6868c9;A2^white; or ^#6868c9;B2^white; is, and so on. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["4bitinterleaver"] = {
       name = "4-bit Signal Bus Interleaver", type = "Advanced Component", iec = true, printed = true,
-      image = "4bitinterleaver.png", imageOffset = 8,
-      nodes = { inputs = {bottom = "A1-A2  B1-B2", boto = 10, left = "M"}, outputs = {top = "Q1 to Q4", topo = 13} }, nodeOffset = 6,
-      desc = "Weaves its ^#6868c9;A1-2^white; and ^#6868c9;B1-2^white; Inputs together on ^#cc6464;Q1-4^white;. With Mode ^#6868c9;M^white; high or unwired the order is A1 B1 A2 B2..., with ^#6868c9;M^white; low it is B1 A1 B2 A2... An Unweaver set to the same Mode undoes it. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "Weaves its ^#6868c9;A1-2^white; and ^#6868c9;B1-2^white; Inputs together on ^#cc6464;Q1-4^white;. With Mode ^#6868c9;M^white; high or unwired the order is A1 B1 A2 B2..., with ^#6868c9;M^white; low it is B1 A1 B2 A2... An Unweaver set to the same Mode undoes it. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["8bitinterleaver"] = {
       name = "8-bit Signal Bus Interleaver", type = "Advanced Component", iec = true, printed = true,
-      image = "8bitinterleaver.png", imageOffset = 8,
-      nodes = { inputs = {bottom = "A1-A4  B1-B4", boto = 10, left = "M"}, outputs = {top = "Q1 to Q8", topo = 13} }, nodeOffset = 6,
-      desc = "Weaves its ^#6868c9;A1-4^white; and ^#6868c9;B1-4^white; Inputs together on ^#cc6464;Q1-8^white;. With Mode ^#6868c9;M^white; high or unwired the order is A1 B1 A2 B2..., with ^#6868c9;M^white; low it is B1 A1 B2 A2... An Unweaver set to the same Mode undoes it. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "Weaves its ^#6868c9;A1-4^white; and ^#6868c9;B1-4^white; Inputs together on ^#cc6464;Q1-8^white;. With Mode ^#6868c9;M^white; high or unwired the order is A1 B1 A2 B2..., with ^#6868c9;M^white; low it is B1 A1 B2 A2... An Unweaver set to the same Mode undoes it. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["12bitinterleaver"] = {
       name = "12-bit Signal Bus Interleaver", type = "Advanced Component", iec = true, printed = true,
-      image = "12bitinterleaver.png", imageOffset = 8,
-      nodes = { inputs = {bottom = "A1-A6  B1-B6", boto = 10, left = "M"}, outputs = {top = "Q1 to Q12", topo = 13} }, nodeOffset = 6,
-      desc = "Weaves its ^#6868c9;A1-6^white; and ^#6868c9;B1-6^white; Inputs together on ^#cc6464;Q1-12^white;. With Mode ^#6868c9;M^white; high or unwired the order is A1 B1 A2 B2..., with ^#6868c9;M^white; low it is B1 A1 B2 A2... An Unweaver set to the same Mode undoes it. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "Weaves its ^#6868c9;A1-6^white; and ^#6868c9;B1-6^white; Inputs together on ^#cc6464;Q1-12^white;. With Mode ^#6868c9;M^white; high or unwired the order is A1 B1 A2 B2..., with ^#6868c9;M^white; low it is B1 A1 B2 A2... An Unweaver set to the same Mode undoes it. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["4bitreverser"] = {
       name = "4-bit Signal Bus Reverser", type = "Advanced Component", iec = true, printed = true,
-      image = "4bitreverser.png", imageOffset = 8,
-      nodes = { inputs = {bottom = "D1 to D4", boto = 10}, outputs = {top = "Q1 to Q4", topo = 13} }, nodeOffset = 6,
-      desc = "Sends its Data ^#6868c9;D1-4^white; Inputs out in reverse order: ^#cc6464;Q1^white; is ^#6868c9;D4^white;, ^#cc6464;Q4^white; is ^#6868c9;D1^white;. A second Reverser puts them back. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "Sends its Data ^#6868c9;D1-4^white; Inputs out in reverse order: ^#cc6464;Q1^white; is ^#6868c9;D4^white;, ^#cc6464;Q4^white; is ^#6868c9;D1^white;. A second Reverser puts them back. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["8bitreverser"] = {
       name = "8-bit Signal Bus Reverser", type = "Advanced Component", iec = true, printed = true,
-      image = "8bitreverser.png", imageOffset = 8,
-      nodes = { inputs = {bottom = "D1 to D8", boto = 10}, outputs = {top = "Q1 to Q8", topo = 13} }, nodeOffset = 6,
-      desc = "Sends its Data ^#6868c9;D1-8^white; Inputs out in reverse order: ^#cc6464;Q1^white; is ^#6868c9;D8^white;, ^#cc6464;Q8^white; is ^#6868c9;D1^white;. A second Reverser puts them back. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "Sends its Data ^#6868c9;D1-8^white; Inputs out in reverse order: ^#cc6464;Q1^white; is ^#6868c9;D8^white;, ^#cc6464;Q8^white; is ^#6868c9;D1^white;. A second Reverser puts them back. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["12bitreverser"] = {
       name = "12-bit Signal Bus Reverser", type = "Advanced Component", iec = true, printed = true,
-      image = "12bitreverser.png", imageOffset = 8,
-      nodes = { inputs = {bottom = "D1 to D12", boto = 10}, outputs = {top = "Q1 to Q12", topo = 13} }, nodeOffset = 6,
-      desc = "Sends its Data ^#6868c9;D1-12^white; Inputs out in reverse order: ^#cc6464;Q1^white; is ^#6868c9;D12^white;, ^#cc6464;Q12^white; is ^#6868c9;D1^white;. A second Reverser puts them back. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "Sends its Data ^#6868c9;D1-12^white; Inputs out in reverse order: ^#cc6464;Q1^white; is ^#6868c9;D12^white;, ^#cc6464;Q12^white; is ^#6868c9;D1^white;. A second Reverser puts them back. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["4bitunweaver"] = {
       name = "4-bit Signal Bus Unweaver", type = "Advanced Component", iec = true, printed = true,
-      image = "4bitunweaver.png", imageOffset = 8,
-      nodes = { inputs = {bottom = "D1 to D4", boto = 10, left = "M"}, outputs = {top = "A1-A2  B1-B2", topo = 13} }, nodeOffset = 6,
-      desc = "Separates woven Data ^#6868c9;D1-4^white; Inputs back onto ^#cc6464;A1-2^white; and ^#cc6464;B1-2^white;. With Mode ^#6868c9;M^white; high or unwired it reads A1 B1 A2 B2..., with ^#6868c9;M^white; low it reads B1 A1 B2 A2... It undoes an Interleaver set to the same Mode. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "Separates woven Data ^#6868c9;D1-4^white; Inputs back onto ^#cc6464;A1-2^white; and ^#cc6464;B1-2^white;. With Mode ^#6868c9;M^white; high or unwired it reads A1 B1 A2 B2..., with ^#6868c9;M^white; low it reads B1 A1 B2 A2... It undoes an Interleaver set to the same Mode. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["8bitunweaver"] = {
       name = "8-bit Signal Bus Unweaver", type = "Advanced Component", iec = true, printed = true,
-      image = "8bitunweaver.png", imageOffset = 8,
-      nodes = { inputs = {bottom = "D1 to D8", boto = 10, left = "M"}, outputs = {top = "A1-A4  B1-B4", topo = 13} }, nodeOffset = 6,
-      desc = "Separates woven Data ^#6868c9;D1-8^white; Inputs back onto ^#cc6464;A1-4^white; and ^#cc6464;B1-4^white;. With Mode ^#6868c9;M^white; high or unwired it reads A1 B1 A2 B2..., with ^#6868c9;M^white; low it reads B1 A1 B2 A2... It undoes an Interleaver set to the same Mode. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "Separates woven Data ^#6868c9;D1-8^white; Inputs back onto ^#cc6464;A1-4^white; and ^#cc6464;B1-4^white;. With Mode ^#6868c9;M^white; high or unwired it reads A1 B1 A2 B2..., with ^#6868c9;M^white; low it reads B1 A1 B2 A2... It undoes an Interleaver set to the same Mode. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["12bitunweaver"] = {
       name = "12-bit Signal Bus Unweaver", type = "Advanced Component", iec = true, printed = true,
-      image = "12bitunweaver.png", imageOffset = 8,
-      nodes = { inputs = {bottom = "D1 to D12", boto = 10, left = "M"}, outputs = {top = "A1-A6  B1-B6", topo = 13} }, nodeOffset = 6,
-      desc = "Separates woven Data ^#6868c9;D1-12^white; Inputs back onto ^#cc6464;A1-6^white; and ^#cc6464;B1-6^white;. With Mode ^#6868c9;M^white; high or unwired it reads A1 B1 A2 B2..., with ^#6868c9;M^white; low it reads B1 A1 B2 A2... It undoes an Interleaver set to the same Mode. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "Separates woven Data ^#6868c9;D1-12^white; Inputs back onto ^#cc6464;A1-6^white; and ^#cc6464;B1-6^white;. With Mode ^#6868c9;M^white; high or unwired it reads A1 B1 A2 B2..., with ^#6868c9;M^white; low it reads B1 A1 B2 A2... It undoes an Interleaver set to the same Mode. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["3bitparitygen"] = {
       name = "3-bit Parity Generator", type = "Advanced Component", iec = true, printed = true,
-      image = "3bitparitygen.png", imageOffset = 8,
-      nodes = { inputs = {left = "A\nB\nC"}, outputs = {right = "EP\n\nOP"} }, nodeOffset = 6,
-      desc = "Counts its ^#6868c9;A-C^white; Data Inputs. If an odd number are true, the Even Parity Bit ^#cc6464;EP^white; is true and the Odd Parity Bit ^#cc6464;OP^white; is false; if an even number (or none) are true, it is the other way round. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "Counts its ^#6868c9;A-C^white; Data Inputs. If an odd number are true, the Even Parity Bit ^#cc6464;EP^white; is true and the Odd Parity Bit ^#cc6464;OP^white; is false; if an even number (or none) are true, it is the other way round. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["7bitparitygen"] = {
       name = "7-bit Parity Generator", type = "Advanced Component", iec = true, printed = true,
-      image = "7bitparitygen.png", imageOffset = 8,
-      nodes = { inputs = {bottom = "A to G", boto = 15}, outputs = {top = "EP      OP", topo = 18} }, nodeOffset = 6,
-      desc = "Counts its ^#6868c9;A-G^white; Data Inputs. If an odd number are true, the Even Parity Bit ^#cc6464;EP^white; is true and the Odd Parity Bit ^#cc6464;OP^white; is false; if an even number (or none) are true, it is the other way round. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "Counts its ^#6868c9;A-G^white; Data Inputs. If an odd number are true, the Even Parity Bit ^#cc6464;EP^white; is true and the Odd Parity Bit ^#cc6464;OP^white; is false; if an even number (or none) are true, it is the other way round. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["4bitparitycheck"] = {
       name = "4-bit Parity Checker", type = "Advanced Component", iec = true, printed = true,
-      image = "4bitparitycheck.png", imageOffset = 8,
-      nodes = { inputs = {left = "A\nB\nC\nP"}, outputs = {right = "EPE\n\nOPE"} }, nodeOffset = 6,
-      desc = "Checks ^#6868c9;A-C^white; Data Inputs against the Parity ^#6868c9;P^white; Input. If an odd number of all its Inputs are true, the Even Parity Error ^#cc6464;EPE^white; Output is true and Odd Parity Error ^#cc6464;OPE^white; is false; if an even number (or none) are true, it is the other way round. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "Checks ^#6868c9;A-C^white; Data Inputs against the Parity ^#6868c9;P^white; Input. If an odd number of all its Inputs are true, the Even Parity Error ^#cc6464;EPE^white; Output is true and Odd Parity Error ^#cc6464;OPE^white; is false; if an even number (or none) are true, it is the other way round. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["8bitparitycheck"] = {
       name = "8-bit Parity Checker", type = "Advanced Component", iec = true, printed = true,
-      image = "8bitparitycheck.png", imageOffset = 8,
-      nodes = { inputs = {bottom = "A to G  P", boto = 15}, outputs = {top = "EPE     OPE", topo = 18} }, nodeOffset = 6,
-      desc = "Checks ^#6868c9;A-G^white; Data Inputs against the Parity ^#6868c9;P^white; Input. If an odd number of all its Inputs are true, the Even Parity Error ^#cc6464;EPE^white; Output is true and Odd Parity Error ^#cc6464;OPE^white; is false; if an even number (or none) are true, it is the other way round. If its Enable ^#6868c9;E^white; Input is wired and false, all Outputs are false.",
-      descOffset = 12,
-      large = 3
+      desc = "Checks ^#6868c9;A-G^white; Data Inputs against the Parity ^#6868c9;P^white; Input. If an odd number of all its Inputs are true, the Even Parity Error ^#cc6464;EPE^white; Output is true and Odd Parity Error ^#cc6464;OPE^white; is false; if an even number (or none) are true, it is the other way round. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
     },
   ["placemode"] = { info = "C" },
   ["subcircuitmode"] = { info = "S" },
@@ -692,13 +503,482 @@ function createTooltip(mousePosition)
   return tooltip
 end
   
+-- ---------------------------------------------------------------------------
+-- Part diagrams: a part's own board art with its pin names around it, built
+-- from the component data, so tooltips and Manual pages always match the
+-- board. Used for parts drawn on an 8-column sheet (four turns, then the
+-- four mirrored turns); other parts keep their hand-made tooltip pictures.
+-- ---------------------------------------------------------------------------
+
+local COMPONENT_DIR = "/objects/wired/chips/console/components/"
+-- pin name colours: inputs, outputs, Enable (E) and Master Reset / Clear
+INPUT_COLOR, OUTPUT_COLOR = "#6868c9", "#cc6464"
+ENABLE_COLOR, RESET_COLOR = "#5fc95f", "#e0b040"
+
+-- Rough advance widths of the UI font at size 8, for laying out labels and
+-- sizing descriptions (the GUI cannot measure text). Measured in game: about
+-- 33 characters of mixed text fill a 123-wide line at size 7, and lines are
+-- about 1.375 times the font size apart.
+local GLYPH_WIDTH = {
+  [" "] = 3, ["i"] = 2, ["l"] = 2, ["!"] = 2, ["."] = 2, [","] = 2, [":"] = 2, [";"] = 2,
+  ["'"] = 2, ["|"] = 2, ["j"] = 3, ["("] = 3, [")"] = 3, ["["] = 3, ["]"] = 3,
+  ["I"] = 3, ["1"] = 4, ["t"] = 4, ["f"] = 4, ["r"] = 4, ["-"] = 4,
+  ["m"] = 6, ["w"] = 6, ["M"] = 6, ["W"] = 6
+}
+function textWidth(text, size)
+  local width = 0
+  for ch in tostring(text):gsub("%^[^;]*;", ""):gmatch(".") do
+    width = width + (GLYPH_WIDTH[ch] or (ch:match("[%u%d]") and 5 or 4.5))
+  end
+  return width * (size or 8) / 8
+end
+function lineHeight(size) return 1.375 * (size or 8) end
+
+-- Lines a label of wrapWidth needs for text (word wrap, explicit newlines kept).
+function textLines(text, wrapWidth, size)
+  local lines = 0
+  local space = textWidth(" ", size)
+  for paragraph in (tostring(text).."\n"):gmatch("(.-)\n") do
+    local used = nil
+    lines = lines + 1
+    for word in paragraph:gmatch("%S+") do
+      local w = textWidth(word, size)
+      if used and used + space + w > wrapWidth then
+        lines, used = lines + 1, w
+      else
+        used = (used and used + space or 0) + w
+      end
+    end
+  end
+  return lines
+end
+
+-- The turn a part is shown at in the component menu (1 for the parts the
+-- menu rotates to the right), which tooltips and the Manual match.
+function menuTurn(name)
+  for _, item in ipairs(self.compMenuItems or {}) do
+    if item.name == name then return item.rtr and 1 or 0 end
+  end
+  return 0
+end
+
+-- The style row (default, iec or printed) a part shows in the current icon style.
+function styleVariant(comp)
+  local style = self.defaults and (self.defaults.iconstyle or (self.defaults.iec and 1 or 0)) or 0
+  if style == 2 and comp.printed then return "printed" end
+  if style == 1 and comp.iec then return "iec" end
+  return "default"
+end
+
+-- Whether a part's board art is an 8-column, 3-row sheet of turns: the only
+-- sheets drawn 8 frames wide by 3 high, so their whole size says so (asking
+-- for a frame that isn't there would log an error).
+local sheetPart = {}
+function usesPartSheet(name)
+  if sheetPart[name] == nil then
+    local comp = component[name]
+    local is = false
+    if comp and comp.inputName and comp.outputName then
+      local size = root.imageSize(COMPONENT_DIR..(comp.file or name)..".png")
+      is = size[1] * 3 == size[2] * 8
+    end
+    sheetPart[name] = is
+  end
+  return sheetPart[name]
+end
+
+-- A pin's cell at a turn, as setComponentPins places it (unmirrored).
+local function turnPin(comp, turn, nx, ny)
+  if turn == 1 then nx, ny = ny, -nx elseif turn == 2 then nx, ny = -nx, -ny elseif turn == 3 then nx, ny = -ny, nx end
+  if turn ~= 0 and type(comp.ori) == "table" then
+    nx, ny = nx + comp.ori[turn][1], ny + comp.ori[turn][2]
+  end
+  return nx, ny
+end
+
+-- The colour a pin's name is shown in: Enable (the last input named E, or
+-- E') green, Master Reset and Clear gold, other inputs blue, outputs red.
+local function pinColor(comp, index, isInput)
+  if not isInput then return OUTPUT_COLOR end
+  local text = comp.inputName[index]
+  if text == "MR" or text == "CLR" then return RESET_COLOR end
+  if text == "E" or text == "E'" then
+    for i = index + 1, #comp.inputName do
+      if comp.inputName[i] == text then return INPUT_COLOR end
+    end
+    return ENABLE_COLOR
+  end
+  return INPUT_COLOR
+end
+
+-- Pin names that count along a side (D1 D2 D3, Q8 Q7 Q6, A B C) share a
+-- prefix and step by one.
+local function runKey(text)
+  local prefix, number = text:match("^(.-)(%d+)$")
+  if number then return prefix, tonumber(number) end
+  if text:match("^%u$") then return "", text:byte() end
+end
+local function runName(prefix, n)
+  return prefix == "" and string.char(n) or prefix..n
+end
+
+-- Places one side's labels in order along the side without overlaps, each as
+-- near its pin as it can be (labels pushed apart share the shift evenly).
+-- Returns the extent the labels cover along the side.
+local LABEL_GAP = 3
+local function spread(list, span)
+  local clusters = {}
+  for _, p in ipairs(list) do
+    local c = {items = {p}}
+    clusters[#clusters + 1] = c
+    -- place each cluster's items packed, centred on their pins' average
+    local function settle(cluster)
+      local offset, sum = 0, 0
+      cluster.offsets = {}
+      for k, item in ipairs(cluster.items) do
+        if k > 1 then offset = offset + (span(cluster.items[k - 1]) + span(item)) / 2 + LABEL_GAP end
+        cluster.offsets[k] = offset
+        sum = sum + item.pin - offset
+      end
+      cluster.start = sum / #cluster.items
+    end
+    settle(c)
+    while #clusters > 1 do
+      local a, b = clusters[#clusters - 1], clusters[#clusters]
+      local aLast, bFirst = a.items[#a.items], b.items[1]
+      if a.start + a.offsets[#a.items] + (span(aLast) + span(bFirst)) / 2 + LABEL_GAP <= b.start then break end
+      for _, item in ipairs(b.items) do a.items[#a.items + 1] = item end
+      clusters[#clusters] = nil
+      settle(a)
+    end
+  end
+  local low, high = math.huge, -math.huge
+  for _, c in ipairs(clusters) do
+    for k, item in ipairs(c.items) do
+      item.at = c.start + c.offsets[k]
+      low = math.min(low, item.at - span(item) / 2)
+      high = math.max(high, item.at + span(item) / 2)
+    end
+  end
+  return high - low
+end
+
+-- Lays out one side. Names that fit where their pins are stay there. On a
+-- crowded side, counting runs of four or more become one centred name
+-- ("D1 - D16") and the rest are nudged apart along the side; if that still
+-- doesn't fit, runs of three are shortened too, and failing that the names
+-- alternate between two rows (columns on the left and right sides). pins are
+-- sorted along the side, pin their coordinate along it; length is the side's
+-- length.
+local function layoutSide(pins, horizontal, size, length)
+  local function span(p) return horizontal and p.w or size end
+  -- names may run a little past the ends of the side
+  local room = length + (horizontal and 12 or size)
+  local crowded = false
+  for k = 2, #pins do
+    if pins[k].pin - pins[k - 1].pin < (span(pins[k - 1]) + span(pins[k])) / 2 + LABEL_GAP then crowded = true end
+  end
+  for _, p in ipairs(pins) do p.lane = 1 end
+  if not crowded then
+    for _, p in ipairs(pins) do p.at = p.pin end
+    return pins
+  end
+
+  local function shorten(minRun)
+    local shown = {}
+    local i = 1
+    while i <= #pins do
+      local j = i
+      local prefix = runKey(pins[i].text)
+      if prefix then
+        local step
+        while j < #pins do
+          local p2, n2 = runKey(pins[j + 1].text)
+          if p2 ~= prefix or pins[j + 1].color ~= pins[i].color then break end
+          local d = n2 - select(2, runKey(pins[j].text))
+          if not step and (d == 1 or d == -1) then step = d end
+          if d ~= step then break end
+          j = j + 1
+        end
+      end
+      if j - i + 1 >= minRun then
+        local first, last = pins[i], pins[j]
+        local a, b = select(2, runKey(first.text)), select(2, runKey(last.text))
+        local text = runName(prefix, math.min(a, b)).." - "..runName(prefix, math.max(a, b))
+        shown[#shown + 1] = {text = text, color = first.color, pin = (first.pin + last.pin) / 2,
+          w = textWidth(text, size), x = (first.x + last.x) / 2, y = (first.y + last.y) / 2, lane = 1}
+        i = j + 1
+      else
+        shown[#shown + 1] = pins[i]
+        i = i + 1
+      end
+    end
+    return shown
+  end
+
+  local shown = shorten(4)
+  if spread(shown, span) <= room then return shown end
+  shown = shorten(3)
+  if spread(shown, span) <= room then return shown end
+
+  local lanes = {{}, {}}
+  for k, p in ipairs(shown) do
+    p.lane = 2 - k % 2
+    table.insert(lanes[p.lane], p)
+  end
+  spread(lanes[1], span)
+  spread(lanes[2], span)
+  return shown
+end
+
+-- Lays out a part's diagram at the turn the menu shows it, its art drawn at
+-- scale. Coordinates are from the frame's bottom-left corner, y up. Returns
+-- image (the frame), frame {w,h} (unscaled), labels {text,x,y,hAnchor,
+-- vAnchor,color} and bounds {left,bottom,right,top} of the art and labels
+-- together. size is the label font size. picture, if given, is a single
+-- unturned image drawn like the part's board art (same size and anchor) to
+-- use instead of its sheet.
+local diagramCache = {}
+function partDiagram(name, size, picture, scale)
+  size, scale = size or 7, scale or 1
+  local comp = component[name]
+  local variant = styleVariant(comp)
+  local key = table.concat({name, variant, size, scale, picture or "", self.compMenuItems and "m" or ""}, ":")
+  if diagramCache[key] then return diagramCache[key] end
+
+  local turn = picture and 0 or menuTurn(name)
+  local image = picture or table.concat({COMPONENT_DIR, comp.file or name, ".png:", variant, ".", turn})
+  local frame = root.imageSize(image)
+  local ax, ay, aw, ah = table.unpack(comp.area)
+  local cx, cy = table.unpack(comp.anchor)
+  if turn % 2 == 1 then ax, ay, aw, ah, cx, cy = ay, ax, ah, aw, cy, cx end
+  local cell = 5 * scale
+  local ox, oy = -cx * scale, -cy * scale
+  local box = {ax * cell + ox, ay * cell + oy, (ax + aw + 1) * cell + ox, (ay + ah + 1) * cell + oy}
+
+  local sides = {left = {}, right = {}, top = {}, bottom = {}}
+  local function collect(positions, names, isInput)
+    for i, pos in ipairs(positions) do
+      local nx, ny = turnPin(comp, turn, pos[1], pos[2])
+      local side = (nx == ax and "left") or (nx == ax + aw and "right")
+        or (ny == ay + ah and "top") or (ny == ay and "bottom")
+      local text = names[i]
+      if side and text and text ~= "" then
+        local x, y = nx * cell + ox + cell / 2, ny * cell + oy + cell / 2
+        local list = sides[side]
+        list[#list + 1] = {text = text, color = pinColor(comp, i, isInput), x = x, y = y,
+          w = textWidth(text, size), pin = (side == "top" or side == "bottom") and x or -y}
+      end
+    end
+  end
+  collect(comp.inputPosition, comp.inputName, true)
+  collect(comp.outputPosition, comp.outputName, false)
+
+  local labels = {}
+  local bounds = {box[1], box[2], box[3], box[4]}
+  local pitch = size + 1
+  for side, pins in pairs(sides) do
+    table.sort(pins, function(a, b) return a.pin < b.pin end)
+    local horizontal = side == "top" or side == "bottom"
+    local length = horizontal and box[3] - box[1] or box[4] - box[2]
+    local shown = layoutSide(pins, horizontal, size, length)
+    local laneWidth = {}
+    for _, p in ipairs(shown) do laneWidth[p.lane] = math.max(laneWidth[p.lane] or 0, p.w) end
+    for _, p in ipairs(shown) do
+      local label = {text = p.text, color = p.color}
+      if horizontal then
+        local rise = 1 + (p.lane - 1) * pitch
+        label.x, label.hAnchor = p.at, "mid"
+        if side == "top" then
+          label.y, label.vAnchor = box[4] + rise, "bottom"
+          bounds[4] = math.max(bounds[4], box[4] + rise + size)
+        else
+          label.y, label.vAnchor = box[2] - rise, "top"
+          bounds[2] = math.min(bounds[2], box[2] - rise - size)
+        end
+        bounds[1] = math.min(bounds[1], p.at - p.w / 2)
+        bounds[3] = math.max(bounds[3], p.at + p.w / 2)
+      else
+        local out = 2
+        for k = 1, p.lane - 1 do out = out + laneWidth[k] + 3 end
+        label.y, label.vAnchor = -p.at, "mid"
+        if side == "left" then
+          label.x, label.hAnchor = box[1] - out, "right"
+          bounds[1] = math.min(bounds[1], box[1] - out - p.w)
+        else
+          label.x, label.hAnchor = box[3] + out, "left"
+          bounds[3] = math.max(bounds[3], box[3] + out + p.w)
+        end
+        bounds[2] = math.min(bounds[2], -p.at - size / 2)
+        bounds[4] = math.max(bounds[4], -p.at + size / 2)
+      end
+      labels[#labels + 1] = label
+    end
+  end
+
+  local diagram = {image = image, frame = frame, scale = scale, labels = labels, bounds = bounds}
+  diagramCache[key] = diagram
+  return diagram
+end
+
+-- Manual page images and texts for part diagrams. list is {{name, region},
+-- ...}, each region {left, bottom, right, top} on the page: the diagram is
+-- centred in it, at twice size when that still fits. Labels keep their size.
+function manualDiagrams(list, size)
+  size = size or 8
+  local images, texts = {}, {}
+  for _, entry in ipairs(list) do
+    local name, r = entry[1], entry[2]
+    local d = partDiagram(name, size, nil, 2)
+    local b = d.bounds
+    if b[3] - b[1] > r[3] - r[1] or b[4] - b[2] > r[4] - r[2] then
+      d = partDiagram(name, size, nil, 1)
+      b = d.bounds
+    end
+    local ox = math.floor((r[1] + r[3]) / 2 - (b[1] + b[3]) / 2 + 0.5)
+    local oy = math.floor((r[2] + r[4]) / 2 - (b[2] + b[4]) / 2 + 0.5)
+    images[#images + 1] = {png = d.image, pos = {ox + d.frame[1] * d.scale / 2, oy + d.frame[2] * d.scale / 2},
+      centered = true, scale = d.scale, zLevel = 2}
+    for _, l in ipairs(d.labels) do
+      texts[#texts + 1] = {text = "^shadow;"..l.text, pos = {ox + l.x, oy + l.y}, hAnchor = l.hAnchor,
+        vAnchor = l.vAnchor, size = size, color = l.color, zLevel = 2}
+    end
+  end
+  return images, texts
+end
+
+-- A page's own texts followed by a diagram's labels.
+function withTexts(labels, texts)
+  for _, v in ipairs(labels) do texts[#texts + 1] = v end
+  return texts
+end
+
+-- Tooltip layout. The tooltip is 147 high at its smallest (header 25, body 99,
+-- footer 23); each larger body (body2 to body5) adds 20, moving everything up.
+local TIP_CONTENT_TOP, TIP_CENTER_X, TIP_BODY_BOTTOM = 122, 72.5, 27
+
+-- Where a description starting at top ends (its last line's bottom).
+function descriptionBottom(text, top, wrapWidth, fontSize)
+  return top - (textLines(text, wrapWidth, fontSize) - 1) * lineHeight(fontSize) - fontSize
+end
+
+-- The body (nil for the smallest, else 2 to 5) that keeps a bottom at y
+-- clear of the footer.
+function bodyFor(bottom)
+  local need = TIP_BODY_BOTTOM - bottom
+  if need <= 0 then return nil end
+  return math.min(5, math.ceil(need / 20) + 1)
+end
+
+-- Adds a part diagram to a tooltip and returns the y its description starts at.
+local function tooltipDiagram(tooltip, name, picture)
+  local d = partDiagram(name, 7, picture)
+  local b = d.bounds
+  local ox = math.floor(TIP_CENTER_X - (b[1] + b[3]) / 2 + 0.5)
+  local oy = math.floor(TIP_CONTENT_TOP - b[4])
+  tooltip.componentImage.file = d.image
+  tooltip.componentImage.size = d.frame
+  tooltip.componentImage.position = {ox + d.frame[1] / 2, oy + d.frame[2] / 2}
+  for i, l in ipairs(d.labels) do
+    tooltip["pinLabel"..i] = {type = "label", value = l.text, position = {ox + l.x, oy + l.y},
+      hAnchor = l.hAnchor, vAnchor = l.vAnchor, fontSize = 7, color = l.color}
+  end
+  return oy + b[2] - 4
+end
+
 function componentTooltip()
-  local component = tooltipData[self.tooltip]
+  local tip = tooltipData[self.tooltip]
   local tooltip = root.assetJson("/objects/wired/chips/console/tooltips/components.tooltip")
-  -- Tooltip Size
-  if component.large then
-    tooltip.background.fileBody = "/objects/wired/chips/console/tooltips/body"..component.large..".png"
-    local tHeight = -20+(component.large*20)
+  local partName = self.tooltip:gsub("_hover$", "")
+  -- parts on an 8-column sheet, and parts whose entry asks for it (pins =
+  -- true, drawn from the entry's own image), get a generated diagram
+  local diagram = tip.sheet ~= false and (tip.pins or usesPartSheet(partName))
+
+  -- Title / Subtitle
+  tooltip.title.value = "^shadow;"..tip.name
+  tooltip.subtitle.value = "^shadow;"..tip.type
+
+  local large = tip.large
+  if diagram then
+    -- the part's board art, its pins named from the component data, and a
+    -- body tall enough for the description below it
+    local descTop = tooltipDiagram(tooltip, partName,
+      tip.pins and "/objects/wired/chips/console/tooltips/"..tip.image or nil)
+    local wrap = tooltip.description.wrapWidth
+    local size = 8
+    if descriptionBottom(tip.desc, descTop, wrap, 8) < TIP_BODY_BOTTOM - 80 then size = 7 end
+    large = bodyFor(descriptionBottom(tip.desc, descTop, wrap, size))
+    tooltip.description.fontSize = size
+    tooltip.description.position = {tooltip.description.position[1], descTop}
+  else
+    -- Component Image
+    local image = "/objects/wired/chips/console/tooltips/"..tip.image
+    local size = root.imageSize(image)
+    local imageOffset, nodeOffset = tip.imageOffset or 0, tip.nodeOffset or 0
+    tooltip.componentImage.size = size
+    if tip.iec or tip.printed then
+      -- A sheet of style rows: default, iec, printed (top to bottom). Show the
+      -- row for the current icon style (0 = ANSI/IEEE, 1 = IEC 60617,
+      -- 2 = IC blocks), or the default row when the component has no art in
+      -- that style, or its sheet has no row for it yet.
+      local frame = root.imageSize(image..":default")
+      local rows = math.floor(size[2] / frame[2] + 0.5)
+      local style = self.defaults and self.defaults.iconstyle or 0
+      local variant = "default"
+      if style == 2 and tip.printed and rows >= 3 then
+        variant = "printed"
+      elseif style == 1 and tip.iec and rows >= 2 then
+        variant = "iec"
+      end
+      image = image..":"..variant
+      tooltip.componentImage.size = frame
+      -- Node labels were laid out against the original two-row sheet; keep
+      -- that height so their offsets still line up, however many rows there are.
+      size = {frame[1], frame[2] * 2}
+    end
+    tooltip.componentImage.file = image
+    tooltip.componentImage.position = vec2.add(tooltip.componentImage.position,{0,-imageOffset})
+
+    -- Component Nodes
+    local function place(nodes, color)
+      if not nodes then return end
+      if nodes.top then
+        tooltip.nodesTop.value = nodes.top
+        tooltip.nodesTop.position = vec2.add(tooltip.nodesTop.position,{0,((size[2]*0.5)-nodeOffset-(nodes.topo or 0))})
+        tooltip.nodesTop.color = color
+      end
+      if nodes.left then
+        tooltip.nodesLeft.value = nodes.left
+        tooltip.nodesLeft.position = vec2.add(tooltip.nodesLeft.position,{-size[1]*0.5,-nodeOffset})
+        tooltip.nodesLeft.color = color
+      end
+      if nodes.right then
+        tooltip.nodesRight.value = nodes.right
+        tooltip.nodesRight.position = vec2.add(tooltip.nodesRight.position,{size[1]*0.5,-nodeOffset})
+        tooltip.nodesRight.color = color
+      end
+      if nodes.bottom then
+        tooltip.nodesBottom.value = nodes.bottom
+        tooltip.nodesBottom.position = vec2.add(tooltip.nodesBottom.position,{0,((-size[2]*0.5)-nodeOffset+(nodes.boto or 0))})
+        tooltip.nodesBottom.color = color
+      end
+    end
+    if tip.nodes then
+      place(tip.nodes.inputs, INPUT_COLOR)
+      place(tip.nodes.outputs, OUTPUT_COLOR)
+    end
+
+    -- Description, and a body tall enough for it
+    tooltip.description.position = vec2.add(tooltip.description.position,{0,-(tip.descOffset or 0)})
+    local fits = bodyFor(descriptionBottom(tip.desc, tooltip.description.position[2], tooltip.description.wrapWidth, 8))
+    if fits and fits > (large or 1) then large = fits end
+  end
+  tooltip.description.value = tip.desc
+
+  -- Tooltip Size: a taller body moves everything up
+  if large then
+    tooltip.background.fileBody = "/objects/wired/chips/console/tooltips/body"..large..".png"
+    local tHeight = -20+(large*20)
     for key in pairs(tooltip) do
       if tooltip[key].position then
         tooltip[key].position[2] = tooltip[key].position[2]+tHeight
@@ -706,93 +986,5 @@ function componentTooltip()
     end
   end
 
-  -- Title / Subtitle
-  tooltip.title.value = "^shadow;"..component.name
-  tooltip.subtitle.value = "^shadow;"..component.type
-
-  -- Component Image
-  local image = "/objects/wired/chips/console/tooltips/"..component.image
-  local size = root.imageSize(image)
-  local imageOffset, nodeOffset = component.imageOffset or 0, component.nodeOffset or 0
-  tooltip.componentImage.size = size
-  if component.iec or component.printed then
-    -- A sheet of style rows: default, iec, printed (top to bottom). Show the
-    -- row for the current icon style (0 = ANSI/IEEE, 1 = IEC 60617,
-    -- 2 = IC blocks), or the default row when the component has no art in
-    -- that style, or its sheet has no row for it yet.
-    local frame = root.imageSize(image..":default")
-    local rows = math.floor(size[2] / frame[2] + 0.5)
-    local style = self.defaults and self.defaults.iconstyle or 0
-    local variant = "default"
-    if style == 2 and component.printed and rows >= 3 then
-      variant = "printed"
-    elseif style == 1 and component.iec and rows >= 2 then
-      variant = "iec"
-    end
-    image = image..":"..variant
-    tooltip.componentImage.size = frame
-    -- Node labels were laid out against the original two-row sheet; keep
-    -- that height so their offsets still line up, however many rows there are.
-    size = {frame[1], frame[2] * 2}
-  end
-  tooltip.componentImage.file = image
-  tooltip.componentImage.position = vec2.add(tooltip.componentImage.position,{0,-imageOffset})
-
-  -- Component Nodes
-  if component.nodes then
-    -- Input Nodes
-    if component.nodes.inputs then
-      if component.nodes.inputs.top then
-        local topo = component.nodes.inputs.topo or 0
-        tooltip.nodesTop.value = component.nodes.inputs.top
-        tooltip.nodesTop.position = vec2.add(tooltip.nodesTop.position,{0,((size[2]*0.5)-nodeOffset-topo)})
-      end
-      if component.nodes.inputs.left then
-        tooltip.nodesLeft.value = component.nodes.inputs.left
-        tooltip.nodesLeft.position = vec2.add(tooltip.nodesLeft.position,{-size[1]*0.5,-nodeOffset})
-      end     
-      if component.nodes.inputs.right then
-        tooltip.nodesRight.value = component.nodes.inputs.right
-        tooltip.nodesRight.position = vec2.add(tooltip.nodesRight.position,{size[1]*0.5,-nodeOffset})
-      end
-      if component.nodes.inputs.bottom then
-        local boto = component.nodes.inputs.boto or 0
-        tooltip.nodesBottom.value = component.nodes.inputs.bottom
-        tooltip.nodesBottom.position = vec2.add(tooltip.nodesBottom.position,{0,((-size[2]*0.5)-nodeOffset+boto)})
-      end
-    end
-    -- Output Nodes
-    if component.nodes.outputs then
-      if component.nodes.outputs.top then
-        local topo = component.nodes.outputs.topo or 0
-        tooltip.nodesTop.value = component.nodes.outputs.top
-        tooltip.nodesTop.position = vec2.add(tooltip.nodesTop.position,{0,((size[2]*0.5)-nodeOffset-topo)})
-        tooltip.nodesTop.color = "#cc6464"
-      end
-      if component.nodes.outputs.left then
-        tooltip.nodesLeft.value = component.nodes.outputs.left
-        tooltip.nodesLeft.position = vec2.add(tooltip.nodesLeft.position,{-size[1]*0.5,-nodeOffset})
-        tooltip.nodesLeft.color = "#cc6464"
-      end     
-      if component.nodes.outputs.right then
-        tooltip.nodesRight.value = component.nodes.outputs.right
-        tooltip.nodesRight.position = vec2.add(tooltip.nodesRight.position,{size[1]*0.5,-nodeOffset})
-        tooltip.nodesRight.color = "#cc6464"
-      end
-      if component.nodes.outputs.bottom then
-        local boto = component.nodes.outputs.boto or 0
-        tooltip.nodesBottom.value = component.nodes.outputs.bottom
-        tooltip.nodesBottom.position = vec2.add(tooltip.nodesBottom.position,{0,((-size[2]*0.5)-nodeOffset+boto)})
-        tooltip.nodesBottom.color = "#cc6464"
-      end
-    end
-  end
-
-  -- Description  
-  local descOffset = component.descOffset or 0
-  tooltip.description.value = component.desc
-  tooltip.description.position = vec2.add(tooltip.description.position,{0,-descOffset})
-
   return tooltip
 end
-

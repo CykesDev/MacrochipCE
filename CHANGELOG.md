@@ -48,7 +48,7 @@ Fixes:
   show (here, a Data, JK or SR part with both Set and Reset wired), power
   off when loaded, and the editor names the parts. Switching the chip on
   accepts the change. Other circuits run as before.
-- 4-bit Carry Look-Ahead (not yet in the menu): its carry outputs are fixed
+- 4-bit Carry Look-Ahead (now in the menu): its carry outputs are fixed
   (a typo made it compute them twice, the second time wrongly), and it now
   pairs with the 4-bit ALU directly. Four ALUs and a CLA add 16 bits, and
   its PG and GG outputs feed a second CLA for 64; checked against ripple
@@ -354,6 +354,24 @@ Interface:
   windows (it crashed the game, as only the hover tooltip layout existed).
 - Circuits always have a name: a chip saved without one, or whose name is
   cleared in the editor, gets a new random name.
+- Tooltips and Manual pages for parts drawn on turn sheets (flip-flops and
+  latches, adders, multiplexers, encoders and decoders, shift registers,
+  memory, counter, comparator, bus parts, parity parts, 3-state buffers and
+  the 4-bit CLA) now show the part's own board art, turned as in the
+  component menu, with every pin named from the part's data. Crowded sides
+  shorten counting runs to one centred name (D1 - D16) and nudge the rest
+  apart. Enable pins are named in green and Master Reset / Clear in gold.
+  Tooltips size their body to fit the description, so long descriptions no
+  longer run off the bottom; Manual diagrams are drawn at twice size where
+  the page has room.
+- Tooltip descriptions: every latch and flip-flop now sums up how it works
+  (the Earle Latch's two Enables included), the decoders mention Enable, and
+  right-click hints sit on their own line.
+- Tooltips added for the Switch Bank and the 4-bit CLA; the Button and Pulse
+  Button tooltips show their pictures again.
+- A chip held for parts the mod no longer has also names any parts whose
+  behaviour changed, so removing the missing parts and switching on doesn't
+  accept those changes unseen.
 
 Developer tools:
 - Bug-report logging (`"verboseLog" : true` in `macrochipce.config`). Chips

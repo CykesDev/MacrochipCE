@@ -281,10 +281,11 @@ function initManual(page,previous)
     }
   })
   -- T Flip-Flop
+  local diagramImages, diagramTexts = manualDiagrams({{"toggleflipflop", {118+w,144+h,372+w,212+h}}})
   SUI.addElement("p.13",{
     parent = "manual", page = 13, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/toggleflipflop.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
-    texts = {
+    images = diagramImages,
+    texts = withTexts(diagramTexts, {
       { text = "^shadow;T Flip-Flop",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;The T Flip-Flop is edge-triggered. Each time the ^#6868c9;Clock (C)^white; Input rises from low to high while\n"..
@@ -300,13 +301,14 @@ function initManual(page,previous)
                "If ^#6868c9;S^white; and ^#6868c9;R^white; are released together they race, as on a real chip: ^#cc6464;Q^white; settles high or low at random, and\n"..
                "now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
                pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
-    }
+    })
   })
   -- Data Flip-Flop
+  local diagramImages, diagramTexts = manualDiagrams({{"dataflipflop", {118+w,144+h,372+w,212+h}}})
   SUI.addElement("p.14",{
     parent = "manual", page = 14, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/dataflipflop.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
-    texts = {
+    images = diagramImages,
+    texts = withTexts(diagramTexts, {
       { text = "^shadow;Data Flip-Flop",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;The Data Flip-Flop is edge-triggered. Each time the ^#6868c9;Clock (C)^white; Input rises from low to high, the ^#6868c9;Data\n"..
@@ -318,13 +320,14 @@ function initManual(page,previous)
                "If ^#6868c9;S^white; and ^#6868c9;R^white; are released together they race, as on a real chip: ^#cc6464;Q^white; settles high or low at random, and\n"..
                "now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
                pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
-    }
+    })
   })
   -- JK Flip-Flop
+  local diagramImages, diagramTexts = manualDiagrams({{"jkflipflop", {118+w,144+h,372+w,212+h}}})
   SUI.addElement("p.15",{
     parent = "manual", page = 15, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/jkflipflop.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
-    texts = {
+    images = diagramImages,
+    texts = withTexts(diagramTexts, {
       { text = "^shadow;JK Flip-Flop",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;The JK Flip-Flop is edge-triggered. Each time the ^#6868c9;Clock (C)^white; Input rises from low to high, ^#6868c9;J^white; and ^#6868c9;K^white;\n"..
@@ -337,13 +340,14 @@ function initManual(page,previous)
                "If ^#6868c9;S^white; and ^#6868c9;R^white; are released together they race, as on a real chip: ^#cc6464;Q^white; settles high or low at random, and\n"..
                "now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
                pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
-    }
+    })
   })
   -- Basic SR Latch
+  local diagramImages, diagramTexts = manualDiagrams({{"srlatch", {118+w,144+h,372+w,212+h}}})
   SUI.addElement("p.16",{
     parent = "manual", page = 16, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/basicsrlatch.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
-    texts = {
+    images = diagramImages,
+    texts = withTexts(diagramTexts, {
       { text = "^shadow;Basic SR Latch",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;On the Basic SR Latch, a high ^#6868c9;Set (S)^white; Input sets ^#cc6464;Q^white; high and ^#cc6464;Q'^white; low, whilst a high ^#6868c9;Reset (R)^white; Input\n"..
@@ -355,13 +359,14 @@ function initManual(page,previous)
                "If ^#6868c9;S^white; and ^#6868c9;R^white; are released together they race, as on a real chip: ^#cc6464;Q^white; settles high or low at random, and\n"..
                "now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
                pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
-    }
+    })
   })
   -- SR Latch
+  local diagramImages, diagramTexts = manualDiagrams({{"gatedsrlatch", {118+w,144+h,372+w,212+h}}})
   SUI.addElement("p.17",{
     parent = "manual", page = 17, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/srlatch.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
-    texts = {
+    images = diagramImages,
+    texts = withTexts(diagramTexts, {
       { text = "^shadow;SR Latch",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;The SR Latch is a Basic SR Latch with an ^#6868c9;Enable (E)^white; Input. While ^#6868c9;E^white; is on (or unwired), a high ^#6868c9;S^white; sets\n"..
@@ -373,13 +378,14 @@ function initManual(page,previous)
                "If ^#6868c9;S^white; and ^#6868c9;R^white; are released together, or ^#6868c9;E^white; turns off while both are high, they race, as on a real chip:\n"..
                "^#cc6464;Q^white; settles high or low at random, and now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
                pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
-    }
+    })
   })
   -- Data Latch
+  local diagramImages, diagramTexts = manualDiagrams({{"datalatch", {118+w,144+h,372+w,212+h}}})
   SUI.addElement("p.18",{
     parent = "manual", page = 18, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/datalatch.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
-    texts = {
+    images = diagramImages,
+    texts = withTexts(diagramTexts, {
       { text = "^shadow;Data Latch",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;The Data Latch is level-sensitive. While its ^#6868c9;Enable (E)^white; Input is on (or unwired), it is transparent:\n"..
@@ -392,13 +398,14 @@ function initManual(page,previous)
                "If ^#6868c9;S^white; and ^#6868c9;R^white; are released together they race, as on a real chip: ^#cc6464;Q^white; settles high or low at random, and\n"..
                "now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
                pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
-    }
+    })
   })
   -- JK Latch
+  local diagramImages, diagramTexts = manualDiagrams({{"jklatch", {118+w,144+h,372+w,212+h}}})
   SUI.addElement("p.19",{
     parent = "manual", page = 19, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/jklatch.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
-    texts = {
+    images = diagramImages,
+    texts = withTexts(diagramTexts, {
       { text = "^shadow;JK Latch",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;The JK Latch is level-sensitive. While its ^#6868c9;Enable (E)^white; Input is on (or unwired), ^#6868c9;J^white; alone sets ^#cc6464;Q^white; high,\n"..
@@ -412,13 +419,14 @@ function initManual(page,previous)
                "If ^#6868c9;S^white; and ^#6868c9;R^white; are released together they race, as on a real chip: ^#cc6464;Q^white; settles high or low at random, and\n"..
                "now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
                pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
-    }
+    })
   })
   -- T Latch
+  local diagramImages, diagramTexts = manualDiagrams({{"togglelatch", {118+w,144+h,372+w,212+h}}})
   SUI.addElement("p.20",{
     parent = "manual", page = 20, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/togglelatch.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
-    texts = {
+    images = diagramImages,
+    texts = withTexts(diagramTexts, {
       { text = "^shadow;T Latch",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;The T Latch is level-sensitive. While its ^#6868c9;Toggle (T)^white; and ^#6868c9;Enable (E)^white; Inputs are both on (^#6868c9;E^white;\n"..
@@ -431,13 +439,14 @@ function initManual(page,previous)
                "If ^#6868c9;S^white; and ^#6868c9;R^white; are released together they race, as on a real chip: ^#cc6464;Q^white; settles high or low at random, and\n"..
                "now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles.",
                pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
-    }
+    })
   })
   -- Earle Latch
+  local diagramImages, diagramTexts = manualDiagrams({{"earlelatch", {118+w,144+h,372+w,212+h}}})
   SUI.addElement("p.21",{
     parent = "manual", page = 21, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/earlelatch.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
-    texts = {
+    images = diagramImages,
+    texts = withTexts(diagramTexts, {
       { text = "^shadow;Earle Latch",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;The Earle Latch is a Data Latch built from the hazard-free Earle circuit, driven by two enables that\n"..
@@ -451,13 +460,14 @@ function initManual(page,previous)
                "With only one of ^#6868c9;E^white; or ^#6868c9;E'^white; wired, the other counts as its inverse. With neither wired, the latch stays\n"..
                "closed and holds its value.",
                pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
-    }
+    })
   })
   -- SR Flip-Flop
+  local diagramImages, diagramTexts = manualDiagrams({{"srflipflop", {118+w,144+h,372+w,212+h}}})
   SUI.addElement("p.22",{
     parent = "manual", page = 22, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/srflipflop.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
-    texts = {
+    images = diagramImages,
+    texts = withTexts(diagramTexts, {
       { text = "^shadow;SR Flip-Flop",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;The SR Flip-Flop is edge-triggered. Each time the ^#6868c9;Clock (C)^white; Input rises from low to high, a high ^#6868c9;S^white;\n"..
@@ -468,13 +478,14 @@ function initManual(page,previous)
                "random, and now and then rings (^#cc6464;Q^white; and ^#cc6464;Q'^white; swap each tick) before it settles. Every later edge with\n"..
                "both high races again.",
                pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
-    }
+    })
   })
   -- Earle Flip-Flop
+  local diagramImages, diagramTexts = manualDiagrams({{"earleflipflop", {118+w,144+h,372+w,212+h}}})
   SUI.addElement("p.23",{
     parent = "manual", page = 23, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/earleflipflop.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
-    texts = {
+    images = diagramImages,
+    texts = withTexts(diagramTexts, {
       { text = "^shadow;Earle Flip-Flop",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;The Earle Flip-Flop is edge-triggered on two complementary clocks, ^#6868c9;C^white; and ^#6868c9;C'^white;. It copies ^#6868c9;Data (D)^white; to ^#cc6464;Q^white;\n"..
@@ -484,28 +495,28 @@ function initManual(page,previous)
                "With only one of ^#6868c9;C^white; or ^#6868c9;C'^white; wired, the other counts as its inverse. With neither wired, it never\n"..
                "triggers and ^#cc6464;Q^white; holds.",
                pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
-    }
+    })
   })
   -- Half Adder
+  local diagramImages, diagramTexts = manualDiagrams({{"halfadder", {118+w,144+h,372+w,212+h}}})
   SUI.addElement("p.24",{
     parent = "manual", page = 24, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/halfadder.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
-    texts = {
+    images = diagramImages,
+    texts = withTexts(diagramTexts, {
       { text = "^shadow;Half Adder",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;The half adder adds together the two binary bits from its ^#6868c9;A^white; and ^#6868c9;B^white; Inputs. It has two\n"..
                "Outputs, ^#cc6464;S (Sum)^white; and ^#cc6464;Carry (C)^white;.  The carry signal represents an overflow into the next\n"..
                "digit of a multi-digit addition.\n",
-               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 },
-      { text = "^shadow;^#6868c9;A                 ^#cc6464;S\n^#6868c9;B                 ^#cc6464;C",
-               pos = {200+w,168+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "white", zLevel = 2 }
-    }
+               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
+    })
   })
   -- Full Adder
+  local diagramImages, diagramTexts = manualDiagrams({{"fulladder", {118+w,144+h,372+w,212+h}}})
   SUI.addElement("p.25",{
     parent = "manual", page = 25, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/fulladder.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
-    texts = {
+    images = diagramImages,
+    texts = withTexts(diagramTexts, {
       { text = "^shadow;Full Adder",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;A full adder adds binary bits and accounts for values carried in as well as out.\n\n"..
@@ -513,52 +524,45 @@ function initManual(page,previous)
                "^#6868c9;A^white; and ^#6868c9;B^white; are the Adders operands, and ^#6868c9;C-in^white; is a bit carried in from the previous less\n"..
                "significant stage.\n\n"..
                "The full adder produces a two-bit output, ^#cc6464;C-out (Carry out)^white; and ^#cc6464;S (Sum)^white;.",
-               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 },
-      { text = "^shadow;^#6868c9;        A               ^#cc6464;C-out\n^#6868c9;B                 \nC-in               ^#cc6464;S    ",
-               pos = {200+w,168+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "white", zLevel = 2 }
-    }
+               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
+    })
   })
   -- Half Subtractor
+  local diagramImages, diagramTexts = manualDiagrams({{"halfsubtractor", {118+w,144+h,372+w,212+h}}})
   SUI.addElement("p.26",{
     parent = "manual", page = 26, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/halfsubtractor.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
-    texts = {
+    images = diagramImages,
+    texts = withTexts(diagramTexts, {
       { text = "^shadow;Half Subtractor",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;The half subtractor is used to perform subtraction of two bits.  It has two Inputs, the\n"..
                "minuend ^#6868c9;X^white; and the subtrahend ^#6868c9;Y^white;, and two Outputs, which are ^#cc6464;D (Difference)^white; and\n"..
                "^#cc6464;Borrow (B)^white;.  The borrow signal is set when the subtractor needs to borrow from\n"..
                "the next digit in a multi-digit subtraction.",
-               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 },
-      { text = "^shadow;X\nY",
-               pos = {175+w,168+h}, hAnchor = "right", vAnchor = "mid", size = 10, color = "#6868c9", zLevel = 2 },
-      { text = "^shadow;D\nB",
-               pos = {225+w,168+h}, hAnchor = "left", vAnchor = "mid", size = 10, color = "#cc6464", zLevel = 2 }
-    }
+               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
+    })
   })
   -- Full Subtractor
+  local diagramImages, diagramTexts = manualDiagrams({{"fullsubtractor", {118+w,144+h,372+w,212+h}}})
   SUI.addElement("p.27",{
     parent = "manual", page = 27, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/fullsubtractor.png"..di, pos = {200+w,168+h}, centered = true, zLevel = 2 }},
-    texts = {
+    images = diagramImages,
+    texts = withTexts(diagramTexts, {
       { text = "^shadow;Full Subtractor",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;The full subtractor is used to perform subtraction of three Input bits. These are for the\n"..
                "minuend ^#6868c9;X^white;, subtrahend ^#6868c9;Y^white; and borrow in ^#6868c9;B-in^white;, whilst the Subtracters two Outputs are\n"..
                "^#cc6464;D (Difference)^white; and ^#cc6464;Borrow out (B-out)^white;.  Like the half subtractor, the borrow out signal\n"..
                "is set when the subtractor has to borrow from the next digit in a multi-digit subtraction.",
-               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 },
-      { text = "^shadow;X\nY\nB-in",
-               pos = {175+w,168+h}, hAnchor = "right", vAnchor = "mid", size = 10, color = "#6868c9", zLevel = 2 },
-      { text = "^shadow;D\n\nB-out",
-               pos = {225+w,168+h}, hAnchor = "left", vAnchor = "mid", size = 10, color = "#cc6464", zLevel = 2 }
-    }
+               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
+    })
   })
   -- 4-to-1 Mux
+  local diagramImages, diagramTexts = manualDiagrams({{"mux4to1", {118+w,114+h,372+w,212+h}}})
   SUI.addElement("p.28",{
     parent = "manual", page = 28, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/4to1mux.png:default", pos = {200+w,163+h}, centered = true, zLevel = 2 }},
-    texts = {
+    images = diagramImages,
+    texts = withTexts(diagramTexts, {
       { text = "^shadow;4-to-1 Multiplexer",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;A 4-to-1 Multiplexer sends to its ^#cc6464;Z^white; Output the level of one of its four left side Inputs.\n"..
@@ -567,20 +571,15 @@ function initManual(page,previous)
                "            ^#6868c9;S2/S1^white; = False/True: Read from the ^#6868c9;B^white; Input.\n"..
                "            ^#6868c9;S2/S1^white; = True/False: Read from the ^#6868c9;C^white; Input.\n"..
                "            ^#6868c9;S2/S1^white; = True/True: Read from the ^#6868c9;D^white; Input.",
-               pos = {38+w,110+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 },
-      { text = "^shadow;A\nB\nC\nD",
-               pos = {170+w,165+h}, hAnchor = "left", vAnchor = "mid", size = 10, color = "#6868c9", zLevel = 2 },
-      { text = "^shadow;S2 S1",
-               pos = {200+w,123+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "#6868c9", zLevel = 2 },
-      { text = "^shadow;Z",
-               pos = {230+w,165+h}, hAnchor = "right", vAnchor = "mid", size = 10, color = "#cc6464", zLevel = 2 }
-    }
+               pos = {38+w,110+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
+    })
   })
   -- 1-to-4 Demux
+  local diagramImages, diagramTexts = manualDiagrams({{"demux1to4", {118+w,114+h,372+w,212+h}}})
   SUI.addElement("p.29",{
     parent = "manual", page = 29, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/1to4demux.png:default", pos = {200+w,163+h}, centered = true, zLevel = 2 }},
-    texts = {
+    images = diagramImages,
+    texts = withTexts(diagramTexts, {
       { text = "^shadow;1-to-4 Demultiplexer",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;A 1-to-4 Demultiplexer sends its ^#6868c9;I^white; Input level to one of its four rightside Outputs, using\n"..
@@ -589,20 +588,15 @@ function initManual(page,previous)
                "            ^#6868c9;S2/S1^white; = False/True: Send to the ^#cc6464;O2^white; Output.\n"..
                "            ^#6868c9;S2/S1^white; = True/False: Send to the ^#cc6464;O3^white; Output.\n"..
                "            ^#6868c9;S2/S1^white; = True/True: Send to the ^#cc6464;O4^white; Output.",
-               pos = {38+w,110+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 },
-      { text = "^shadow;I",
-               pos = {170+w,165+h}, hAnchor = "left", vAnchor = "mid", size = 10, color = "#6868c9", zLevel = 2 },
-      { text = "^shadow;S2 S1",
-               pos = {200+w,123+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "#6868c9", zLevel = 2 },
-      { text = "^shadow;O1\nO2\nO3\nO4",
-               pos = {225+w,165+h}, hAnchor = "left", vAnchor = "mid", size = 10, color = "#cc6464", zLevel = 2 }
-    }
+               pos = {38+w,110+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
+    })
   })
   -- Sync. Counter
+  local diagramImages, diagramTexts = manualDiagrams({{"4bitsynccounter", {118+w,144+h,372+w,212+h}}})
   SUI.addElement("p.30",{
     parent = "manual", page = 30, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/4bitsynccounter.png"..di, pos = {250+w,183+h}, centered = true, zLevel = 2 }},
-    texts = {
+    images = diagramImages,
+    texts = withTexts(diagramTexts, {
       { text = "^shadow;4-bit Synchronous Counter",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;A 4-bit Synchronous Counter can be used to count up or down on a 4-bit binary number\n"..
@@ -616,23 +610,15 @@ function initManual(page,previous)
                "Inputs.  These are limited in range by the current opposing value, for example trying to\n"..
                "set Minimum to 12 when the Maximum is at 8 will result in the Minimum being set at 7 instead,\n"..
                "one less than the current Maximum.",
-               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 },
-      { text = "^shadow;B-out/C-out",
-               pos = {260+w,208+h}, hAnchor = "mid", vAnchor = "mid", size = 8, color = "#cc6464", zLevel = 2 },
-      { text = "^shadow;Set\nS4\nto\nS1",
-               pos = {218+w,183+h}, hAnchor = "right", vAnchor = "mid", size = 8, color = "#6868c9", zLevel = 2 },
-      { text = "^shadow;Min/Max   D/Clk",
-               pos = {250+w,157+h}, hAnchor = "mid", vAnchor = "mid", size = 8, color = "#6868c9", zLevel = 2 },
-      { text = "^shadow;Q4\nto\nQ1",
-               pos = {283+w,183+h}, hAnchor = "left", vAnchor = "mid", size = 8, color = "#cc6464", zLevel = 2 }
-    }
+               pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
+    })
   })
   -- Shift Registers
+  local diagramImages, diagramTexts = manualDiagrams({{"4bitshiftreg", {112+w,134+h,240+w,212+h}}, {"8bitshiftreg", {246+w,134+h,372+w,212+h}}})
   SUI.addElement("p.31",{
     parent = "manual", page = 31, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/4bitshiftreg.png"..di, pos = {147+w,168+h}, centered = true, zLevel = 2 },
-              { png = self.dir.."tooltips/8bitshiftreg.png"..di, pos = {277+w,168+h}, centered = true, zLevel = 2 }},
-    texts = {
+    images = diagramImages,
+    texts = withTexts(diagramTexts, {
       { text = "^shadow;Shift Registers",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;Two Universal Shift Registers are available: a 4-bit and an 8-bit.\n"..
@@ -644,30 +630,14 @@ function initManual(page,previous)
                "            ^#6868c9;S1/S2^white; = True/True: Load Parallel ^#cc6464;P1-P4/P8^white; Inputs.\n"..
                "If the ^#6868c9;Clear (CLR)^white; Input is true, then the outputs are reset to False. This is done before\n"..
                "the Clock signal is checked or ^#6868c9;P1-P4/P8^white; states are loaded.",
-               pos = {38+w,130+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 },
-      { text = "^shadow;S1\nS2",
-               pos = {118+w,167+h}, hAnchor = "right", vAnchor = "mid", size = 10, color = "#6868c9", zLevel = 2 },
-      { text = "^shadow;      P1-P4\nClk SLI ¦ SRI",
-               pos = {150+w,201+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "#6868c9", zLevel = 2 },
-      { text = "^shadow;Q1-Q4",
-               pos = {155+w,140+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "#cc6464", zLevel = 2 },
-      { text = "^shadow;CLR",
-               pos = {175+w,167+h}, hAnchor = "left", vAnchor = "mid", size = 10, color = "#6868c9", zLevel = 2 },
-      { text = "^shadow;S1\nS2",
-               pos = {239+w,167+h}, hAnchor = "right", vAnchor = "mid", size = 10, color = "#6868c9", zLevel = 2 },
-      { text = "^shadow;     P1-P8\nCLK  SLI  ¦  SRI   ",
-               pos = {280+w,201+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "#6868c9", zLevel = 2 },
-      { text = "^shadow;Q1-Q8",
-               pos = {285+w,140+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "#cc6464", zLevel = 2 },
-      { text = "^shadow;CLR",
-               pos = {316+w,167+h}, hAnchor = "left", vAnchor = "mid", size = 10, color = "#6868c9", zLevel = 2 }
-    }
+               pos = {38+w,130+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
+    })
   })
   -- ALU
   SUI.addElement("p.32",{
     parent = "manual", page = 32, zLevel = 1,
     images = {
-      { png = self.dir.."tooltips/4bitALU.png", pos = {277+w,168+h}, centered = true, zLevel = 2 },
+      { png = self.dir.."tooltips/4bitalu.png", pos = {277+w,168+h}, centered = true, zLevel = 2 },
       { png = self.dir.."manual/ALUdatasheet.png", pos = {38+w,50+h}, scale = 0.5, zLevel = 2 }
     },
     texts = {

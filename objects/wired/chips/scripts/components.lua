@@ -673,11 +673,11 @@ component = {
         outputPosition = {{7,-1},{7,0},{7,1},{7,2},{0,7},{2,7},{3,7},{5,7}},
         inputName = {"A0","A1","A2","A3","B0","B1","B2","B3","M","S3","S2","S1","S0","Cn"},
         outputName = {"F0","F1","F2","F3","A=B","G","P","Cn+4"},
-        area = {-6,-6,13,13}, anchor = {-30,-30},
+        area = {-6,-6,13,13}, anchor = {-30,-30}, file = "4bitalu",
         ori = {{0,1},{1,1},{1,0}},
         special = true
       },
-    ["4bitCLA"] = { -- unused
+    ["4bitCLA"] = {
         --[[
          Input Nodes    Output Nodes
           1  : Cn       1: PG
@@ -696,7 +696,7 @@ component = {
         inputName = {"Cn","P0","P1","P2","P3","G0","G1","G2","G3","E"},
         outputName = {"PG","GG","Cn+X","Cn+Y","Cn+Z"},
         area = {-3,-6,6,12}, anchor = {-30,-30},
-        iec = true, printed = true, mirror = true, ori = 0,
+        iec = true, printed = true, mirror = true, ori = 0, file = "4bitcla",
         special = true
       },
     ["4bitComparator"] = {
@@ -708,7 +708,7 @@ component = {
         outputPosition = {{3,2},{3,0},{3,-2}},
         inputName = {"A0","A1","A2","A3","B0","B1","B2","B3","A>B","A=B","A<B","E"},
         outputName = {"A>B","A=B","A<B"},
-        iec = true, printed = true, mirror = true, ori = 0,
+        iec = true, printed = true, mirror = true, ori = 0, file = "4bitcomparator",
         area = {-3,-5,6,10}, anchor = {-25,-25}
       },
     ["bcddisplay"] = {
