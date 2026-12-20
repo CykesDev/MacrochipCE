@@ -421,19 +421,13 @@ local _GATES = {
   end,
 
   ["4to2encoder"] = function(pos,levels)
-    if not isEnabled(pos,levels,5) then return {false,false} end
-    if not anyHigh(levels,4) then return self.netlist[pos].outputLevel end
-    return encoder(levels,4,2)
+    return encoder(pos,levels,4,2)
   end,
   ["8to3encoder"] = function(pos,levels)
-    if not isEnabled(pos,levels,9) then return {false,false,false} end
-    if not anyHigh(levels,8) then return self.netlist[pos].outputLevel end
-    return encoder(levels,8,3)
+    return encoder(pos,levels,8,3)
   end,
   ["16to4encoder"] = function(pos,levels)
-    if not isEnabled(pos,levels,17) then return {false,false,false,false} end
-    if not anyHigh(levels,16) then return self.netlist[pos].outputLevel end
-    return encoder(levels,16,4)
+    return encoder(pos,levels,16,4)
   end,
   ["2to4decoder"] = function(pos,levels)
     return decoder(levels,4,pos)
@@ -490,7 +484,8 @@ local _GATES = {
     end
 
     -- ticks per evaluation, so a delay keeps its real time at any update delta
-    local step = self.stepTicks or 1
+    -- (one tick while a latch rings, as the chip then evaluates every tick)
+    local step = (self.ringing and 1) or self.stepTicks or 1
     local nextPending = pending
     if #pending > 0 then
       nextPending = {}
@@ -565,63 +560,10 @@ local _GATES = {
   end,
 
   ["4bitsynccounter"] = function(pos,levels)
-    -- levels[1],[2] = Up, Down
-    -- levels[3] = Set to levels[4-7]
-    -- levels[8/9] = Set Min/Max
-    local value = self.netlist[pos].value or 0
-    local clk = self.netlist[pos].clk
-    local min, max = self.netlist[pos].min, self.netlist[pos].max
-    local outputs = self.netlist[pos].outputLevel
-    local cout,bout = outputs[5],outputs[6]
-    -- Master Reset: back to the minimum count, whatever else is set
-    if levels[11] then
-      value = min
-      local q = bits(value+1,4)
-      return {q[1],q[2],q[3],q[4],false,false},levels[1],value,min,max
-    end
-    -- Enable off freezes the count, the limits and Set; the clock is still
-    -- tracked, so no false edge fires when it comes back on
-    if not isEnabled(pos,levels,10) then
-      return {outputs[1],outputs[2],outputs[3],outputs[4],cout,bout},levels[1],value,min,max
-    end
-    if levels[8] and not levels[9] then
-      -- min = 0 to 14/max-1
-      min = (levels[4] and 8 or 0)+(levels[5] and 4 or 0)+(levels[6] and 2 or 0)+(levels[7] and 1 or 0)
-      min = math.min(min,max-1)
-      cout,bout = false,false
-      if value < min then value = min end
-    elseif levels[9] and not levels[8] then
-      -- max == 1/min+1 to 15
-      max = (levels[4] and 8 or 0)+(levels[5] and 4 or 0)+(levels[6] and 2 or 0)+(levels[7] and 1 or 0)
-      max = math.max(min+1,max)
-      cout,bout = false,false
-      if value > max then value = max end
-    end
-    if levels[3] then
-      value = (levels[4] and 8 or 0)+(levels[5] and 4 or 0)+(levels[6] and 2 or 0)+(levels[7] and 1 or 0)
-      if value < min then
-        value = min
-      elseif value > max then
-        value = max
-      end
-      outputs = bits(value+1,4)
-      cout,bout = false,false
-    elseif levels[1] and not clk then
-      value = value + (levels[2] and -1 or 1)
-      if value < min then
-        value,bout,cout = max,true,false
-      elseif value > max then
-        value,bout,cout = min,false,true
-      else
-        cout,bout = false,false
-      end
-      clk = true
-      outputs = bits(value+1,4)
-    elseif not levels[1] and clk then
-      clk = false
-      cout,bout = false,false
-    end
-    return {outputs[1],outputs[2],outputs[3],outputs[4],cout,bout},clk,value,min,max
+    return syncCounter(pos,levels,4)
+  end,
+  ["8bitsynccounter"] = function(pos,levels)
+    return syncCounter(pos,levels,8)
   end,
 
   ["4bitALU"] = function(pos,levels) -- '74181' chip
@@ -841,7 +783,11 @@ end
 --   10%  metastable: Q=1/Q'=0, then Q=0/Q'=1 on the next evaluation, then
 --        it rolls again
 -- Each roll can ring again, so a long ring is rare but has no fixed limit.
--- While any part rings its chip evaluates every tick (see calcNetlist).
+-- While any part rings its chip evaluates every tick, as though its Update
+-- Delta and Rest Interval were both instant, and the whole circuit runs at
+-- that pace until the ring settles (see calcNetlist, and previewStep in
+-- console.lua). A badly wired latch costs the circuit its timing. The
+-- chip's settings are not changed.
 -- An override switched back on during the ring ends it at once; a clock
 -- edge that drives the part (D, or J or K high) ends it too, and the clocked
 -- value wins, as an active input overpowers the balanced loop.
@@ -1087,7 +1033,7 @@ function netlistCalculation(dt, changes)
         set("frame", v1)
       elseif name == "bcddisplay" then
         set("decimal", v1); set("enabled", v2)
-      elseif name == "4bitsynccounter" then
+      elseif name == "4bitsynccounter" or name == "8bitsynccounter" then
         set("clk", v1); set("value", v2); set("min", v3); set("max", v4)
       elseif name == "4bitALU" then
         set("func", v1)
@@ -1274,8 +1220,88 @@ function isConnected(pos)
   return (inputs or outputs),inputs,outputs
 end
 
-function encoder(levels,ni,no)
-  return bits(high(levels,ni),no)
+-- Synchronous counters ('74193'-style), n bits wide. Inputs: 1 clock C,
+-- 2 U/D (high counts down), 3 Set, 4..3+n the Set/limit value S(n)..S1 (most
+-- significant first), then Min, Max, E and MR. Outputs: Q1..Q(n) (least
+-- significant first), then C-out and B-out.
+function syncCounter(pos,levels,n)
+  local part = self.netlist[pos]
+  local top = 2^n - 1
+  local value = part.value or 0
+  local clk = part.clk
+  local min, max = part.min or 0, part.max or top
+  local outputs = part.outputLevel
+  local cout,bout = outputs[n+1],outputs[n+2]
+  local iMin, iMax, iE, iMR = 4+n, 5+n, 6+n, 7+n
+  local function result(q)
+    local r = {}
+    for k = 1,n do r[k] = q[k] end
+    r[n+1], r[n+2] = cout, bout
+    return r,clk,value,min,max
+  end
+  local function setValue()
+    local v = 0
+    for k = 1,n do
+      if levels[3+k] then v = v + 2^(n-k) end
+    end
+    return math.floor(v)
+  end
+  -- Master Reset: back to the minimum count, whatever else is set
+  if levels[iMR] then
+    value, clk, cout, bout = min, levels[1], false, false
+    return result(bits(value+1,n))
+  end
+  -- Enable off freezes the count, the limits and Set; the clock is still
+  -- tracked, so no false edge fires when it comes back on
+  if not isEnabled(pos,levels,iE) then
+    clk = levels[1]
+    return result(outputs)
+  end
+  if levels[iMin] and not levels[iMax] then
+    min = math.min(setValue(),max-1)
+    cout,bout = false,false
+    if value < min then value = min end
+  elseif levels[iMax] and not levels[iMin] then
+    max = math.max(min+1,setValue())
+    cout,bout = false,false
+    if value > max then value = max end
+  end
+  if levels[3] then
+    value = math.max(min,math.min(max,setValue()))
+    outputs = bits(value+1,n)
+    cout,bout = false,false
+  elseif levels[1] and not clk then
+    value = value + (levels[2] and -1 or 1)
+    if value < min then
+      value,bout,cout = max,true,false
+    elseif value > max then
+      value,bout,cout = min,false,true
+    else
+      cout,bout = false,false
+    end
+    clk = true
+    outputs = bits(value+1,n)
+  elseif not levels[1] and clk then
+    clk = false
+    cout,bout = false,false
+  end
+  return result(outputs)
+end
+
+-- Priority encoders ('74148'-style, active high): Q is the number of the
+-- highest input that is on, less one (D1 gives 0), and V (valid) is on when
+-- any input is. With no input on, or E wired and off, every output is off.
+-- Outputs: Q1..Q(no), then V.
+function encoder(pos,levels,ni,no)
+  local outputs
+  if isEnabled(pos,levels,ni+1) and anyHigh(levels,ni) then
+    outputs = bits(high(levels,ni),no)
+    outputs[no+1] = true
+  else
+    outputs = {}
+    for i = 1,no+1 do outputs[i] = false end
+  end
+  return outputs
 end
 
 function decoder(levels,no,pos)
@@ -1417,7 +1443,7 @@ function coldStart(netlist, pins)
         part.on, part.held = false, false
       elseif name == "delay" then
         part.pending, part.last, part.queue, part.index = {}, false, nil, nil
-      elseif name == "4bitsynccounter" then
+      elseif name == "4bitsynccounter" or name == "8bitsynccounter" then
         part.value = part.min or 0
       elseif name == "16x4memory" then
         part.memory = {}

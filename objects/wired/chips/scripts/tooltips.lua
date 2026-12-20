@@ -123,10 +123,10 @@ tooltipData = {
       manualPage = 23
     },
   ["hexdisplay"] = {
-      name = "Hexidecimal Display", type = "Advanced Component",
+      name = "Hexadecimal Display", type = "Advanced Component",
       image = "hexdisplay.png", imageOffset = 6,
       nodes = { inputs = {bottom = "8 4 2 1 E"} }, nodeOffset = 6,
-      desc = "Takes incoming Inputs as binary values and displays the hexidecimal equivalent.",
+      desc = "Takes incoming Inputs as binary values and displays the hexadecimal equivalent.",
       descOffset = 15
     },
   ["mux"] = {
@@ -362,19 +362,23 @@ tooltipData = {
     },
   ["4to2encoder"] = {
       name = "4-to-2 Encoder", type = "Advanced Component", iec = true,
-      desc = "A 4-to-2 Priority Encoder. Takes the highest set Data ^#6868c9;D1-4^white; Input to determine the total binary value of its ^#cc6464;Q1-2^white; Outputs. If no Inputs are true, the Outputs remain unchanged. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
+      desc = "A 4-to-2 Priority Encoder. Sets its ^#cc6464;Q1-2^white; Outputs to the number of the highest Data ^#6868c9;D1-4^white; Input that is on, less one (^#6868c9;D1^white; gives 0), and its Valid ^#cc6464;V^white; Output on. With no Input on, or its Enable ^#5fc95f;E^white; Input wired and false, all Outputs are false."
     },
   ["8to3encoder"] = {
       name = "8-to-3 Encoder", type = "Advanced Component", iec = true,
-      desc = "A 8-to-3 Priority Encoder. Takes the highest set Data ^#6868c9;D1-8^white; Input to determine the total binary value of its ^#cc6464;Q1-3^white; Outputs. If no Inputs are true, the Outputs remain unchanged. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
+      desc = "An 8-to-3 Priority Encoder. Sets its ^#cc6464;Q1-3^white; Outputs to the number of the highest Data ^#6868c9;D1-8^white; Input that is on, less one (^#6868c9;D1^white; gives 0), and its Valid ^#cc6464;V^white; Output on. With no Input on, or its Enable ^#5fc95f;E^white; Input wired and false, all Outputs are false."
     },
   ["16to4encoder"] = {
       name = "16-to-4 Encoder", type = "Advanced Component", iec = true,
-      desc = "A 16-to-4 Priority Encoder. Takes the highest set Data ^#6868c9;D1-16^white; Input to determine the total binary value of its ^#cc6464;Q1-4^white; Outputs. If no Inputs are true, the Outputs remain unchanged. If its Enable ^#5fc95f;E^white; Input is wired and false, all Outputs are false."
+      desc = "A 16-to-4 Priority Encoder. Sets its ^#cc6464;Q1-4^white; Outputs to the number of the highest Data ^#6868c9;D1-16^white; Input that is on, less one (^#6868c9;D1^white; gives 0), and its Valid ^#cc6464;V^white; Output on. With no Input on, or its Enable ^#5fc95f;E^white; Input wired and false, all Outputs are false."
     },
   ["4bitsynccounter"] = {
       name = "4-bit Sync. Counter", type = "Advanced Component", iec = true,
       desc = "A 4-bit Synchronous Counter. When its clock ^#6868c9;C^white; changes to high, adds or subtracts one to/from its outputs total binary value, subtracting if ^#6868c9;U/D^white; is high. Min/max and output initial state can also be set. If its Enable ^#5fc95f;E^white; Input is wired and false, the count is frozen; Master Reset ^#e0b040;MR^white; returns it to its minimum."
+    },
+  ["8bitsynccounter"] = {
+      name = "8-bit Sync. Counter", type = "Advanced Component", iec = true,
+      desc = "An 8-bit Synchronous Counter, counting 0 to 255. When its clock ^#6868c9;C^white; changes to high, adds or subtracts one, subtracting if ^#6868c9;U/D^white; is high, and pulses ^#cc6464;C-out^white; or ^#cc6464;B-out^white; when it wraps past its limits. ^#6868c9;Set^white;, ^#6868c9;Min^white; and ^#6868c9;Max^white; load the count or limits from ^#6868c9;S1-S8^white;. If its Enable ^#5fc95f;E^white; Input is wired and false, the count is frozen; Master Reset ^#e0b040;MR^white; returns it to its minimum."
     },
   ["4bitALU"] = {
       name = "4-bit ALU", type = "Advanced Component",

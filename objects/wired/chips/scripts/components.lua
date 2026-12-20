@@ -534,35 +534,35 @@ component = {
       },
     ["4to2encoder"] = {
         data = {
-                 inputLevel = {false,false,false,false,false}, outputLevel = {false,false}
+                 inputLevel = {false,false,false,false,false}, outputLevel = {false,false,false}, rev = 3
                },
-        inputPosition = {{-3,-3},{-3,-1},{-3,1},{-3,3},{3,-3}},
-        outputPosition = {{3,-1},{3,1}},
-        inputName = {"D1","D2","D3","D4","E"}, outputName = {"Q1","Q2"},
+        inputPosition = {{-3,-3},{-3,-1},{-3,1},{-3,3},{0,4}},
+        outputPosition = {{3,-1},{3,1},{3,-3}},
+        inputName = {"D1","D2","D3","D4","E"}, outputName = {"Q1","Q2","V"},
         area = {-3,-4,6,8}, anchor = {-20,-20},
         iec = true, printed = true, mirror = true, ori = 0
       },
     ["8to3encoder"] = {
         data = {
                  inputLevel = {false,false,false,false,false,false,false,false,false},
-                 outputLevel = {false,false,false}
+                 outputLevel = {false,false,false,false}, rev = 3
                },
-        inputPosition = {{-3,-3},{-3,-2},{-3,-1},{-3,0},{-3,1},{-3,2},{-3,3},{-3,4},{3,-3}},
-        outputPosition = {{3,-1},{3,1},{3,3}},
+        inputPosition = {{-3,-3},{-3,-2},{-3,-1},{-3,0},{-3,1},{-3,2},{-3,3},{-3,4},{0,5}},
+        outputPosition = {{3,-1},{3,1},{3,3},{3,-3}},
         inputName = {"D1","D2","D3","D4","D5","D6","D7","D8","E"},
-        outputName = {"Q1","Q2","Q3"},
-        area = {-3,-4,6,9}, anchor = {-25,-20},
+        outputName = {"Q1","Q2","Q3","V"},
+        area = {-3,-4,6,9}, anchor = {-20,-20},
         iec = true, printed = true, mirror = true, ori = {{0,0},{0,1},{1,0}}
       },
     ["16to4encoder"] = {
         data = {
                  inputLevel = {false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false},
-                 outputLevel = {false,false,false,false}
+                 outputLevel = {false,false,false,false,false}, rev = 3
                },
-        inputPosition = {{-3,-8},{-3,-7},{-3,-6},{-3,-5},{-3,-4},{-3,-3},{-3,-2},{-3,-1},{-3,0},{-3,1},{-3,2},{-3,3},{-3,4},{-3,5},{-3,6},{-3,7},{3,-8}},
-        outputPosition = {{3,-3},{3,-1},{3,1},{3,3}},
+        inputPosition = {{-3,-8},{-3,-7},{-3,-6},{-3,-5},{-3,-4},{-3,-3},{-3,-2},{-3,-1},{-3,0},{-3,1},{-3,2},{-3,3},{-3,4},{-3,5},{-3,6},{-3,7},{0,8}},
+        outputPosition = {{3,-3},{3,-1},{3,1},{3,3},{3,-5}},
         inputName = {"D1","D2","D3","D4","D5","D6","D7","D8","D9","D10","D11","D12","D13","D14","D15","D16","E"},
-        outputName = {"Q1","Q2","Q3","Q4"},
+        outputName = {"Q1","Q2","Q3","Q4","V"},
         area = {-3,-9,6,17}, anchor = {-40,-45},
         iec = true, printed = true, mirror = true, ori = {{0,0},{0,-1},{-1,0}}
       },
@@ -654,6 +654,21 @@ component = {
         area = {-3,-5,6,10}, anchor = {-25,-25},
         iec = true, printed = true, mirror = true, ori = 0,
         special = true, info = { min = 0, max = 15 }
+      },
+    ["8bitsynccounter"] = {
+        data = {
+                 inputLevel = {false,false,false,false,false,false,false,false,false,false,false,false,false,false,false},
+                 outputLevel = {false,false,false,false,false,false,false,false,false,false},
+                 value = 0, clk = false,
+                 min = 0, max = 255
+               },
+        inputPosition = {{5,3},{5,1},{-4,-5},{-3,-5},{-2,-5},{-1,-5},{0,-5},{1,-5},{2,-5},{3,-5},{4,-5},{5,-3},{5,-2},{-5,-3},{-5,-1}},
+        outputPosition = {{4,5},{3,5},{2,5},{1,5},{0,5},{-1,5},{-2,5},{-3,5},{-5,3},{-5,1}},
+        inputName = {"C","U/D","Set","S8","S7","S6","S5","S4","S3","S2","S1","Min","Max","E","MR"},
+        outputName = {"Q1","Q2","Q3","Q4","Q5","Q6","Q7","Q8","C-out","B-out"},
+        area = {-5,-5,10,10}, anchor = {-25,-25},
+        iec = true, printed = true, mirror = true, ori = 0,
+        special = true, info = { min = 0, max = 255 }
       },
     ["4bitALU"] = {
         --[[

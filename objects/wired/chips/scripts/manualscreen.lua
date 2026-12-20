@@ -806,7 +806,9 @@ end
 
 function drawManual()
   self.canvas:drawImage(self.dir.."manual/manual.png", {(self.pane.width-400)/2,(self.pane.height-250)/2}, 1)
-  if SUI.screen["manual"].element.manual.currentpage == 35 then ufo() end
+  -- the UFO lives on the last page (credits)
+  local book = SUI.screen["manual"].element.manual
+  if book.currentpage == book.totalpages then ufo() end
   SUI.drawScreen("manual")
   local currentpage = SUI.screen["manual"].element.manual.currentpage
   hobo.drawText("P. "..currentpage,(self.pane.width-400)/2+200,(self.pane.height-250)/2+4,"mid","bottom",8,"cyan")
@@ -825,5 +827,6 @@ function ufo()
   end
   local w,h = (self.pane.width-400)/2, (self.pane.height-250)/2
   --{283+w,13+h}
+  self.ufoScore = self.ufoScore or 0
   hobo.drawText(string.format("^shadow;Score: %05d",self.ufoScore),300+w,16+h,"left","bottom",8,"red")
 end

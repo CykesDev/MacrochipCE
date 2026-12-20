@@ -94,8 +94,27 @@ BEHAVIOUR_CHANGES = {
   {parts = {jkflipflop = true},
    affects = function(part, pins)
      return pinWired(part, pins, 4) or pinWired(part, pins, 5)
+   end},
+  -- 3: priority encoders follow real chips: with no input on, every output
+  -- goes off (they held their last value), and they gained a V (valid)
+  -- output. Only encoders whose outputs are wired can show the difference.
+  {parts = {["4to2encoder"] = true, ["8to3encoder"] = true, ["16to4encoder"] = true},
+   affects = function(part, pins)
+     return outputWired(part, pins)
    end}
 }
+
+-- Whether any of a part's outputs is wired, from a pins table.
+function outputWired(part, pins)
+  for _, id in ipairs(part.outputPins or {}) do
+    local pin = pins and pins[id]
+    if type(pin) == "table" and type(pin.connections) == "table"
+      and type(pin.connections.to) == "table" and next(pin.connections.to) ~= nil then
+      return true
+    end
+  end
+  return false
+end
 
 -- The current revision of each component (0 for those never changed).
 function behaviourRevision(name)
@@ -134,7 +153,10 @@ function changedParts(netlist, pins)
 end
 
 -- Names players see for parts in behaviour notices.
-PART_DISPLAY_NAMES = {dataflipflop = "Data Flip-Flop", srlatch = "Basic SR Latch", jkflipflop = "JK Flip-Flop"}
+PART_DISPLAY_NAMES = {dataflipflop = "Data Flip-Flop", srlatch = "Basic SR Latch", jkflipflop = "JK Flip-Flop",
+  toggleflipflop = "T Flip-Flop", srflipflop = "SR Flip-Flop", gatedsrlatch = "SR Latch", datalatch = "Data Latch",
+  jklatch = "JK Latch", togglelatch = "T Latch",
+  ["4to2encoder"] = "4-to-2 Encoder", ["8to3encoder"] = "8-to-3 Encoder", ["16to4encoder"] = "16-to-4 Encoder"}
 function partDisplayNames(names)
   local shown = {}
   for i, name in ipairs(names or {}) do shown[i] = PART_DISPLAY_NAMES[name] or name end

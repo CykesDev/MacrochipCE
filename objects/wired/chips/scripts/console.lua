@@ -285,6 +285,7 @@ end
 function saveData(data)
   -- an edit ends a rest at once, on the chip and in the preview
   self.previewRestUntil, self.previewCounter, self.previewAsleep = nil, 0, false
+  self.previewRinging = false
   local data = data or {netlist = self.netlist, pins = self.pins, wiring = self.wiring}
   world.sendEntityMessage(pane.sourceEntity(),"saveData",data)
 end
@@ -355,6 +356,7 @@ function setEditorPower(power)
     self.previewQueue, self.previewSeen = {}, nil
   end
   self.previewRestUntil, self.previewCounter, self.previewAsleep = nil, 0, false
+  self.previewRinging = false
 end
 
 -- The chip's answer to Pause: copy its part states, pin levels and inputs
@@ -549,9 +551,20 @@ end
 
 function previewStep(dt)
   local delta, rest = previewTiming()
+  -- a ringing latch (see latchRelease) runs the preview every frame, as
+  -- though the update delta and rest interval were both instant, as on the
+  -- chip; the next normal evaluation is a full update delta after it settles
+  if self.previewRinging then
+    self.previewClock = (self.previewClock or 0) + dt
+    self.previewRestUntil, self.previewAsleep = nil, false
+    applyPreviewQueue()
+    previewEvaluate(dt)
+    self.previewCounter = delta
+    return
+  end
   if delta == 1 and rest == 0 and #(self.previewQueue or {}) == 0 then
     self.previewRestUntil = nil
-    netlistCalculation(dt)
+    previewEvaluate(dt)
     return
   end
   self.previewClock = (self.previewClock or 0) + dt
@@ -571,7 +584,17 @@ function previewStep(dt)
   if self.previewCounter > 0 then return end
   self.previewCounter = delta
 
-  -- one queued change per input per evaluation, in arrival order
+  applyPreviewQueue()
+  local changed = previewEvaluate(delta / 60)
+  if #queue > 0 then changed = true end
+  if rest > 0 and not changed and not self.previewRinging and not previewUsesRemotes() then
+    self.previewRestUntil = self.previewClock + math.max(delta, math.ceil(rest * 60 - 1e-9)) / 60
+  end
+end
+
+-- One queued change per input per evaluation, in arrival order.
+function applyPreviewQueue()
+  local queue = self.previewQueue or {}
   local touched, n = {}, 0
   for _, event in ipairs(queue) do
     if touched[event.node] then break end
@@ -580,12 +603,15 @@ function previewStep(dt)
     n = n + 1
   end
   for _ = 1, n do table.remove(queue, 1) end
+end
 
-  local changed = netlistCalculation(delta / 60)
-  if #queue > 0 then changed = true end
-  if rest > 0 and not changed and not previewUsesRemotes() then
-    self.previewRestUntil = self.previewClock + math.max(delta, math.ceil(rest * 60 - 1e-9)) / 60
-  end
+-- One evaluation of the preview. self.ringing tells Delays the evaluation
+-- came one tick after the last (see the delay in logicgates.lua).
+function previewEvaluate(dt)
+  self.ringing = self.previewRinging or false
+  local changed = netlistCalculation(dt)
+  self.previewRinging = self.metastable
+  return changed
 end
 
 -- Finds the Sub-Circuit Datasticks in the player's inventory (they carry the

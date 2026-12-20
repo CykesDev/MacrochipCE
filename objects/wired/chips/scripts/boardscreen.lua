@@ -679,7 +679,8 @@ function initComponentMenu()
     { name = "buttonedge",text = "Edge Button",image = "_buttonedge_off.png",offset = {190,179.5} },
     { name = "switch",text = "Switch",image = "switch.png",offset = {212.5,179.5} },
     { name = "switchbank",text = "Switch Bank",image = "switchbank.png:0",offset = {230,179.5} },
-    { name = "indicator",text = "Indicator LED",image = "indicator.png:default.0",offset = {257.5,184.5} },
+    { name = "hexdisplay",text = "Hexadecimal Display",image = "hexdisplay.png",offset = {257.5,177} },
+    { name = "indicator",text = "Indicator LED",image = "indicator.png:default.0",offset = {272.5,184.5} },
     -- Logic Gates
     { name = "buffer",text = "BUFFER",image = "buffer.png",offset = {5,162},hoverOffset = {0,2.5} },
     { name = "and",text = "AND gate",image = "and.png",offset = {5,147},hoverOffset = {0,2.5} },
@@ -737,7 +738,7 @@ function initComponentMenu()
     { name = "toggleflipflop",text = "T Flip-Flop",image = "toggleflipflop.png",offset = {130,12},hoverOffset = {0,5} },
     -- Encoders / Decoders
     { name = "4to2encoder",text = "4-to-2 Encoder",image = "4to2encoder.png",offset = {160,74.5},hoverOffset = {0,2.5},rtr = true },
-    { name = "8to3encoder",text = "8-to-3 Encoder",image = "8to3encoder.png",offset = {185,72},hoverOffset = {0,5},rtr = true },
+    { name = "8to3encoder",text = "8-to-3 Encoder",image = "8to3encoder.png",offset = {185,74.5},hoverOffset = {0,2.5},rtr = true },
     { name = "16to4encoder",text = "16-to-4 Encoder",image = "16to4encoder.png",offset = {162.5,44.5},hoverOffset = {0,12.5},rtr = true },
     { name = "4to16decoder",text = "4-to-16 Decoder",image = "4to16decoder.png",offset = {162.5,24.5},hoverOffset = {0,12.5},rtr = true },
     { name = "2to4decoder",text = "2-to-4 Decoder",image = "2to4decoder.png",offset = {160,14.5},hoverOffset = {0,2.5},rtr = true },
@@ -755,7 +756,7 @@ function initComponentMenu()
     { name = "8bitshiftreg",text = "8-bit Shift Register",image = "8bitshiftreg.png",offset = {190,97},hoverOffset = {0,7.5},rtr = true },
     { name = "4bitComparator",text = "4-bit Comparator",image = "4bitcomparator.png",offset = {227.5,149.5},hoverOffset = {0,5},rtr = true },
     { name = "4bitsynccounter",text = "4-bit Sync. Counter",image = "4bitsynccounter.png",offset = {227.5,129.5},hoverOffset = {0,5},rtr = true },
-    -- { name = "8bitsynccounter",text = "8-bit Sync. Counter",image = "8bitsynccounter.png",offset = {227.5,104.5} },   -- not coded yet
+    { name = "8bitsynccounter",text = "8-bit Sync. Counter",image = "8bitsynccounter.png",offset = {227.5,104.5},hoverOffset = {0,0} },
     -- Arithmetic / Parity
     { name = "halfadder",text = "Half Adder",image = "halfadder.png",offset = {257.5,157},hoverOffset = {0,2.5} },
     { name = "halfsubtractor",text = "Half Subtractor",image = "halfsubtractor.png",offset = {257.5,142},hoverOffset = {0,2.5} },

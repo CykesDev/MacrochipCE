@@ -374,6 +374,7 @@ function setPower(power, data, cause)
   chipLog("power", {from = old, to = power, cause = cause or "chip",
     start = (old == "off" and power ~= "off" and "cold") or (old == "pause" and power == "on" and "warm") or nil,
     pasted = data and true or nil})
+  self.ringing = false
   if old == "off" and power ~= "off" then
     -- switching on accepts any behaviour changes the chip was held for
     stampRevisions(storage.netlist)
@@ -785,7 +786,8 @@ function calcNetlist(dt)
     script.setUpdateDelta(0)
   end
   -- a ringing latch (see latchRelease) runs the chip every tick, whatever
-  -- its update delta and rest interval, until it settles
+  -- its update delta and rest interval, until it settles. self.ringing is
+  -- read by the next evaluation: it follows a one-tick gap when set.
   if self.metastable then
     self.state = "active"
     script.setUpdateDelta(1)

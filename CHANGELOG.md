@@ -36,12 +36,20 @@ Fixes:
   Reset both high make Q and Q' both low (before, Reset won). On the JK
   flip-flop, S' and R' both low make Q and Q' both high (before, it kept its
   state and its clock still worked).
+- Priority encoders follow real chips: with no input on, every output goes
+  off (they held their last value), and they gain a Valid (V) output that is
+  on whenever an input is. Chips whose encoder outputs are wired are held
+  for review, like the latch changes.
 - Flip-flops and the SR Latch race when Set and Reset are released on the
   same tick, as real latches do: Q settles high or low at random (45% each),
   and 10% of the time it rings first (Q high for a tick, then Q' high for a
   tick, then it rolls again). Set or Reset switched back on, or a clock
   edge that drives the part, ends a ring at once. While a part rings, its
-  chip evaluates every tick, whatever its Update Delta and Rest Interval.
+  chip evaluates every tick, as though its Update Delta and Rest Interval
+  were both instant, and the whole circuit runs at that pace until the ring
+  settles (a badly wired latch costs the circuit its timing). The chip's
+  settings are not changed, Delays keep their real time through a ring, and
+  the editor's preview rings the same way.
   The new `fixedChaosSeed` setting in macrochipce.config gives each chip its own
   generator seeded from its circuit, so results repeat for testing.
 - Circuits saved before a part's behaviour changed, where the change can
@@ -206,9 +214,8 @@ Sub-circuits (phase 1, in progress):
   Datastick. The wizard says which stick came out and why (so does the log
   with verboseLog on).
 - Inside a sub-circuit, Delays and Countdown Timers act as plain buffers,
-  switches and buttons are frozen as they were when E was pressed, encoders
-  show all outputs low when no input is high, and lights and displays are
-  ignored. Main inputs and outputs become the block's pins, numbered by node;
+  switches and buttons are frozen as they were when E was pressed, and
+  lights and displays are ignored. Main inputs and outputs become the block's pins, numbered by node;
   remote inputs and outputs become pins numbered after them.
 - A new Sub-circuits button in the editor's toolbar (below Components) lists
   the Sub-Circuit Datasticks in the player's inventory (blank or damaged
@@ -293,6 +300,9 @@ Interface:
 - Multiplexers and demultiplexers are redrawn in all three styles, can be
   mirrored, and gain an Enable (E) input on top. New 8-to-1 Multiplexer and
   1-to-8 Demultiplexer (selects S3 S2 S1; all low picks the top line).
+- New 8-bit Sync. Counter (0 to 255), working like the 4-bit one: clock,
+  U/D, Set, Min and Max from S1-S8, C-out and B-out, Enable and Master
+  Reset.
 - Latches and flip-flops, redrawn in all three styles and mirrorable.
   Latches are level-sensitive (they follow their inputs while Enable (E) is
   on; unwired, E counts as on); flip-flops act on the rising clock edge.

@@ -11,8 +11,6 @@
 --   switches, buttons   frozen as they were when E was pressed; a frozen
 --                       control still obeys its input (unwired: a constant;
 --                       wired: input AND its frozen state)
---   encoders            with no input high they show all outputs low (a
---                       placed encoder holds its last output instead)
 --   lights, displays    ignored
 --   main inputs/outputs the block's pins, numbered by node; remote inputs
 --   and remote outputs  and outputs become ordinary pins numbered after them
@@ -35,7 +33,6 @@ for _, name in ipairs({"and", "or", "not", "nand", "nor", "xor", "xnor", "buffer
     "3bitparitygen", "7bitparitygen", "4bitparitycheck", "8bitparitycheck"}) do
   STATELESS[name] = true
 end
-local ENCODERS = {["4to2encoder"] = true, ["8to3encoder"] = true, ["16to4encoder"] = true}
 local BUFFERED = {delay = true, countdowntimer = true}
 local FROZEN = {switch = true, switchbank = true, button = true, buttonedge = true}
 local IGNORED = {indicator = true, hexdisplay = true, bcddisplay = true}
@@ -64,7 +61,7 @@ function analyzeSubCircuit(netlist, pins, remoteInputs, remoteOutputs)
   -- what is in it
   local notes, inputs, outputs, keys = {}, {}, {}, {}
   local seenIn, seenOut = {}, {}
-  local buffered, frozen, encoders = 0, 0, 0
+  local buffered, frozen = 0, 0
   for pos, part in pairs(netlist) do
     local name = part.name
     if INPUTS[name] or OUTPUTS[name] then
@@ -86,8 +83,6 @@ function analyzeSubCircuit(netlist, pins, remoteInputs, remoteOutputs)
       buffered = buffered + 1
     elseif FROZEN[name] then
       frozen = frozen + 1
-    elseif ENCODERS[name] then
-      encoders = encoders + 1
     elseif component[name] and component[name].sub then
       -- a sub-circuit inside: one more table, looked up as it stands
     elseif not STATELESS[name] and not IGNORED[name] then
@@ -153,7 +148,6 @@ function analyzeSubCircuit(netlist, pins, remoteInputs, remoteOutputs)
 
   if buffered > 0 then notes[#notes + 1] = "Delays and Countdown Timers act as plain buffers." end
   if frozen > 0 then notes[#notes + 1] = "Switches and buttons are frozen as they are now." end
-  if encoders > 0 then notes[#notes + 1] = "Encoders show all outputs low when no input is high." end
   return {order = order, inputs = inputs, outputs = outputs, notes = notes, keys = keys}
 end
 
@@ -206,9 +200,6 @@ function buildSubCircuit(plan, netlist, pins, rowsPerStep)
         local wired = part.inputPins and part.inputPins[1] and pins[part.inputPins[1]]
           and next(pins[part.inputPins[1]].connections.from)
         out = {on and (not wired or levels[1])}
-      elseif ENCODERS[name] and not SUI.table.contains(levels, true) then
-        out = {}
-        for i = 1, #(part.outputPins or {}) do out[i] = false end
       elseif STATELESS[name] or (component[name] and component[name].sub) then
         out = gateFunction(name)(pos, levels, 0)
       end
