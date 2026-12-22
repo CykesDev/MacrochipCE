@@ -482,10 +482,6 @@ end
 function componentMenuImage(i)
   local item = self.compMenuItems[i]
   local image = "/objects/wired/chips/console/components/"..item.image
-  -- the multi-remote nodes show their tooltip picture in the menu
-  if item.name == "multiremoteinput" or item.name == "multiremoteoutput" then
-    return "/objects/wired/chips/console/tooltips/"..item.image
-  end
   local comp = component[item.name]
   local style = self.defaults.iconstyle or (self.defaults.iec and 1 or 0)
   local variant
@@ -670,13 +666,14 @@ function initComponentMenu()
     -- Inputs / Outputs
     -- (imageOffset: the art sits at the top of a taller frame than the old
     -- single images, so the icon moves down to stay where it was;
-    -- menuFrame: the remote nodes show their signal frame, as they always have)
+    -- menuFrame: the remote nodes show their signal frame, as they always have;
+    -- count: text on a Multi-Remote's circle, at the menu's half size)
     { name = "maininput",text = "Main Input",image = "maininput.png",offset = {2.5,182},imageOffset = {0,-12.5} },
     { name = "remoteinput",text = "Remote Input",image = "remoteinput.png",offset = {30,182},imageOffset = {0,-12.5},menuFrame = 4 },
-    { name = "multiremoteinput",text = "Multi-Remote Input",image = "multiremoteinput.png",offset = {57.5,182} },
+    { name = "multiremoteinput",text = "Multi-Remote Input",image = "multiremoteinput.png",offset = {57.5,182},imageOffset = {0,-12.5},menuFrame = 4,count = {6.75,6} },
     { name = "mainoutput",text = "Main Output",image = "mainoutput.png",offset = {85,182},imageOffset = {0,-12.5} },
     { name = "remoteoutput",text = "Remote Output",image = "remoteoutput.png",offset = {112.5,182},imageOffset = {0,-12.5},menuFrame = 4 },
-    { name = "multiremoteoutput",text = "Multi-Remote Output",image = "multiremoteoutput.png",offset = {140,182} },
+    { name = "multiremoteoutput",text = "Multi-Remote Output",image = "multiremoteoutput.png",offset = {140,182},imageOffset = {0,-12.5},menuFrame = 4,count = {19.25,6} },
     -- Buttons / Switches / Indicator
     { name = "button",text = "Button",image = "button.png",offset = {167.5,179.5},imageOffset = {0,-2.5} },
     { name = "buttonedge",text = "Edge Button",image = "buttonpulse.png",offset = {190,179.5},imageOffset = {0,-2.5} },
@@ -790,6 +787,8 @@ function initComponentMenu()
 
     local hoverOffset = compItems[i].hoverOffset or {0,0}
     local io = compItems[i].imageOffset or {0,0}
+    local texts = compItems[i].count and {{ text = "^shadow;x2",offset = compItems[i].count,hAnchor = "mid",vAnchor = "mid",
+      size = 6,color = "white",zLevel = 5 }}
     SUI.addElement(compItems[i].name,{
       parent = "componentmenu",zLevel = 3,offset = compItems[i].offset,
       images = {
@@ -797,6 +796,7 @@ function initComponentMenu()
                    hover = { png = image.."?border=2;00FF0088",offset = {-1,-1} },
                    inactive = { png = image.."?multiply=77777780" } }
                },
+      texts = texts,
       mouseOver = {hoverOffset[1]+1,hoverOffset[2]-1,(area[3]+1)*2.5+hoverOffset[1]+1,(area[4]+1)*2.5+hoverOffset[2]+1},visible = false,
       inactive = compItems[i].inactive
     })
