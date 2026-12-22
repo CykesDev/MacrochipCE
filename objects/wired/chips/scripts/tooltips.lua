@@ -221,25 +221,25 @@ tooltipData = {
       desc = "This buffer passes to its ^#cc6464;Q^white; Output the inverse of its ^#6868c9;A^white; Input level as long as the ^#6868c9;Control (C)^white; Input is low."
     },
   ["remoteinput"] = {
-      name = "Remote Input", type = "Remote Macrochip Node", sheet = false,
+      name = "Remote Input", type = "Remote Macrochip Node",
       image = "remoteinput.png",
       nodes = { outputs = {right = "Q"} },
       desc = "A Remote Input corresponds to a specified Remote Input object that has been placed in the world."
     },
   ["multiremoteinput"] = {
-      name = "Multi-Remote Input", type = "Remote Macrochip Node", sheet = false,
+      name = "Multi-Remote Input", type = "Remote Macrochip Node",
       image = "multiremoteinput.png",
       nodes = { outputs = {right = "Q"} },
       desc = "A Multi-Remote Input takes the input of all Remote Input objects of the selected name within range."
     },
   ["remoteoutput"] = {
-      name = "Remote Output", type = "Remote Macrochip Node", sheet = false,
+      name = "Remote Output", type = "Remote Macrochip Node",
       image = "remoteoutput.png",
       nodes = { inputs = {left = "A"} },
       desc = "A Remote Output corresponds to a specified Remote Output object that has been placed in the world."
     },
   ["multiremoteoutput"] = {
-      name = "Multi-Remote Output", type = "Remote Macrochip Node", sheet = false,
+      name = "Multi-Remote Output", type = "Remote Macrochip Node",
       image = "multiremoteoutput.png",
       nodes = { inputs = {left = "A"} },
       desc = "A Multi-Remote Output sets the output of all the Remote Output objects of the name specified within range."
@@ -252,43 +252,43 @@ tooltipData = {
       descOffset = 4
     },
   ["switch"] = {
-      name = "Switch", type = "Manual Component", sheet = false, imageOffset = 3,
+      name = "Switch", type = "Manual Component", imageOffset = 3,
       image = "switch.png", nodeOffset = 3,
-      nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
-      desc = "A switches ^#cc6464;Q^white; Ouput is true whilst the switch is 'On' and the ^#6868c9;A^white; Input is unconnected or true.\n"
+      nodes = { inputs = {left = "E"}, outputs = {right = "Q"} },
+      desc = "A switch's ^#cc6464;Q^white; Output is true whilst the switch is 'On' and the ^#5fc95f;E^white; (Enable) Input is unconnected or true. With E wired low, Q stays false.\n"
   },
   ["switch_hover"] = {
-      name = "Switch", type = "Manual Component", sheet = false, imageOffset = 3,
+      name = "Switch", type = "Manual Component", imageOffset = 3,
       image = "switch.png", nodeOffset = 3,
-      nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
+      nodes = { inputs = {left = "E"}, outputs = {right = "Q"} },
       desc = "You can toggle this switch 'On' and 'Off' by clicking the ^green;Left Mouse Button^white; now!"
     },
   ["button"] = {
-      name = "Button", type = "Manual Component", sheet = false, imageOffset = 3,
+      name = "Button", type = "Manual Component", imageOffset = 3,
       image = "button.png", nodeOffset = 3,
-      nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
-      desc = "The ^#cc6464;Q^white; Output of a button is true for a second after it has been pressed if the ^#6868c9;A^white; Input is unconnected/true.\n"
+      nodes = { inputs = {left = "E"}, outputs = {right = "Q"} },
+      desc = "The ^#cc6464;Q^white; Output of a button is true for a second after it has been pressed if the ^#5fc95f;E^white; (Enable) Input is unconnected or true. With E wired low, Q stays false.\n"
   },
   ["button_hover"] = {
-      name = "Button", type = "Manual Component", sheet = false, imageOffset = 3,
+      name = "Button", type = "Manual Component", imageOffset = 3,
       image = "button.png", nodeOffset = 3,
-      nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
+      nodes = { inputs = {left = "E"}, outputs = {right = "Q"} },
       desc = "A virtual Big Red button. Is it labeled 'DO NOT PRESS'? No? Then activate by clicking the ^green;Left Mouse Button^white; now!"
   },
   ["buttonedge"] = {
-      name = "Pulse Button", type = "Manual Component", sheet = false, imageOffset = 3,
+      name = "Pulse Button", type = "Manual Component", imageOffset = 3,
       image = "buttonedge.png", nodeOffset = 3,
-      nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
-      desc = "The ^#cc6464;Q^white; Output of a pulse button is true for exactly one evaluation after it has been pressed if the ^#6868c9;A^white; Input is unconnected/true."
+      nodes = { inputs = {left = "E"}, outputs = {right = "Q"} },
+      desc = "The ^#cc6464;Q^white; Output of a pulse button is true for exactly one evaluation after it has been pressed if the ^#5fc95f;E^white; (Enable) Input is unconnected or true. With E wired low, Q stays false."
   },
   ["buttonedge_hover"] = {
-      name = "Pulse Button", type = "Manual Component", sheet = false, imageOffset = 3,
+      name = "Pulse Button", type = "Manual Component", imageOffset = 3,
       image = "buttonedge.png", nodeOffset = 3,
-      nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
+      nodes = { inputs = {left = "E"}, outputs = {right = "Q"} },
       desc = "One press, one pulse, one evaluation. Activate by clicking the ^green;Left Mouse Button^white;."
   },
   ["switchbank"] = {
-      name = "Switch Bank", type = "Manual Component", pins = true,
+      name = "Switch Bank", type = "Manual Component",
       image = "switchbank.png",
       desc = "Four switches in one. Click a switch to toggle its ^#cc6464;A^white;, ^#cc6464;B^white;, ^#cc6464;C^white; or ^#cc6464;D^white; Output on or off."
     },
@@ -566,6 +566,14 @@ function menuTurn(name)
   return 0
 end
 
+-- The sheet frame the component menu shows for a part, when it names one
+-- (the remote nodes show their signal frame).
+function menuFrame(name)
+  for _, item in ipairs(self.compMenuItems or {}) do
+    if item.name == name then return item.menuFrame end
+  end
+end
+
 -- The style row (default, iec or printed) a part shows in the current icon style.
 function styleVariant(comp)
   local style = self.defaults and (self.defaults.iconstyle or (self.defaults.iec and 1 or 0)) or 0
@@ -582,7 +590,10 @@ function usesPartSheet(name)
   if sheetPart[name] == nil then
     local comp = component[name]
     local is = false
-    if comp and comp.inputName and comp.outputName then
+    if comp and comp.frame then
+      -- the controls and I/O nodes: sheets of square frames (see frameAnchor)
+      is = true
+    elseif comp and comp.inputName and comp.outputName then
       local size = root.imageSize(COMPONENT_DIR..(comp.file or name)..".png")
       is = size[1] * 3 == size[2] * 8
     end
@@ -751,11 +762,18 @@ function partDiagram(name, size, picture, scale)
   if diagramCache[key] then return diagramCache[key] end
 
   local turn = picture and 0 or menuTurn(name)
-  local image = picture or table.concat({COMPONENT_DIR, comp.file or name, ".png:", variant, ".", turn})
+  local shown = picture and turn or (menuFrame(name) or turn)
+  local image = picture or table.concat({COMPONENT_DIR, comp.file or name, ".png:", variant, ".", shown})
   local frame = root.imageSize(image)
   local ax, ay, aw, ah = table.unpack(comp.area)
   local cx, cy = table.unpack(comp.anchor)
   if turn % 2 == 1 then ax, ay, aw, ah, cx, cy = ay, ax, ah, aw, cy, cx end
+  if comp.frame and not picture then
+    -- a frame sheet: the art sits on the part's body (the remote nodes'
+    -- label rows are not art), its frame placed as on the board
+    ax, ay, aw, ah = partBody(name, turn)
+    cx, cy = frameAnchor(name, turn)
+  end
   local cell = 5 * scale
   local ox, oy = -cx * scale, -cy * scale
   local box = {ax * cell + ox, ay * cell + oy, (ax + aw + 1) * cell + ox, (ay + ah + 1) * cell + oy}
@@ -818,6 +836,13 @@ function partDiagram(name, size, picture, scale)
       end
       labels[#labels + 1] = label
     end
+  end
+
+  -- a Multi-Remote's count on its circle, as the menu shows it
+  if (name == "multiremoteinput" or name == "multiremoteoutput") and not picture then
+    local px, py = partPoint(name, turn, false, name == "multiremoteinput" and -12.5 or 17.5, 2.5)
+    labels[#labels + 1] = {text = "x2", color = "white", x = (px + 1) * scale + ox, y = (py - 0.5) * scale + oy,
+      hAnchor = "mid", vAnchor = "mid"}
   end
 
   local diagram = {image = image, frame = frame, scale = scale, labels = labels, bounds = bounds}

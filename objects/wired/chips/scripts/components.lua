@@ -243,7 +243,7 @@ component = {
                  on = false
                },
         inputPosition = {{-3,0}}, outputPosition = {{2,0}},
-        inputName = {"A"}, outputName = {"Q"},
+        inputName = {"E"}, outputName = {"Q"},
         area = {-3,-3,5,6}, anchor = {-15,-15},
         -- columns 1-4 of the sheet off, 5-8 on
         iec = true, printed = true, frame = 35, modeFrames = true, ori = {{0,-1},{-1,0},{0,0}}
@@ -255,7 +255,7 @@ component = {
                  on = false, clk = 0, interval = 1
                },
         inputPosition = {{-4,0}}, outputPosition = {{3,0}},
-        inputName = {"A"}, outputName = {"Q"},
+        inputName = {"E"}, outputName = {"Q"},
         area = {-4,-3,7,6}, anchor = {-20,-15},
         iec = true, printed = true, frame = 40, modeFrames = true, ori = {{0,-1},{-1,0},{0,0}}
       },
@@ -267,7 +267,7 @@ component = {
                  on = false, held = false
                },
         inputPosition = {{-4,0}}, outputPosition = {{3,0}},
-        inputName = {"A"}, outputName = {"Q"},
+        inputName = {"E"}, outputName = {"Q"},
         area = {-4,-3,7,6}, anchor = {-20,-15},
         iec = true, printed = true, frame = 40, modeFrames = true, ori = {{0,-1},{-1,0},{0,0}},
         special = true

@@ -5,6 +5,9 @@
 Baseline: Macrochip v4.11 by Storm_UK.
 
 Fixes:
+- Tooltips for the Switch, Switch Bank, Buttons and the Main, Remote and
+  Multi-Remote nodes show the chosen icon style, with their pins named (they
+  showed fixed pictures in the default style).
 - Choosing the Multi-Remote Output in the component menu now resets its
   category, as the Remote Output does (it checked the Multi-Remote Input).
 - 4-bit ALU: Select inputs read in the documented order (pin 10 = S3 down to
@@ -299,6 +302,9 @@ Interface:
   art; remote names and categories stay under and over it, upright, and a
   turned remote node keeps room for them above and below. The Main Input
   and Output's glowing line turns with them.
+- The Switch, Button and Pulse Button's input is named E (Enable), as their
+  art now shows it: with E wired low the output stays off; unwired or high,
+  the switch or button works as before.
 - The 2-to-4 and 3-to-8 Decoders, the 4-to-2 and 8-to-3 Encoders, the
   Full Adder, the Full Subtractor and the 4-bit Shift Register are redrawn in the sub-circuit tile style, mirror, and
   have all three styles.
