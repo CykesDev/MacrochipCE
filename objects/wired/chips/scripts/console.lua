@@ -235,7 +235,12 @@ function ejectDatastick(alt, sub, reason, notes)
       updateDelta = self.updateDelta,
       restInterval = self.restInterval
     }
-  if sub then savedData.subCircuit, savedData.sub = true, sub end
+  if sub then
+    savedData.subCircuit, savedData.sub = true, sub
+    -- the block's layout is worked out once, here, and travels on the stick
+    local name = (self.circuitName and self.circuitName ~= "") and self.circuitName or "Unnamed"
+    savedData.shape = subShape(sub, name)
+  end
   -- a sub-circuit stick keeps only the name and the truth table
   local item, parameters = datastickItem(savedData)
   local desc = parameters.description
@@ -636,7 +641,7 @@ function scanSubCircuits()
       local key = name.."|"..#sub.inputs.."|"..#sub.outputs.."|"..sub.rows
       if not seen[key] then
         seen[key] = true
-        list[#list + 1] = {key = key, name = name, sub = sub, savedData = data}
+        list[#list + 1] = {key = key, name = name, sub = sub, shape = data.shape, savedData = data}
       end
     end
   end

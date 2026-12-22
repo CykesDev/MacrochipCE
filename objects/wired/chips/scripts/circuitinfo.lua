@@ -176,13 +176,14 @@ function isSubCircuit(savedData)
   return type(savedData) == "table" and savedData.subCircuit == true
 end
 
--- What is kept of saved circuit data. A sub-circuit keeps only its name and
--- truth table (sub-circuits nest, so the table is all they need); a full
--- circuit keeps everything. Always a copy, never the original table.
+-- What is kept of saved circuit data. A sub-circuit keeps only its name,
+-- truth table (sub-circuits nest, so the table is all they need) and block
+-- layout (worked out when the stick was ejected); a full circuit keeps
+-- everything. Always a copy, never the original table.
 function storableData(savedData)
   if isSubCircuit(savedData) then
     return {circuitName = savedData.circuitName, subCircuit = true,
-      sub = copyData(savedData.sub)}
+      sub = copyData(savedData.sub), shape = copyData(savedData.shape)}
   end
   return copyData(savedData)
 end

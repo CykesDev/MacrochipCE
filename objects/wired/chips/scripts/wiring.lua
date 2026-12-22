@@ -143,17 +143,16 @@ function drawWireLine(pos1,pos2,wireColor,live,drawingWire)
   self.canvas:drawLine(xy1,xy2,{255,255,255,122},2)
 end
 
-function drawIOWire(x,y,level,color)
-  -- draw energy lines on main input or output component at x,y
+function drawIOWire(points,level,color)
+  -- draw energy lines along points (a Main Input or Output's line, already
+  -- turned with the node: see drawNodeWire)
   local wireColor = {25,25,25,122}
   if level then
     local colors = {{255,0,0,122},{0,255,0,122},{0,255,255,122},{255,255,0,122},{100,0,255,122}}
     wireColor = colors[color+1]
   end
-  local xo = {-12.5,-0.5,1,3.5,6.0,8.5,10.5,22.5}
-  local yo = {2.5,2.5,8.5,-3.5,8.5,-3.5,2.5,2.5}
-  for p=1,7 do self.canvas:drawLine({x+xo[p],y+yo[p]},{x+xo[p+1],y+yo[p+1]},wireColor,6) end
-  for p=1,7 do self.canvas:drawLine({x+xo[p],y+yo[p]},{x+xo[p+1],y+yo[p+1]},{255,255,255,122},2) end
+  for p=1,#points-1 do self.canvas:drawLine(points[p],points[p+1],wireColor,6) end
+  for p=1,#points-1 do self.canvas:drawLine(points[p],points[p+1],{255,255,255,122},2) end
 end
 
 -- Wiring

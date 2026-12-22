@@ -484,7 +484,7 @@ function componentMenuImage(i)
   local image = "/objects/wired/chips/console/components/"..item.image
   -- the multi-remote nodes show their tooltip picture in the menu
   if item.name == "multiremoteinput" or item.name == "multiremoteoutput" then
-    image = "/objects/wired/chips/console/tooltips/"..item.image
+    return "/objects/wired/chips/console/tooltips/"..item.image
   end
   local comp = component[item.name]
   local style = self.defaults.iconstyle or (self.defaults.iec and 1 or 0)
@@ -497,7 +497,7 @@ function componentMenuImage(i)
     variant = "default"
   end
   if variant then
-    image = image..":"..variant.."."..(item.rtr and "1" or "0")
+    image = image..":"..variant.."."..(item.menuFrame or (item.rtr and "1" or "0"))
   end
   return image
 end
@@ -668,17 +668,20 @@ function initComponentMenu()
     -- Positions come from the menu testbed (components/compmenu_testbed.png, the
     -- menu at twice size): offset = frame left / 2 - 1, (454 - frame bottom) / 2 - 11.
     -- Inputs / Outputs
-    { name = "maininput",text = "Main Input",image = "maininputmenu.png",offset = {2.5,182} },
-    { name = "remoteinput",text = "Remote Input",image = "remoteinput.png",offset = {30,182} },
+    -- (imageOffset: the art sits at the top of a taller frame than the old
+    -- single images, so the icon moves down to stay where it was;
+    -- menuFrame: the remote nodes show their signal frame, as they always have)
+    { name = "maininput",text = "Main Input",image = "maininput.png",offset = {2.5,182},imageOffset = {0,-12.5} },
+    { name = "remoteinput",text = "Remote Input",image = "remoteinput.png",offset = {30,182},imageOffset = {0,-12.5},menuFrame = 4 },
     { name = "multiremoteinput",text = "Multi-Remote Input",image = "multiremoteinput.png",offset = {57.5,182} },
-    { name = "mainoutput",text = "Main Output",image = "mainoutputmenu.png",offset = {85,182} },
-    { name = "remoteoutput",text = "Remote Output",image = "remoteoutput.png",offset = {112.5,182} },
+    { name = "mainoutput",text = "Main Output",image = "mainoutput.png",offset = {85,182},imageOffset = {0,-12.5} },
+    { name = "remoteoutput",text = "Remote Output",image = "remoteoutput.png",offset = {112.5,182},imageOffset = {0,-12.5},menuFrame = 4 },
     { name = "multiremoteoutput",text = "Multi-Remote Output",image = "multiremoteoutput.png",offset = {140,182} },
     -- Buttons / Switches / Indicator
-    { name = "button",text = "Button",image = "_button_off.png",offset = {167.5,179.5} },
-    { name = "buttonedge",text = "Edge Button",image = "_buttonedge_off.png",offset = {190,179.5} },
+    { name = "button",text = "Button",image = "button.png",offset = {167.5,179.5},imageOffset = {0,-2.5} },
+    { name = "buttonedge",text = "Edge Button",image = "buttonpulse.png",offset = {190,179.5},imageOffset = {0,-2.5} },
     { name = "switch",text = "Switch",image = "switch.png",offset = {212.5,179.5} },
-    { name = "switchbank",text = "Switch Bank",image = "switchbank.png:0",offset = {230,179.5} },
+    { name = "switchbank",text = "Switch Bank",image = "switchbank.png",offset = {230,179.5},imageOffset = {0,-7.5} },
     { name = "hexdisplay",text = "Hexadecimal Display",image = "hexdisplay.png",offset = {257.5,177} },
     { name = "indicator",text = "Indicator LED",image = "indicator.png:default.0",offset = {272.5,184.5} },
     -- Logic Gates
@@ -786,10 +789,11 @@ function initComponentMenu()
     end
 
     local hoverOffset = compItems[i].hoverOffset or {0,0}
+    local io = compItems[i].imageOffset or {0,0}
     SUI.addElement(compItems[i].name,{
       parent = "componentmenu",zLevel = 3,offset = compItems[i].offset,
       images = {
-                 { png = image,offset = {0,0},scale = 0.5,zLevel = 4,
+                 { png = image,offset = {io[1],io[2]},scale = 0.5,zLevel = 4,
                    hover = { png = image.."?border=2;00FF0088",offset = {-1,-1} },
                    inactive = { png = image.."?multiply=77777780" } }
                },
@@ -850,12 +854,15 @@ function drawBoard()
       if self.action == "moving" then                                    -- if moving old component
         name,ori,mirror = self.moveComponent.data.name,self.moveComponent.ori,self.moveComponent.mirror
       end
-      local mode = (self.action == "moving" and self.moveComponent.data.falling) or (self.action ~= "moving" and self.edgeFalling)
+      -- the Edge Switch's mode picks its frame; every other part shows its
+      -- resting frame (switches off, buttons up, remote nodes without signal)
+      local mode = name == "edgeswitch" and ((self.action == "moving" and self.moveComponent.data.falling) or (self.action ~= "moving" and self.edgeFalling))
       local frame = partFrame(name,ori,mirror,mode)
-      local x,y,w,h = component[name]:area()
+      local x,y,w,h = partArea(name,ori or 0)
       local anchor = {component[name]:anchor()}
-      if ori == 1 or ori == 3 then
-        x,y,w,h = y,x,h,w
+      if component[name].frame then
+        anchor = {frameAnchor(name,ori or 0)}
+      elseif ori == 1 or ori == 3 then
         anchor = {anchor[2],anchor[1]}
       end
       local imagePos = vec2.add({cx,cy},anchor)
@@ -871,7 +878,8 @@ function drawBoard()
         image = table.concat({image,":default.",frame})
       end
       if name == "randomizer" then image = table.concat({self.dir,"components/randomizer.png:6.",ori}) end
-      if name == "timer" or name == "switchbank" then image = image..":0" end
+      if name == "timer" then image = image..":0" end
+      if name == "switchbank" then image = partSheetImage(name,frame*16) end
       local occupied = boardOccupied(board_x+x,board_y+y,w,h,(self.action == "moving" and self.moveComponent.pos))
       if occupied then
         local glow = math.abs(math.sin(os.clock()*4))
@@ -879,10 +887,9 @@ function drawBoard()
         --hobo.drawText(sb.printJson(occupied),cx,cy+50,"mid","mid",10,"white")
       end
       if component[name].sub then
-        -- a sub-circuit block under the cursor, ghosted, its pins where they will go
-        local inPins,outPins = setComponentPins(name,ori or 0,board_x..","..board_y,false)
+        -- a sub-circuit block under the cursor, ghosted (its art knows its own pins)
         local label = self.action == "moving" and self.moveComponent.data.subName or (self.selectedSub and self.selectedSub.name)
-        drawSubBlock(name,board_x,board_y,ori or 0,subBlockPins(inPins,outPins),label,"?multiply=FFFFFF99")
+        drawSubBlock(name,board_x,board_y,ori or 0,nil,label,"?multiply=FFFFFF99",mirror)
       elseif not (name == "hexdisplay" or name == "indicator" or name == "bcddisplay") then
         self.canvas:drawImage(image,imagePos,1)
       else
@@ -892,16 +899,18 @@ function drawBoard()
         if name == "indicator" then ind = ":default."..ori end
         self.canvas:drawImage(table.concat({self.dir,"components/",name,".png",ind,"?replace;470000=",colors[color+1]}),imagePos,1)
       end
+      -- a remote node with something to connect to shows its signal frame
+      local function lit() self.canvas:drawImage(partSheetImage(name,partFrame(name,ori,mirror,true)),imagePos,1) end
       if name == "maininput" then
         local text = "^shadow;"..self.main
         if self.action == "moving" then text = self.moveComponent.data.node end
-        drawIOWire(cx,cy,true,self.wireColor)
-        hobo.drawText(text,cx-11.5,cy+2,"mid","mid",12,"white")
+        drawNodeWire(name,ori,cx,cy,true,self.wireColor)
+        drawNodeTexts(name,ori,cx,cy,{circle = text})
       elseif name == "mainoutput" then
         local text = "^shadow;"..(self.main+#self.mainOutputs)
         if self.action == "moving" then text = self.moveComponent.data.node + #self.mainInputs end
-        drawIOWire(cx-5,cy,true,self.wireColor)
-        hobo.drawText(text,cx+18.5,cy+2,"mid","mid",12,"white")
+        drawNodeWire(name,ori,cx,cy,true,self.wireColor)
+        drawNodeTexts(name,ori,cx,cy,{circle = text})
       elseif name == "timer" or name == "delay" or name == "countdowntimer" then
         self.interval = validInterval(self.interval, self.updateDelta)
         local interval = self.action == "moving" and self.moveComponent.data.interval or self.interval
@@ -918,15 +927,12 @@ function drawBoard()
           remoteCat = self.remoteInputCats[self.remInputCat]
         end
         if remoteIn then
+          lit()
           local dist = world.distance({getXY(remotePos)},self.position)
-          local position = table.concat({"^shadow;",math.floor(dist[1]),",",math.floor(dist[2])})
-          hobo.drawText(position,cx+22,cy+10,"right","mid",5,"white")
-          hobo.drawText("^shadow;"..(remoteCat or "(All)"),cx,cy+16,"mid","mid",6,"white")
-          hobo.drawText("^shadow;"..remoteIn.name,cx,cy-11,"mid","mid",8,"white")
+          drawNodeTexts(name,ori,cx,cy,{dist = table.concat({"^shadow;",math.floor(dist[1]),",",math.floor(dist[2])}),
+            above = "^shadow;"..(remoteCat or "(All)"),below = "^shadow;"..remoteIn.name})
         else
-          self.canvas:drawImage(table.concat({self.dir,"components/",name,"_off.png"}),imagePos,1)
-          hobo.drawText("^shadow;"..(remoteCat or "(All)"),cx,cy+16,"mid","mid",6,"white")
-          hobo.drawText("^shadow;Invalid",cx,cy-11,"mid","mid",8,"red")
+          drawNodeTexts(name,ori,cx,cy,{above = "^shadow;"..(remoteCat or "(All)"),below = "^shadow;Invalid",belowColor = "red"})
         end
       elseif name == "remoteoutput" then
         local remoteCat, remotePos, remoteOut
@@ -940,42 +946,26 @@ function drawBoard()
           remoteCat = self.remoteOutputCats[self.remOutputCat] or remoteCat
         end
         if remoteOut then
+          lit()
           local dist = world.distance({getXY(remotePos)},self.position)
-          local position = table.concat({math.floor(dist[1]),",",math.floor(dist[2])})
-          hobo.drawText(position,cx-17,cy+10,"left","mid",5,"white")
-          hobo.drawText("^shadow;"..(remoteCat or "(All)"),cx+5,cy+15,"mid","mid",6,"white")
-          hobo.drawText("^shadow;"..remoteOut.name,cx+5,cy-11,"mid","mid",8,"white")
+          drawNodeTexts(name,ori,cx,cy,{dist = table.concat({math.floor(dist[1]),",",math.floor(dist[2])}),
+            above = "^shadow;"..(remoteCat or "(All)"),below = "^shadow;"..remoteOut.name})
         else
-          self.canvas:drawImage(table.concat({self.dir,"components/",name,"_off.png"}),imagePos,1)
-          hobo.drawText("^shadow;"..(remoteCat or "(All)"),cx+5,cy+15,"mid","mid",6,"white")
-          hobo.drawText("Invalid",cx+5,cy-11,"mid","mid",8,"red")
+          drawNodeTexts(name,ori,cx,cy,{above = "^shadow;"..(remoteCat or "(All)"),below = "Invalid",belowColor = "red"})
         end
-      elseif name == "multiremoteinput" then
-        local remoteName = "^shadow;= "..((self.action == "moving" and (self.moveComponent.data.remoteName and self.moveComponent.data.remoteName) or (self.remoteInputsList[self.remoteIn] and self.remoteInputsList[self.remoteIn].name)) or "?")
-        local remoteCat  = "^shadow;= "..((self.action == "moving" and (self.moveComponent.data.remoteCat and self.moveComponent.data.remoteCat) or self.remoteInputCats[self.remInputCat]) or "?")
-        if remoteName then
-          hobo.drawText(remoteCat,cx,cy+15,"mid","mid",6,"white")
-          hobo.drawText(remoteName,cx,cy-11,"mid","mid",8,"white")
-          hobo.drawText("^shadow;x?",cx-11.5,cy+2,"mid","mid",12,"white")
+      elseif name == "multiremoteinput" or name == "multiremoteoutput" then
+        local list,index,cats,cat
+        if name == "multiremoteinput" then
+          list,index,cats,cat = self.remoteInputsList,self.remoteIn,self.remoteInputCats,self.remInputCat
         else
-          self.canvas:drawImage(table.concat({self.dir,"components/",name,"_off.png"}),imagePos,1)
-          hobo.drawText(remoteCat,cx,cy+15,"mid","mid",6,"white")
-          hobo.drawText("^shadow;Invalid",cx,cy-12,"mid","mid",8,"red")
-          hobo.drawText("^shadow;x?",cx-11.5,cy+2,"mid","mid",12,"white")
+          list,index,cats,cat = self.remoteOutputsList,self.remoteOut,self.remoteOutputCats,self.remOutputCat
         end
-      elseif name == "multiremoteoutput" then
-        local remoteName = "^shadow;= "..((self.action == "moving" and (self.moveComponent.data.remoteName and self.moveComponent.data.remoteName) or (self.remoteOutputsList[self.remoteOut] and self.remoteOutputsList[self.remoteOut].name)) or "?")
-        local remoteCat  = "^shadow;= "..((self.action == "moving" and (self.moveComponent.data.remoteCat and self.moveComponent.data.remoteCat) or self.remoteOutputCats[self.remOutputCat]) or "?")
-        if remoteName then
-          hobo.drawText(remoteCat,cx+5,cy+15,"mid","mid",6,"white")
-          hobo.drawText(remoteName,cx+5,cy-11,"mid","mid",8,"white")
-          hobo.drawText("^shadow;x?",cx+18.5,cy+2,"mid","mid",12,"white")
-        else
-          self.canvas:drawImage(table.concat({"^shadow;",self.dir,"components/",name,"_off.png"}),imagePos,1)
-          hobo.drawText(remoteCat,cx+5,cy+15,"mid","mid",6,"white")
-          hobo.drawText("^shadow;Invalid",cx+5,cy-10,"mid","mid",8,"red")
-          hobo.drawText("^shadow;x?",cx+18.5,cy+2,"mid","mid",12,"white")
-        end
+        local moving = self.action == "moving" and self.moveComponent.data
+        local remoteName = "^shadow;= "..((moving and moving.remoteName) or (not moving and list[index] and list[index].name) or "?")
+        local movingCat = moving and ((moving.cat and moving.cat ~= "") and moving.cat or "(All)")
+        local remoteCat  = "^shadow;= "..(movingCat or cats[cat] or "?")
+        lit()
+        drawNodeTexts(name,ori,cx,cy,{circle = "^shadow;x?",above = remoteCat,below = remoteName})
       end
     end
 
@@ -985,8 +975,7 @@ function drawBoard()
       elseif component[occupied.byName] and not occupied.nodeType then
         local atX,atY = getXY(occupied.pos)
         local ax,ay = atX*5-self.offset.x,atY*5-self.offset.y
-        local x,y,w,h = component[occupied.byName]:area()
-        if occupied.ori == 1 or occupied.ori == 3 then x,y,w,h = y,x,h,w end
+        local x,y,w,h = partArea(occupied.byName,occupied.ori or 0)
         local rectPos = vec2.add({ax,ay},{x*5,y*5})
         self.canvas:drawRect({rectPos[1],rectPos[2],rectPos[1]+(w*5)+5,rectPos[2]+(h*5)+5},{255,0,0,80})
       elseif occupied.byName == "label" then
@@ -1005,8 +994,7 @@ function drawBoard()
       elseif component[occupied.byName] then
         local atX,atY = getXY(occupied.pos)
         local ax,ay = atX*5-self.offset.x,atY*5-self.offset.y
-        local x,y,w,h = component[occupied.byName]:area()
-        if occupied.ori == 1 or occupied.ori == 3 then x,y,w,h = y,x,h,w end
+        local x,y,w,h = partArea(occupied.byName,occupied.ori or 0)
         local rectPos = vec2.add({ax,ay},{x*5,y*5})
         self.canvas:drawRect({rectPos[1],rectPos[2],rectPos[1]+(w*5)+5,rectPos[2]+(h*5)+5},{0,200,0,80})
         movePng = "board/move_sel.png"
@@ -1066,8 +1054,7 @@ function drawBoard()
     if occupied and occupied.nodeName then
       local color,texth,textv,lx,ly = {255,100,100},"mid","bottom",1,10
       if occupied.nodeType == "input" then color = {150,150,255} end
-      local ax,ay,aw,ah = component[occupied.byName].area()
-      if occupied.ori == 1 or occupied.ori == 3 then ax,ay,aw,ah = ay,ax,ah,aw end
+      local ax,ay,aw,ah = partBody(occupied.byName,occupied.ori or 0)
       if occupied.nodeOffset[1] == ax and occupied.byName ~= "hexdisplay" then
         texth,textv,lx,ly = "right","mid",-7.5,0
       elseif occupied.nodeOffset[1] == ax+aw then
@@ -1099,124 +1086,154 @@ function drawBoard()
   end
 end
 
+-- A part's art for one frame of its sheet, in the current icon style (the
+-- default row for a part with no art in that style).
+function partSheetImage(name,frame)
+  local comp = component[name]
+  local style = self.defaults.iconstyle or (self.defaults.iec and 1 or 0)
+  local variant = (style == 2 and comp.printed and "printed") or (style == 1 and comp.iec and "iec") or "default"
+  return table.concat({self.dir,"components/",comp.file or name,".png:",variant,".",frame})
+end
+
+-- Where an I/O node's texts go at a rotation (pixels from the part's cell).
+-- The number or count rides on the art's circle and the distance on its
+-- signal end, turning with the art; the remote name hangs under the art and
+-- its category sits over it, whichever way the art is turned. All text stays
+-- upright.
+local NODE_CIRCLE = {maininput = -12.5, remoteinput = -12.5, multiremoteinput = -12.5,
+  mainoutput = 17.5, remoteoutput = 17.5, multiremoteoutput = 17.5}
+function nodeSpots(name,ori)
+  ori = ori or 0
+  local bx,by,bw,bh = partBody(name,ori)
+  local left,bottom,right,top = 5*bx,5*by,5*(bx+bw+1),5*(by+bh+1)
+  local midX = (left + right)/2
+  local input = NODE_CIRCLE[name] < 0
+  local px,py = partPoint(name,ori,false,NODE_CIRCLE[name],2.5)
+  local dx,dy = partPoint(name,ori,false,input and 22 or -17,10)
+  local align
+  if ori == 1 or ori == 3 then
+    dx,align = midX,"mid"
+  elseif ori == 2 then
+    align = input and "left" or "right"
+  else
+    align = input and "right" or "left"
+  end
+  return {circle = {px + 1,py - 0.5}, center = {midX,(bottom + top)/2 - 0.5},
+          above = {midX,top}, below = {midX,bottom - 1}, dist = {dx,dy}, distAlign = align}
+end
+
+-- Draws a node's texts: t.circle (on its circle), t.center (across it),
+-- t.above and t.below (category and name), t.dist (the remote's distance).
+function drawNodeTexts(name,ori,cx,cy,t)
+  local s = nodeSpots(name,ori)
+  if t.circle then hobo.drawText(t.circle,cx+s.circle[1],cy+s.circle[2],"mid","mid",12,t.circleColor or "white") end
+  if t.center then hobo.drawText(t.center,cx+s.center[1],cy+s.center[2],"mid","mid",10,t.centerColor or "red") end
+  if t.dist then hobo.drawText(t.dist,cx+s.dist[1],cy+s.dist[2],s.distAlign,"mid",5,"white") end
+  if t.above then hobo.drawText(t.above,cx+s.above[1],cy+s.above[2],"mid","mid",t.aboveSize or 6,t.aboveColor or "white") end
+  if t.below then hobo.drawText(t.below,cx+s.below[1],cy+s.below[2],"mid","mid",8,t.belowColor or "white") end
+end
+
+-- The glowing line across a Main Input or Output, turned with its art.
+local IO_WIRE_X = {-12.5,-0.5,1,3.5,6.0,8.5,10.5,22.5}
+local IO_WIRE_Y = {2.5,2.5,8.5,-3.5,8.5,-3.5,2.5,2.5}
+function drawNodeWire(name,ori,cx,cy,level,color)
+  local shift = name == "mainoutput" and -5 or 0
+  local points = {}
+  for p = 1,#IO_WIRE_X do
+    local x,y = partPoint(name,ori or 0,false,IO_WIRE_X[p] + shift,IO_WIRE_Y[p])
+    points[p] = {cx + x,cy + y}
+  end
+  drawIOWire(points,level,color)
+end
+
+-- The art of a part whose sheet has a second set of columns for its state
+-- (on, pressed, or carrying a signal).
+local function drawStateFrame(name,pos,on,directives,imagePos,ori)
+  local part = self.netlist[pos]
+  self.canvas:drawImage(partSheetImage(name,partFrame(name,ori,part.mirror,on == true))..directives,imagePos,1)
+end
+
 local _componentDraw = {
-  ["maininput"] = function(pos,image,directives,imagePos,cx,cy)
+  ["maininput"] = function(pos,image,directives,imagePos,cx,cy,ori)
+    local part = self.netlist[pos]
     self.canvas:drawImage(image..directives,imagePos,1)
-    drawIOWire(cx,cy,self.netlist[pos].outputLevel[1],self.netlist[pos].color)
-    if self.netlist[pos].node > #self.mainInputs then
-      hobo.drawText("^shadow;INVALID",cx,cy+2,"mid","mid",10,"red")
+    drawNodeWire("maininput",ori,cx,cy,part.outputLevel[1],part.color)
+    if part.node > #self.mainInputs then
+      drawNodeTexts("maininput",ori,cx,cy,{center = "^shadow;INVALID"})
     else
-      local node = "^shadow;"..self.netlist[pos].node
-      hobo.drawText(node,cx-11.5,cy+2,"mid","mid",12,"white")
+      drawNodeTexts("maininput",ori,cx,cy,{circle = "^shadow;"..part.node})
     end
-    --hobo.drawText("Testing!",cx+7.5,cy-5,"mid","mid",5,"white",{shadow="black",shadowOffset ={1,-1}})
   end,
 
-  ["mainoutput"] = function(pos,image,directives,imagePos,cx,cy)
+  ["mainoutput"] = function(pos,image,directives,imagePos,cx,cy,ori)
+    local part = self.netlist[pos]
     self.canvas:drawImage(image..directives,imagePos,1)
-    drawIOWire(cx-5,cy,self.netlist[pos].inputLevel[1],self.netlist[pos].color)
-    if self.netlist[pos].node > #self.mainOutputs then
-      hobo.drawText("^shadow;INVALID",cx+7,cy+2,"mid","mid",10,"red")
+    drawNodeWire("mainoutput",ori,cx,cy,part.inputLevel[1],part.color)
+    if part.node > #self.mainOutputs then
+      drawNodeTexts("mainoutput",ori,cx,cy,{center = "^shadow;INVALID"})
     else
-      local node = "^shadow;"..self.netlist[pos].node
-      local node = self.netlist[pos].node+#self.mainInputs
-      hobo.drawText(node,cx+18.5,cy+2,"mid","mid",12,"white")
+      drawNodeTexts("mainoutput",ori,cx,cy,{circle = part.node + #self.mainInputs})
     end
   end,
 
-  ["remoteinput"] = function(pos,image,directives,imagePos,cx,cy)
-    local remotePos = self.netlist[pos].remotePos
-    if not remotePos then
-      self.canvas:drawImage(table.concat({self.dir,"components/remoteinput_off.png",directives}),imagePos,1)
-      hobo.drawText("^shadow;Invalid",cx,cy-10,"mid","mid",8,"red")
-    elseif self.remoteInputs[remotePos] then
-      local remoteIn = self.remoteInputs[remotePos]
-      if remoteIn.state then
-        self.canvas:drawImage(image..directives,imagePos,1)
-      else
-        self.canvas:drawImage(table.concat({self.dir,"components/remoteinput_off.png",directives}),imagePos,1)
-      end
-      local dist = world.distance({getXY(remotePos)},self.position)
-      local position = table.concat({"^shadow;",math.floor(dist[1]),",",math.floor(dist[2])})
-      hobo.drawText(position,cx+22,cy+10,"right","mid",5,"white")
-      hobo.drawText(remoteIn.cat ~= "" and table.concat({"^shadow;",remoteIn.cat}) or "^shadow;(All)",cx,cy+15,"mid","mid",6,"white")
-      hobo.drawText("^shadow;"..remoteIn.name,cx,cy-11,"mid","mid",8,"white")
+  ["remoteinput"] = function(pos,image,directives,imagePos,cx,cy,ori)
+    local part = self.netlist[pos]
+    local remoteIn = part.remotePos and self.remoteInputs[part.remotePos]
+    if part.remotePos and not remoteIn then part.remotePos = nil end
+    drawStateFrame("remoteinput",pos,remoteIn and remoteIn.state,directives,imagePos,ori)
+    if remoteIn then
+      local dist = world.distance({getXY(part.remotePos)},self.position)
+      drawNodeTexts("remoteinput",ori,cx,cy,{dist = table.concat({"^shadow;",math.floor(dist[1]),",",math.floor(dist[2])}),
+        above = remoteIn.cat ~= "" and table.concat({"^shadow;",remoteIn.cat}) or "^shadow;(All)",
+        below = "^shadow;"..remoteIn.name})
     else
-      self.netlist[pos].remotePos = nil
-      self.canvas:drawImage(table.concat({self.dir,"components/remoteinput_off.png",directives}),imagePos,1)
-      hobo.drawText("^shadow;Invalid",cx,cy-12,"mid","mid",8,"red")
+      drawNodeTexts("remoteinput",ori,cx,cy,{below = "^shadow;Invalid",belowColor = "red"})
     end
   end,
 
-  ["remoteoutput"] = function(pos,image,directives,imagePos,cx,cy)
-    local remotePos = self.netlist[pos].remotePos
-    if not remotePos then
-      self.canvas:drawImage(table.concat({self.dir,"components/remoteoutput_off.png",directives}),imagePos,1)
-      hobo.drawText("^shadow;Invalid",cx+5,cy-10,"mid","mid",8,"red")
+  ["remoteoutput"] = function(pos,image,directives,imagePos,cx,cy,ori)
+    local part = self.netlist[pos]
+    local remoteOut = part.remotePos and self.remoteOutputs[part.remotePos]
+    if part.remotePos and not remoteOut then part.remotePos = nil end
+    drawStateFrame("remoteoutput",pos,remoteOut and part.inputLevel[1],directives,imagePos,ori)
+    if remoteOut then
+      local dist = world.distance({getXY(part.remotePos)},self.position)
+      drawNodeTexts("remoteoutput",ori,cx,cy,{dist = table.concat({"^shadow;",math.floor(dist[1]),",",math.floor(dist[2])}),
+        above = remoteOut.cat ~= "" and table.concat({"^shadow;",remoteOut.cat}) or "^shadow;(All)",
+        below = "^shadow;"..remoteOut.name})
     else
-      local remoteOut = self.remoteOutputs[remotePos]
-      if remoteOut then
-        if self.netlist[pos].inputLevel[1] then
-          self.canvas:drawImage(image..directives,imagePos,1)
-        else
-          self.canvas:drawImage(table.concat({self.dir,"components/remoteoutput_off.png",directives}),imagePos,1)
-        end
-        local dist = world.distance({getXY(remotePos)},self.position)
-        local position = table.concat({"^shadow;",math.floor(dist[1]),",",math.floor(dist[2])})
-        hobo.drawText(position,cx-17,cy+10,"left","mid",5,"white")
-        hobo.drawText(remoteOut.cat ~= "" and table.concat({"^shadow;",remoteOut.cat}) or "^shadow;(All)",cx+5,cy+15,"mid","mid",6,"white")
-        hobo.drawText("^shadow;"..remoteOut.name,cx+5,cy-11,"mid","mid",8,"white")
-      else
-        self.netlist[pos].remotePos = nil
-        self.canvas:drawImage(table.concat({self.dir,"components/remoteoutput_off.png",directives}),imagePos,1)
-        hobo.drawText("^shadow;Invalid",cx+5,cy-12,"mid","mid",8,"red")
-      end
+      drawNodeTexts("remoteoutput",ori,cx,cy,{below = "^shadow;Invalid",belowColor = "red"})
     end
   end,
 
-  ["multiremoteinput"] = function(pos,image,directives,imagePos,cx,cy)
-    local remoteName = self.netlist[pos].remoteName
-    local cat = self.netlist[pos].cat
-    if not remoteName then
-      self.canvas:drawImage(table.concat({self.dir,"components/multiremoteinput_off.png",directives}),imagePos,1)
-      hobo.drawText("^shadow;= (All)",cx,cy+16,"mid","mid",8,{104,104,201})
-      hobo.drawText("^shadow;Invalid",cx,cy-11,"mid","mid",8,"red")
-      hobo.drawText("^shadow;x0",cx-11.5,cy+2,"mid","mid",12,"white")
+  ["multiremoteinput"] = function(pos,image,directives,imagePos,cx,cy,ori)
+    local part = self.netlist[pos]
+    if not part.remoteName then
+      drawStateFrame("multiremoteinput",pos,false,directives,imagePos,ori)
+      drawNodeTexts("multiremoteinput",ori,cx,cy,{circle = "^shadow;x0",above = "^shadow;= (All)",aboveSize = 8,
+        aboveColor = {104,104,201},below = "^shadow;Invalid",belowColor = "red"})
     else
       local xFound,state = 0,false
-      if self.netlist[pos].matches then
-        xFound,state = #self.netlist[pos].matches,self.netlist[pos].outputLevel[1]
-      end
-      if state then
-        self.canvas:drawImage(image..directives,imagePos,1)
-      else
-        self.canvas:drawImage(table.concat({self.dir,"components/multiremoteinput_off.png",directives}),imagePos,1)
-      end
-      hobo.drawText("^shadow;x"..xFound,cx-11.5,cy+2,"mid","mid",12,"white")
-      hobo.drawText("^shadow;= "..(cat ~= "" and cat or "(All)"),cx,cy+15,"mid","mid",6,"white")
-      hobo.drawText("^shadow;= "..remoteName,cx,cy-11,"mid","mid",8,xFound > 0 and "white" or "red")
+      if part.matches then xFound,state = #part.matches,part.outputLevel[1] end
+      drawStateFrame("multiremoteinput",pos,state,directives,imagePos,ori)
+      drawNodeTexts("multiremoteinput",ori,cx,cy,{circle = "^shadow;x"..xFound,
+        above = "^shadow;= "..(part.cat ~= "" and part.cat or "(All)"),
+        below = "^shadow;= "..part.remoteName,belowColor = xFound > 0 and "white" or "red"})
     end
   end,
 
-  ["multiremoteoutput"] = function(pos,image,directives,imagePos,cx,cy)
-    local remoteName = self.netlist[pos].remoteName
-    local cat = self.netlist[pos].cat
-    if not remoteName then
-      self.canvas:drawImage(table.concat({self.dir,"components/multiremoteoutput_off.png",directives}),imagePos,1)
-      hobo.drawText("^shadow;= (All)",cx+5,cy+15,"mid","mid",6,"white")
-      hobo.drawText("^shadow;Invalid",cx+5,cy-11,"mid","mid",8,"red")
-      hobo.drawText("^shadow;x0",cx+18.5,cy+2,"mid","mid",12,"white")
+  ["multiremoteoutput"] = function(pos,image,directives,imagePos,cx,cy,ori)
+    local part = self.netlist[pos]
+    if not part.remoteName then
+      drawStateFrame("multiremoteoutput",pos,false,directives,imagePos,ori)
+      drawNodeTexts("multiremoteoutput",ori,cx,cy,{circle = "^shadow;x0",above = "^shadow;= (All)",
+        below = "^shadow;Invalid",belowColor = "red"})
     else
-      local xFound = 0
-      if self.netlist[pos].matches then xFound = #self.netlist[pos].matches end
-      if self.netlist[pos].inputLevel[1] then
-        self.canvas:drawImage(image..directives,imagePos,1)
-      else
-        self.canvas:drawImage(table.concat({self.dir,"components/multiremoteoutput_off.png",directives}),imagePos,1)
-      end
-      hobo.drawText("^shadow;x"..xFound,cx+18.5,cy+2,"mid","mid",12,"white")
-      hobo.drawText("^shadow;= "..(cat ~= "" and cat or "(All)"),cx+5,cy+15,"mid","mid",6,"white")
-      hobo.drawText("^shadow;= "..remoteName,cx+5,cy-11,"mid","mid",8,xFound > 0 and "white" or "red")
+      local xFound = part.matches and #part.matches or 0
+      drawStateFrame("multiremoteoutput",pos,part.inputLevel[1],directives,imagePos,ori)
+      drawNodeTexts("multiremoteoutput",ori,cx,cy,{circle = "^shadow;x"..xFound,
+        above = "^shadow;= "..(part.cat ~= "" and part.cat or "(All)"),
+        below = "^shadow;= "..part.remoteName,belowColor = xFound > 0 and "white" or "red"})
     end
   end,
 
@@ -1306,27 +1323,26 @@ local _componentDraw = {
     self.canvas:drawImage(table.concat({self.dir,"components/randomizer.png:",frame,".",ori,directives}),imagePos,1)
   end,
 
-  ["switch"] = function(pos,image,directives,imagePos)
-    if self.netlist[pos].on == true then image = table.concat({self.dir,"components/switch_on.png",directives}) end
-    self.canvas:drawImage(image,imagePos,1)
+  ["switch"] = function(pos,image,directives,imagePos,cx,cy,ori)
+    drawStateFrame("switch",pos,self.netlist[pos].on,directives,imagePos,ori)
   end,
 
-  ["switchbank"] = function(pos,image,directives,imagePos)
-    local outputLevels = self.netlist[pos].outputLevel
-    local on = (outputLevels[4] and 1 or 0) + (outputLevels[3] and 2 or 0) + (outputLevels[2] and 4 or 0) + (outputLevels[1] and 8 or 0)
-    image = table.concat({image,":",on,directives})
-    self.canvas:drawImage(image,imagePos,1)
-  end,
-
-  ["button"] = function(pos,image,directives,imagePos)
-    if self.netlist[pos].on == true then image = table.concat({self.dir,"components/_button_on.png",directives}) end
-    self.canvas:drawImage(image..directives,imagePos,1)
-  end,
-
-  ["buttonedge"] = function(pos,image,directives,imagePos)
+  -- one sheet row per turn and flip; one column per setting of the four
+  -- switches (A the highest bit)
+  ["switchbank"] = function(pos,image,directives,imagePos,cx,cy,ori)
     local part = self.netlist[pos]
-    if part.on or part.held then image = self.dir.."components/_buttonedge_on.png" end
-    self.canvas:drawImage(image..directives,imagePos,1)
+    local levels = part.outputLevel
+    local on = (levels[4] and 1 or 0) + (levels[3] and 2 or 0) + (levels[2] and 4 or 0) + (levels[1] and 8 or 0)
+    self.canvas:drawImage(partSheetImage("switchbank",partFrame("switchbank",ori,part.mirror)*16 + on)..directives,imagePos,1)
+  end,
+
+  ["button"] = function(pos,image,directives,imagePos,cx,cy,ori)
+    drawStateFrame("button",pos,self.netlist[pos].on,directives,imagePos,ori)
+  end,
+
+  ["buttonedge"] = function(pos,image,directives,imagePos,cx,cy,ori)
+    local part = self.netlist[pos]
+    drawStateFrame("buttonedge",pos,part.on or part.held,directives,imagePos,ori)
   end,
 
   ["4bitALU"] = function(pos,image,directives,imagePos,cx,cy)
@@ -1348,10 +1364,9 @@ function drawComponents()
   for pos in pairs(self.netlist) do
     local name = self.netlist[pos].name
     local x,y = getXY(pos)
-    local ax,ay,aw,ah = component[name]:area()
     local ori = component[name].ori and (self.netlist[pos].ori or 0)
     local frame = ori and partFrame(name,ori,self.netlist[pos].mirror,self.netlist[pos].falling)
-    if ori == 1 or ori == 3 then ax,ay,aw,ah = ay,ax,ah,aw end
+    local ax,ay,aw,ah = partArea(name,ori or 0)
 
     if rect.overlap({x+ax,y+ay,aw,ah},{math.ceil(self.offset.x*0.2),math.ceil(self.offset.y*0.2),self.pane.width*0.2,self.pane.height*0.2}) then
       local cx,cy = x*5-self.offset.x,y*5-self.offset.y
@@ -1377,13 +1392,17 @@ function drawComponents()
       elseif ori then
         image = table.concat({image,":default."..frame})
       end
-      if ori == 1 or ori == 3 then anchor = {anchor[2],anchor[1]} end
+      if component[name].frame then
+        anchor = {frameAnchor(name,ori or 0)}
+      elseif ori == 1 or ori == 3 then
+        anchor = {anchor[2],anchor[1]}
+      end
       local imagePos = vec2.add({cx,cy},anchor)
 
       if component[name].sub then
         local part = self.netlist[pos]
         local directives = (self.action == "moving" and pos == self.moveComponent.pos) and "?multiply=FFFFFF88" or ""
-        drawSubBlock(name,x,y,ori or 0,subBlockPins(part.inputPins,part.outputPins),part.subName,directives)
+        drawSubBlock(name,x,y,ori or 0,subBlockPins(part.inputPins,part.outputPins),part.subName,directives,part.mirror)
       elseif _componentDraw[name] then
         local directives = ""
         if self.action == "moving" and pos == self.moveComponent.pos then
@@ -1532,12 +1551,6 @@ function keyboardEvent.board(key,shift,caps,alt)
       pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
     elseif sel == "hexdisplay" or sel == "bcddisplay" then
       self.selectedComponent = sel == "hexdisplay" and "bcddisplay" or "hexdisplay"
-      pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
-    elseif sel == "switch" or sel == "switchbank" then
-      self.selectedComponent = sel == "switch" and "switchbank" or "switch"
-      pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
-    elseif sel == "button" or sel == "buttonedge" then
-      self.selectedComponent = sel == "button" and "buttonedge" or "button"
       pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
     end
     return
@@ -1738,7 +1751,7 @@ function mouse.clickEvent.board(position,button,buttonDown)
           else
             self.remoteIn = 0
           end
-        elseif sel == "remoteoutput" or sel == "multiremoteinput" then
+        elseif sel == "remoteoutput" or sel == "multiremoteoutput" then
           self.remOutputCat = 1
           if next(self.remoteOutputs) or (self.remoteOut == 0 or not self.remoteOutputs[self.remoteOut]) then
             self.remoteOut = 1
@@ -1796,8 +1809,16 @@ function mouse.clickEvent.board(position,button,buttonDown)
       if control == "switch" or control == "switchbank" or control == "button" or control == "buttonedge" then
         local index
         if control == "switchbank" then
-          local sx = getXY(occupied.pos)
-          index = (board_x < sx-1 and 1) or (board_x < sx+1 and 2) or (board_x < sx+3 and 3) or 4
+          -- the switch whose output pin is nearest along the bank, however
+          -- it is turned or flipped (between two, the later one)
+          local bank = self.netlist[occupied.pos]
+          local across = (bank.ori or 0) % 2 == 1
+          local bestD
+          for i,pin in ipairs(bank.outputPins or {}) do
+            local px,py = getXY(pin)
+            local d = across and math.abs(board_y - py) or math.abs(board_x - px)
+            if not bestD or d <= bestD then index,bestD = i,d end
+          end
         end
         local part = self.netlist[occupied.pos]
         local isButton = control == "button" or control == "buttonedge"
@@ -2237,14 +2258,8 @@ end
 function placeComponent(x,y)
   local name = self.selectedComponent
   local comp = component[name]
-  local ax,ay,aw,ah = comp.area()
-
   local ori = self.ori
-  local anchor = {comp:anchor()}
-  if ori == 1 or ori == 3 then
-    ax,ay,aw,ah = ay,ax,ah,aw
-    anchor = {anchor[2],anchor[1]}
-  end
+  local ax,ay,aw,ah = partArea(name,ori)
 
   -- check area is clear
   if boardIsOccupied(x+ax,y+ay,aw,ah) then
@@ -2358,9 +2373,8 @@ end
 
 function reinsertComponent(x,y)
   local name = self.moveComponent.data.name
-  local ax,ay,aw,ah = component[name].area()
   local ori = self.moveComponent.ori
-  if ori == 1 or ori == 3 then ax,ay,aw,ah = ay,ax,ah,aw end
+  local ax,ay,aw,ah = partArea(name,ori or 0)
   local occupied = boardIsOccupied(x+ax,y+ay,aw,ah,self.moveComponent.pos)
   local pos = table.concat({x,",",y})
 
@@ -2815,11 +2829,13 @@ end
 
 -- SUB-CIRCUIT LIST
 -- Lists the Sub-Circuit Datasticks in the player's inventory (found by
--- scanSubCircuits in console.lua), by circuit name. Clicking one selects it
--- for placing. Drawn over the board, beside the toolbar.
-SUBMENU_ROWS = 8
-SUBMENU_WIDTH = 200
-SUBMENU_ROW_HEIGHT = 12
+-- scanSubCircuits in console.lua), by circuit name, each with its block
+-- drawn at half size. Clicking one selects it for placing. Drawn over the
+-- board, beside the toolbar.
+SUBMENU_ROWS = 7
+SUBMENU_WIDTH = 260
+SUBMENU_ROW_HEIGHT = 24
+SUBMENU_THUMB_W, SUBMENU_THUMB_H = 70, 21   -- room for a block's picture
 
 function setSubCircuitMenu(open)
   self.subMenuOpen = open
@@ -2861,9 +2877,10 @@ function drawSubCircuitMenu()
       self.canvas:drawRect({m.left + 1, y - SUBMENU_ROW_HEIGHT / 2, m.right - 1, y + SUBMENU_ROW_HEIGHT / 2}, {60, 110, 180, 200})
     end
     local chosen = self.selectedSub and self.selectedSub.key == entry.key
+    drawSubThumb(entry, m.left + 4 + SUBMENU_THUMB_W / 2, y)
     local name = entry.name
     if #name > 22 then name = name:sub(1, 21).."..." end
-    hobo.drawText((chosen and "^shadow;^yellow;" or "^shadow;")..name, m.left + 6, y, "left", "mid", 8, "white")
+    hobo.drawText((chosen and "^shadow;^yellow;" or "^shadow;")..name, m.left + 10 + SUBMENU_THUMB_W, y, "left", "mid", 8, "white")
     hobo.drawText("^shadow;"..#entry.sub.inputs.." in, "..#entry.sub.outputs.." out", m.right - 6, y, "right", "mid", 7, {170, 200, 255})
   end
   if m.pages > 1 then
@@ -2871,6 +2888,57 @@ function drawSubCircuitMenu()
     hobo.drawText("^shadow;< "..self.subPage.." / "..m.pages.." >", (m.left + m.right) / 2, y, "mid", "mid", 8, "white")
   end
 end
+
+-- A list entry's block layout: the one its stick carries, if that fits its
+-- table, else worked out now (once; subShape remembers it).
+function subEntryShape(entry)
+  local shape = entry.shape
+  if not (type(shape) == "table" and shape.v == 2 and shape.ins == #entry.sub.inputs
+    and shape.outs == #entry.sub.outputs) then
+    shape = subShape(entry.sub, entry.name)
+    entry.shape = shape
+  end
+  return shape
+end
+
+-- A list entry's block, upright, at half size (smaller if a long block
+-- would not fit SUBMENU_THUMB_W x SUBMENU_THUMB_H), centred on (cx, cy).
+-- Its corner sits on a whole canvas unit, as the component menu's pictures
+-- do: off that grid, half-size sampling drops or doubles every other pixel
+-- (an A read as H) and picks up pixels from beside each frame.
+-- Only from the layout the stick carries: working one out here, for every
+-- row in one frame, runs past Starbound's instruction limit for a frame.
+function drawSubThumb(entry, cx, cy)
+  local shape = entry.shape
+  if not (type(shape) == "table" and shape.v == 2 and shape.ins == #entry.sub.inputs
+    and shape.outs == #entry.sub.outputs) then return end
+  local name = registerSubCircuitType(shape)
+  local style = self.defaults.iconstyle or 0
+  local W, H = shape.w * 5, shape.h * 5
+  local s = math.min(0.5, SUBMENU_THUMB_W / W, SUBMENU_THUMB_H / H)
+  local left, top = math.floor(cx - W * s / 2), math.floor(cy + H * s / 2)
+  local sheet = self.dir.."components/tilecircuit.png:"
+  local g = subBlockGrid(name, style, 0, false)
+  for gy = 0, shape.h - 1 do
+    for gx = 0, shape.w - 1 do
+      local t = g[gy][gx]
+      self.canvas:drawImage(table.concat({sheet, t[1], ".", t[2]}), {left + gx * 5 * s, top - (gy + 1) * 5 * s}, s)
+    end
+  end
+  local lines = (shape.lines and #shape.lines > 0) and shape.lines or subLabelLines(entry.name)
+  local block = subLabelBlock(lines, shape.h * 5)
+  if block.w == 0 then return end
+  local tx, ty = shape.tx or 0, shape.ty or 0
+  if style == 2 then tx, ty = shape.ptx or 0, shape.pty or 0 end
+  local x, y = math.floor((W - block.w) / 2) + tx, math.floor((H - block.h) / 2) + ty
+  local font = self.dir.."components/tilefont.png:"
+  for _, glyph in ipairs(block.glyphs) do
+    local i = glyph.i
+    local frame = table.concat({font, math.floor((i - 1) / 8) + style * 12 + 1, ".", ((i - 1) % 8) * 2 + 1})
+    self.canvas:drawImage(frame, {left + (x + glyph.x) * s, top - (y + glyph.y + 7) * s}, s)
+  end
+end
+
 
 -- Handles a left click while the list is open. Returns true if the click
 -- was on the panel (so nothing else acts on it).
@@ -2891,7 +2959,7 @@ function subCircuitMenuClick()
     if entry and math.abs(mouse.y - y) < SUBMENU_ROW_HEIGHT / 2 then
       -- pick it up for placing, like a component from the Components menu
       self.selectedSub = entry
-      local shape = subShape(entry.sub, subNameCells(entry.name))
+      local shape = subEntryShape(entry)
       self.selectedComponent = registerSubCircuitType(shape)
       self.ori, self.mirror = 0, false
       action("component")
@@ -2905,30 +2973,15 @@ function subCircuitMenuClick()
 end
 
 -- SUB-CIRCUIT BLOCKS
--- Draws a sub-circuit block from Katherine's tile sheet (tilesubcircuit.png,
--- frames "<style>.<row>.<column>"; see the design document). name is the
--- block's component type, (bx, by) its board position, ori its rotation.
--- pins maps "x,y" board cells to "in" or "out". The body keeps its bevel in
--- every rotation; only the pins move to the matching sides.
-local SUB_TILES = {
-  small = {
-    tl = {1,1}, tr = {1,2}, bl = {2,1}, br = {2,2},
-    l = {1,3}, t = {1,4}, b = {2,3}, r = {2,4},
-    l_in = {1,5}, t_in = {1,6}, l_out = {1,7}, t_out = {1,8},
-    b_in = {2,5}, r_in = {2,6}, b_out = {2,7}, r_out = {2,8},
-    itl = {1,9}, itr = {1,10}, ibl = {2,9}, ibr = {2,10},
-    il = {1,11}, it = {1,12}, ib = {2,11}, ir = {2,12},
-    il_w = {1,13}, it_w = {1,14}, ib_w = {2,13}, ir_w = {2,14},
-    fill = {3,9}
-  },
-  big = {
-    tl = {3,1}, tr = {3,2}, bl = {4,1}, br = {4,2},
-    l = {3,3}, t = {3,4}, b = {4,3}, r = {4,4},
-    l_in = {3,5}, t_in = {3,6}, l_out = {3,7}, t_out = {3,8},
-    b_in = {4,5}, r_in = {4,6}, b_out = {4,7}, r_out = {4,8},
-    fill = {3,9}
-  }
-}
+-- Draws a sub-circuit block from Katherine's tile sheet and font
+-- (tilecircuit.png and tilefont.png, frames "<row>.<column>"; the layout
+-- comes from subGrid in subcircuit.lua). name is the block's component type,
+-- (bx, by) its board position, ori its rotation, mirror whether it is
+-- flipped top to bottom (after turning, as components are); the art turns
+-- and flips with the block, as a component's sheet does (columns 1-4 and
+-- 5-8 of the tile sheet are each other's flips). The name reads from bottom
+-- to top when the block stands on its end, and is never mirrored: only its
+-- place flips. pins is no longer needed (the layout knows its pins).
 
 function subBlockRect(name, bx, by, ori)
   local ax,ay,aw,ah = component[name].area()
@@ -2936,64 +2989,71 @@ function subBlockRect(name, bx, by, ori)
   return bx+ax, by+ay, bx+ax+aw, by+ay+ah
 end
 
-function drawSubBlock(name, bx, by, ori, pins, label, directives)
+-- The tiles of a block in one style, rotation and flip, kept once worked out.
+function subBlockGrid(name, style, ori, mirror)
+  self.subGridCache = self.subGridCache or {}
+  local key = name..":"..style..":"..ori..(mirror and ":m" or "")
+  local cached = self.subGridCache[key]
+  if cached then return cached end
+  local shape = component[name].shape
+  local g, W, H = subGrid(shape, style), shape.w, shape.h
+  for _ = 1, ori do
+    g = subTurnGrid(g, H, W)
+    W, H = H, W
+  end
+  if mirror then g = subFlipGrid(g, H, W) end
+  self.subGridCache[key] = g
+  return g
+end
+
+function drawSubBlock(name, bx, by, ori, pins, label, directives, mirror)
   local comp = component[name]
-  local tiles = comp.shape.small and SUB_TILES.small or SUB_TILES.big
+  local shape = comp and comp.shape
+  if not (shape and shape.v == 2) then return end
+  ori = ori or 0
   local style = self.defaults.iconstyle or 0
-  local sheet = self.dir.."components/tilesubcircuit.png:"
   directives = directives or ""
   local x1, y1, x2, y2 = subBlockRect(name, bx, by, ori)
-  local function key(x, y) return x..","..y end
-  -- which side each pin is on, and the cell just inside it (for its wire)
-  local wires = {}
-  for cell, kind in pairs(pins) do
-    local px, py = getXY(cell)
-    if px == x1 then wires[key(px+1,py)] = "l"
-    elseif px == x2 then wires[key(px-1,py)] = "r"
-    elseif py == y2 then wires[key(px,py-1)] = "t"
-    elseif py == y1 then wires[key(px,py+1)] = "b" end
-  end
-  for x = x1, x2 do
-    for y = y1, y2 do
-      local left, right, top, bottom = x == x1, x == x2, y == y2, y == y1
-      local tile
-      if (left or right) and (top or bottom) then
-        tile = (top and "t" or "b")..(left and "l" or "r")
-      elseif left or right or top or bottom then
-        local side = left and "l" or right and "r" or top and "t" or "b"
-        local pin = pins[key(x,y)]
-        tile = pin and (side.."_"..pin) or side
-      elseif comp.shape.small then
-        local ileft, iright, itop, ibottom = x == x1+1, x == x2-1, y == y2-1, y == y1+1
-        if (ileft or iright) and (itop or ibottom) then
-          tile = "i"..(itop and "t" or "b")..(ileft and "l" or "r")
-        elseif ileft or iright or itop or ibottom then
-          local side = ileft and "l" or iright and "r" or itop and "t" or "b"
-          tile = "i"..side..(wires[key(x,y)] and "_w" or "")
-        else
-          tile = "fill"
-        end
-      else
-        tile = "fill"
-      end
-      local t = tiles[tile] or tiles.fill
-      self.canvas:drawImage(table.concat({sheet,style,".",t[1],".",t[2],directives}),
-        {x*5-self.offset.x, y*5-self.offset.y}, 1)
+  local left, top = x1*5 - self.offset.x, (y2+1)*5 - self.offset.y
+  local sheet = self.dir.."components/tilecircuit.png:"
+  mirror = isMirrored(name, mirror)
+  local g = subBlockGrid(name, style, ori, mirror)
+  for gy = 0, y2 - y1 do
+    for gx = 0, x2 - x1 do
+      local t = g[gy][gx]
+      self.canvas:drawImage(table.concat({sheet, t[1], ".", t[2], directives}),
+        {left + gx*5, top - (gy+1)*5}, 1)
     end
   end
-  -- the name, centred, cut short if the block is too narrow for it
-  if label and label ~= "" then
-    local inner = comp.shape.small and 2 or 1
-    local room = ((x2 - x1 + 1) - 2*inner) * 5 - 2
-    local text = label
-    while #text > 1 and hobo.getLength(text, 7) > room do text = text:sub(1, -2) end
-    if text ~= label then
-      while #text > 1 and hobo.getLength(text.."..", 7) > room do text = text:sub(1, -2) end
-      text = text..".."
+  -- the name, centred on the body (or moved where its layout says), upright
+  -- or reading from bottom to top
+  if not label or label == "" then return end
+  -- on the lines its layout chose (one or two), else as the name splits
+  local lines = (shape.lines and #shape.lines > 0) and shape.lines or subLabelLines(label)
+  local block = subLabelBlock(lines, shape.h*5)
+  if block.w == 0 then return end
+  local BW, BH = shape.w*5, shape.h*5
+  -- (Printed has no panel, so it has its own offset)
+  local tx, ty = shape.tx or 0, shape.ty or 0
+  if style == 2 then tx, ty = shape.ptx or 0, shape.pty or 0 end
+  local x, y, w, h = math.floor((BW - block.w)/2) + tx, math.floor((BH - block.h)/2) + ty, block.w, block.h
+  for _ = 1, ori do
+    x, y, w, h = BH - (y + h), x, h, w
+    BW, BH = BH, BW
+  end
+  if mirror then y = BH - (y + h) end
+  local font = self.dir.."components/tilefont.png:"
+  for _, glyph in ipairs(block.glyphs) do
+    local i = glyph.i
+    local frame = table.concat({font, math.floor((i-1)/8) + style*12 + 1, ".", ((i-1)%8)*2 + 1, directives})
+    if ori % 2 == 0 then
+      self.canvas:drawImage(frame, {left + x + glyph.x, top - (y + glyph.y + 7)}, 1)
+    else
+      -- turned a quarter anticlockwise: the glyph cell's corner moves to
+      -- (its y, block width - its x - 7) in the turned box
+      local cx, cy = x + glyph.y + 3.5, y + (block.w - glyph.x - 7) + 3.5
+      self.canvas:drawImageDrawable(frame, {left + cx, top - cy}, 1, {255,255,255,255}, math.pi/2)
     end
-    local mx = ((x1 + x2 + 1) * 5) / 2 - self.offset.x
-    local my = ((y1 + y2 + 1) * 5) / 2 - self.offset.y
-    hobo.drawText("^shadow;"..text, mx, my, "mid", "mid", 7, "white")
   end
 end
 
@@ -3003,9 +3063,4 @@ function subBlockPins(inputPins, outputPins)
   for _, cell in ipairs(inputPins or {}) do pins[cell] = "in" end
   for _, cell in ipairs(outputPins or {}) do pins[cell] = "out" end
   return pins
-end
-
--- Grid spaces a sub-circuit's name needs on its block.
-function subNameCells(label)
-  return math.ceil((hobo.getLength(label or "", 7) + 4) / 5)
 end

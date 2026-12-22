@@ -6,7 +6,10 @@ component = {
                },
         inputPosition = {}, outputPosition = {{4,0}},
         inputName = {}, outputName = {"Q"},
-        area = {-5,-2,9,4}, anchor = {-25,-10}
+        area = {-5,-2,9,4}, anchor = {-25,-10},
+        -- the I/O nodes and the controls: drawn from sheets of square frames,
+        -- each turn's art in its frame's top-left corner (frame = frame size)
+        iec = true, printed = true, frame = 50, ori = {{0,-1},{-1,0},{0,0}}
       },
     ["mainoutput"] = {
         data = {
@@ -15,7 +18,8 @@ component = {
                },
         inputPosition = {{-4,0}}, outputPosition = {},
         inputName = {"A"}, outputName = {},
-        area = {-4,-2,9,4}, anchor = {-20,-10}
+        area = {-4,-2,9,4}, anchor = {-20,-10},
+        iec = true, printed = true, frame = 50, ori = {{0,1},{1,0},{0,0}}
       },
     ["remoteinput"] = {
         data = {
@@ -23,7 +27,10 @@ component = {
                },
         inputPosition = {}, outputPosition = {{4,0}},
         inputName = {}, outputName = {"Q"},
-        area = {-5,-4,9,7}, anchor = {-25,-10}
+        area = {-5,-4,9,7}, anchor = {-25,-10},
+        -- the art is body; the rows under and over it hold the labels
+        body = {-5,-2,9,4}, labelRows = {2,1},
+        iec = true, printed = true, frame = 50, modeFrames = true, ori = {{0,-1},{-1,0},{0,0}}
       },
     ["remoteoutput"] = {
         data = {
@@ -31,7 +38,9 @@ component = {
                },
         inputPosition = {{-4,0}}, outputPosition = {},
         inputName = {"A"}, outputName = {},
-        area = {-4,-4,9,7}, anchor = {-20,-10}
+        area = {-4,-4,9,7}, anchor = {-20,-10},
+        body = {-4,-2,9,4}, labelRows = {2,1},
+        iec = true, printed = true, frame = 50, modeFrames = true, ori = {{0,1},{1,0},{0,0}}
       },
     ["multiremoteinput"] = {
         data = {
@@ -40,7 +49,10 @@ component = {
                },
         inputPosition = {}, outputPosition = {{4,0}},
         inputName = {}, outputName = {"Q"},
-        area = {-5,-4,9,7}, anchor = {-25,-10}
+        area = {-5,-4,9,7}, anchor = {-25,-10},
+        -- the art is body; the rows under and over it hold the labels
+        body = {-5,-2,9,4}, labelRows = {2,1},
+        iec = true, printed = true, frame = 50, modeFrames = true, ori = {{0,-1},{-1,0},{0,0}}
       },
     ["multiremoteoutput"] = {
         data = {
@@ -49,7 +61,9 @@ component = {
                },
         inputPosition = {{-4,0}}, outputPosition = {},
         inputName = {"A"}, outputName = {},
-        area = {-4,-4,9,7}, anchor = {-20,-10}
+        area = {-4,-4,9,7}, anchor = {-20,-10},
+        body = {-4,-2,9,4}, labelRows = {2,1},
+        iec = true, printed = true, frame = 50, modeFrames = true, ori = {{0,1},{1,0},{0,0}}
       },
     ["not"] = {
         data = {
@@ -230,22 +244,24 @@ component = {
                },
         inputPosition = {{-3,0}}, outputPosition = {{2,0}},
         inputName = {"A"}, outputName = {"Q"},
-        area = {-3,-3,5,6}, anchor = {-15,-15}
+        area = {-3,-3,5,6}, anchor = {-15,-15},
+        -- columns 1-4 of the sheet off, 5-8 on
+        iec = true, printed = true, frame = 35, modeFrames = true, ori = {{0,-1},{-1,0},{0,0}}
       },
     ["button"] = {
-        file = "_button_off",   -- image file; saved circuits keep the code name
+        file = "button",   -- image file (columns 1-4 released, 5-8 pressed)
         data = {
                  inputLevel = {false}, outputLevel = {false},
                  on = false, clk = 0, interval = 1
                },
         inputPosition = {{-4,0}}, outputPosition = {{3,0}},
         inputName = {"A"}, outputName = {"Q"},
-        area = {-4,-3,7,6}, anchor = {-20,-15}
+        area = {-4,-3,7,6}, anchor = {-20,-15},
+        iec = true, printed = true, frame = 40, modeFrames = true, ori = {{0,-1},{-1,0},{0,0}}
       },
-    -- Pulse Button: a press outputs for exactly one evaluation (reached from
-    -- the Button with Page Up / Page Down, like the Switch Bank)
+    -- Pulse Button: a press outputs for exactly one evaluation
     ["buttonedge"] = {
-        file = "_buttonedge_off",   -- image file; saved circuits keep the code name
+        file = "buttonpulse",   -- image file; saved circuits keep the code name
         data = {
                  inputLevel = {false}, outputLevel = {false},
                  on = false, held = false
@@ -253,6 +269,7 @@ component = {
         inputPosition = {{-4,0}}, outputPosition = {{3,0}},
         inputName = {"A"}, outputName = {"Q"},
         area = {-4,-3,7,6}, anchor = {-20,-15},
+        iec = true, printed = true, frame = 40, modeFrames = true, ori = {{0,-1},{-1,0},{0,0}},
         special = true
       },
     ["hexdisplay"] = {
@@ -786,7 +803,10 @@ component = {
         inputName = {},
         outputName = {"A","B","C","D"},
         area = {-4,-3,9,6}, anchor = {-20,-15},
-        special = true      
+        -- one sheet row per style, turn and flip (rows 5-8 of a style are
+        -- the mirrored turns); one column per setting of the four switches
+        iec = true, printed = true, frame = 50, mirror = true, ori = {{0,1},{1,0},{0,0}},
+        special = true
     },
     -- Signal bus parts (data in top to bottom; M = mode, unwired counts as high)
     ["2to4splitter"] = {

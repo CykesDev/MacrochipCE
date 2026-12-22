@@ -221,25 +221,25 @@ tooltipData = {
       desc = "This buffer passes to its ^#cc6464;Q^white; Output the inverse of its ^#6868c9;A^white; Input level as long as the ^#6868c9;Control (C)^white; Input is low."
     },
   ["remoteinput"] = {
-      name = "Remote Input", type = "Remote Macrochip Node",
+      name = "Remote Input", type = "Remote Macrochip Node", sheet = false,
       image = "remoteinput.png",
       nodes = { outputs = {right = "Q"} },
       desc = "A Remote Input corresponds to a specified Remote Input object that has been placed in the world."
     },
   ["multiremoteinput"] = {
-      name = "Multi-Remote Input", type = "Remote Macrochip Node",
+      name = "Multi-Remote Input", type = "Remote Macrochip Node", sheet = false,
       image = "multiremoteinput.png",
       nodes = { outputs = {right = "Q"} },
       desc = "A Multi-Remote Input takes the input of all Remote Input objects of the selected name within range."
     },
   ["remoteoutput"] = {
-      name = "Remote Output", type = "Remote Macrochip Node",
+      name = "Remote Output", type = "Remote Macrochip Node", sheet = false,
       image = "remoteoutput.png",
       nodes = { inputs = {left = "A"} },
       desc = "A Remote Output corresponds to a specified Remote Output object that has been placed in the world."
     },
   ["multiremoteoutput"] = {
-      name = "Multi-Remote Output", type = "Remote Macrochip Node",
+      name = "Multi-Remote Output", type = "Remote Macrochip Node", sheet = false,
       image = "multiremoteoutput.png",
       nodes = { inputs = {left = "A"} },
       desc = "A Multi-Remote Output sets the output of all the Remote Output objects of the name specified within range."
@@ -252,37 +252,37 @@ tooltipData = {
       descOffset = 4
     },
   ["switch"] = {
-      name = "Switch", type = "Manual Component", imageOffset = 3,
+      name = "Switch", type = "Manual Component", sheet = false, imageOffset = 3,
       image = "switch.png", nodeOffset = 3,
       nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "A switches ^#cc6464;Q^white; Ouput is true whilst the switch is 'On' and the ^#6868c9;A^white; Input is unconnected or true.\n"
   },
   ["switch_hover"] = {
-      name = "Switch", type = "Manual Component", imageOffset = 3,
+      name = "Switch", type = "Manual Component", sheet = false, imageOffset = 3,
       image = "switch.png", nodeOffset = 3,
       nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "You can toggle this switch 'On' and 'Off' by clicking the ^green;Left Mouse Button^white; now!"
     },
   ["button"] = {
-      name = "Button", type = "Manual Component", imageOffset = 3,
+      name = "Button", type = "Manual Component", sheet = false, imageOffset = 3,
       image = "button.png", nodeOffset = 3,
       nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "The ^#cc6464;Q^white; Output of a button is true for a second after it has been pressed if the ^#6868c9;A^white; Input is unconnected/true.\n"
   },
   ["button_hover"] = {
-      name = "Button", type = "Manual Component", imageOffset = 3,
+      name = "Button", type = "Manual Component", sheet = false, imageOffset = 3,
       image = "button.png", nodeOffset = 3,
       nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "A virtual Big Red button. Is it labeled 'DO NOT PRESS'? No? Then activate by clicking the ^green;Left Mouse Button^white; now!"
   },
   ["buttonedge"] = {
-      name = "Pulse Button", type = "Manual Component", imageOffset = 3,
+      name = "Pulse Button", type = "Manual Component", sheet = false, imageOffset = 3,
       image = "buttonedge.png", nodeOffset = 3,
       nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
-      desc = "The ^#cc6464;Q^white; Output of a pulse button is true for exactly one evaluation after it has been pressed if the ^#6868c9;A^white; Input is unconnected/true. Switch between the Button and the Pulse Button with ^green;[Page Up]^white; and ^green;[Page Down]^white;."
+      desc = "The ^#cc6464;Q^white; Output of a pulse button is true for exactly one evaluation after it has been pressed if the ^#6868c9;A^white; Input is unconnected/true."
   },
   ["buttonedge_hover"] = {
-      name = "Pulse Button", type = "Manual Component", imageOffset = 3,
+      name = "Pulse Button", type = "Manual Component", sheet = false, imageOffset = 3,
       image = "buttonedge.png", nodeOffset = 3,
       nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "One press, one pulse, one evaluation. Activate by clicking the ^green;Left Mouse Button^white;."

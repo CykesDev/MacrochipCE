@@ -1,9 +1,32 @@
 {
   "frameGrid" : {
-    "size" : [50, 35],
-    "dimensions" : [17, 1],
+    "size" : [50, 50],
+    "dimensions" : [16, 24],
     "names" : [
-      [ "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16" ]
+      [ "default.0", "default.1", "default.2", "default.3", "default.4", "default.5", "default.6", "default.7", "default.8", "default.9", "default.10", "default.11", "default.12", "default.13", "default.14", "default.15" ],
+      [ "default.16", "default.17", "default.18", "default.19", "default.20", "default.21", "default.22", "default.23", "default.24", "default.25", "default.26", "default.27", "default.28", "default.29", "default.30", "default.31" ],
+      [ "default.32", "default.33", "default.34", "default.35", "default.36", "default.37", "default.38", "default.39", "default.40", "default.41", "default.42", "default.43", "default.44", "default.45", "default.46", "default.47" ],
+      [ "default.48", "default.49", "default.50", "default.51", "default.52", "default.53", "default.54", "default.55", "default.56", "default.57", "default.58", "default.59", "default.60", "default.61", "default.62", "default.63" ],
+      [ "default.64", "default.65", "default.66", "default.67", "default.68", "default.69", "default.70", "default.71", "default.72", "default.73", "default.74", "default.75", "default.76", "default.77", "default.78", "default.79" ],
+      [ "default.80", "default.81", "default.82", "default.83", "default.84", "default.85", "default.86", "default.87", "default.88", "default.89", "default.90", "default.91", "default.92", "default.93", "default.94", "default.95" ],
+      [ "default.96", "default.97", "default.98", "default.99", "default.100", "default.101", "default.102", "default.103", "default.104", "default.105", "default.106", "default.107", "default.108", "default.109", "default.110", "default.111" ],
+      [ "default.112", "default.113", "default.114", "default.115", "default.116", "default.117", "default.118", "default.119", "default.120", "default.121", "default.122", "default.123", "default.124", "default.125", "default.126", "default.127" ],
+      [ "iec.0", "iec.1", "iec.2", "iec.3", "iec.4", "iec.5", "iec.6", "iec.7", "iec.8", "iec.9", "iec.10", "iec.11", "iec.12", "iec.13", "iec.14", "iec.15" ],
+      [ "iec.16", "iec.17", "iec.18", "iec.19", "iec.20", "iec.21", "iec.22", "iec.23", "iec.24", "iec.25", "iec.26", "iec.27", "iec.28", "iec.29", "iec.30", "iec.31" ],
+      [ "iec.32", "iec.33", "iec.34", "iec.35", "iec.36", "iec.37", "iec.38", "iec.39", "iec.40", "iec.41", "iec.42", "iec.43", "iec.44", "iec.45", "iec.46", "iec.47" ],
+      [ "iec.48", "iec.49", "iec.50", "iec.51", "iec.52", "iec.53", "iec.54", "iec.55", "iec.56", "iec.57", "iec.58", "iec.59", "iec.60", "iec.61", "iec.62", "iec.63" ],
+      [ "iec.64", "iec.65", "iec.66", "iec.67", "iec.68", "iec.69", "iec.70", "iec.71", "iec.72", "iec.73", "iec.74", "iec.75", "iec.76", "iec.77", "iec.78", "iec.79" ],
+      [ "iec.80", "iec.81", "iec.82", "iec.83", "iec.84", "iec.85", "iec.86", "iec.87", "iec.88", "iec.89", "iec.90", "iec.91", "iec.92", "iec.93", "iec.94", "iec.95" ],
+      [ "iec.96", "iec.97", "iec.98", "iec.99", "iec.100", "iec.101", "iec.102", "iec.103", "iec.104", "iec.105", "iec.106", "iec.107", "iec.108", "iec.109", "iec.110", "iec.111" ],
+      [ "iec.112", "iec.113", "iec.114", "iec.115", "iec.116", "iec.117", "iec.118", "iec.119", "iec.120", "iec.121", "iec.122", "iec.123", "iec.124", "iec.125", "iec.126", "iec.127" ],
+      [ "printed.0", "printed.1", "printed.2", "printed.3", "printed.4", "printed.5", "printed.6", "printed.7", "printed.8", "printed.9", "printed.10", "printed.11", "printed.12", "printed.13", "printed.14", "printed.15" ],
+      [ "printed.16", "printed.17", "printed.18", "printed.19", "printed.20", "printed.21", "printed.22", "printed.23", "printed.24", "printed.25", "printed.26", "printed.27", "printed.28", "printed.29", "printed.30", "printed.31" ],
+      [ "printed.32", "printed.33", "printed.34", "printed.35", "printed.36", "printed.37", "printed.38", "printed.39", "printed.40", "printed.41", "printed.42", "printed.43", "printed.44", "printed.45", "printed.46", "printed.47" ],
+      [ "printed.48", "printed.49", "printed.50", "printed.51", "printed.52", "printed.53", "printed.54", "printed.55", "printed.56", "printed.57", "printed.58", "printed.59", "printed.60", "printed.61", "printed.62", "printed.63" ],
+      [ "printed.64", "printed.65", "printed.66", "printed.67", "printed.68", "printed.69", "printed.70", "printed.71", "printed.72", "printed.73", "printed.74", "printed.75", "printed.76", "printed.77", "printed.78", "printed.79" ],
+      [ "printed.80", "printed.81", "printed.82", "printed.83", "printed.84", "printed.85", "printed.86", "printed.87", "printed.88", "printed.89", "printed.90", "printed.91", "printed.92", "printed.93", "printed.94", "printed.95" ],
+      [ "printed.96", "printed.97", "printed.98", "printed.99", "printed.100", "printed.101", "printed.102", "printed.103", "printed.104", "printed.105", "printed.106", "printed.107", "printed.108", "printed.109", "printed.110", "printed.111" ],
+      [ "printed.112", "printed.113", "printed.114", "printed.115", "printed.116", "printed.117", "printed.118", "printed.119", "printed.120", "printed.121", "printed.122", "printed.123", "printed.124", "printed.125", "printed.126", "printed.127" ]
     ]
   }
 }

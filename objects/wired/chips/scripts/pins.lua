@@ -104,6 +104,57 @@ local function mirrorRow(comp,ori,ny)
   return 2*ay + ah - ny
 end
 
+-- A part's art (its body, or its area when it has no separate body: the
+-- remote nodes keep label rows above and below theirs) at a rotation, in
+-- cells as area is. On its side the rectangle's x and y trade places; half
+-- way round it stays where it is. The ori table puts the turned pins on it.
+function partBody(name,ori)
+  local comp = component[name]
+  local b = comp.body or comp.area
+  local bx,by,bw,bh = b[1],b[2],b[3],b[4]
+  if ori == 1 or ori == 3 then bx,by,bw,bh = by,bx,bh,bw end
+  return bx,by,bw,bh
+end
+
+-- The cells a part takes up at a rotation. A part with labelRows {below,
+-- above} keeps those rows under and over its art however it is turned, as
+-- its labels stay upright.
+function partArea(name,ori)
+  local comp = component[name]
+  if comp.labelRows then
+    local bx,by,bw,bh = partBody(name,ori)
+    local below,above = comp.labelRows[1],comp.labelRows[2]
+    return bx,by-below,bw,bh+below+above
+  end
+  local ax,ay,aw,ah = comp.area()
+  if ori == 1 or ori == 3 then ax,ay,aw,ah = ay,ax,ah,aw end
+  return ax,ay,aw,ah
+end
+
+-- Where a part drawn from a sheet of square frames (comp.frame pixels a
+-- side, the art in each frame's top-left corner) puts the frame at a
+-- rotation: the art's top-left on its body's top-left.
+function frameAnchor(name,ori)
+  local bx,by,bw,bh = partBody(name,ori or 0)
+  return 5*bx, 5*(by+bh+1) - component[name].frame
+end
+
+-- Where a spot on a part's unturned art (pixels from its origin cell's
+-- bottom-left corner) is once the part is turned and mirrored: turned about
+-- the cell centres exactly as setComponentPins turns pins, so a label or a
+-- glow drawn there stays on the same spot of the art.
+function partPoint(name,ori,mirror,px,py)
+  local comp = component[name]
+  local u,v = px/5 - 0.5, py/5 - 0.5
+  ori = ori or 0
+  if ori == 1 then u,v = v,-u elseif ori == 2 then u,v = -u,-v elseif ori == 3 then u,v = -v,u end
+  if ori ~= 0 and type(comp.ori) == "table" then
+    u,v = u + comp.ori[ori][1], v + comp.ori[ori][2]
+  end
+  if isMirrored(name,mirror) then v = mirrorRow(comp,ori,v) end
+  return (u + 0.5)*5, (v + 0.5)*5
+end
+
 function setComponentPins(name,ori,pos,setNew,mirror)
   local comp = component[name]
   local flip = isMirrored(name,mirror)
@@ -135,11 +186,12 @@ function setComponentPins(name,ori,pos,setNew,mirror)
     if flip then ny = mirrorRow(comp,ori,ny) end
     local npos = table.concat({cx+nx,",",cy+ny})
     outputPins[#outputPins+1] = npos
-    local level = false
-    if not self.netlist[pos] then
-      level = comp.data.outputLevel[node]
-    else
-      level = self.netlist[pos].outputLevel[node]
+    -- the part placed here, if it has a level for this output; else the
+    -- default (a placement preview can sit over a part with no outputs)
+    local part = self.netlist[pos]
+    local level = comp.data.outputLevel[node]
+    if part and part.outputLevel and part.outputLevel[node] ~= nil then
+      level = part.outputLevel[node]
     end
     if setNew then
       self.pins[npos]={node="output",num=node,connections={to={}},level=level,IC={}}
@@ -193,9 +245,7 @@ function setOccupied()
   self.occupied = {}
   for pos in pairs(self.netlist) do
     local name,x,y = self.netlist[pos].name,getXY(pos)
-    local compArea = {component[name].area()}
-    local ax,ay,aw,ah,ori = compArea[1],compArea[2],compArea[3],compArea[4],self.netlist[pos].ori or 0
-    if ori == 1 or ori == 3 then ax,ay,aw,ah = ay,ax,ah,aw end
+    local ax,ay,aw,ah = partArea(name,self.netlist[pos].ori or 0)
     self.occupied[pos] = {x+ax,y+ay,aw,ah}
   end
 end

@@ -5,6 +5,8 @@
 Baseline: Macrochip v4.11 by Storm_UK.
 
 Fixes:
+- Choosing the Multi-Remote Output in the component menu now resets its
+  category, as the Remote Output does (it checked the Multi-Remote Input).
 - 4-bit ALU: Select inputs read in the documented order (pin 10 = S3 down to
   pin 13 = S0), matching the Macrochip Patch. Circuits built for the original
   Macrochip without the patch may need their ALU Select wiring reversed.
@@ -223,11 +225,30 @@ Sub-circuits (phase 1, in progress):
   their pin counts. The list updates about once a second, so a stick just
   ejected appears without reopening the editor.
 - Picking a sub-circuit from the list places it like a component: a block
-  sized to its pins and name, drawn in the chosen icon style from new tile
-  art, rotatable with Page Up / Page Down (the pins move with it). Blocks with
-  up to 5 pins a side have an inner panel wired to each pin and a space
-  between pins; bigger blocks have a pin on every row. Each block keeps its
-  own copy of the truth table and gives its outputs in one evaluation.
+  sized to its pins and name, rotatable with Page Up / Page Down and
+  mirrored top to bottom with Shift + Page Up / Page Down, like components
+  (the pins and art turn and flip with it; the name never reads mirrored).
+  Each block keeps its own copy of the truth table and gives its outputs in
+  one evaluation.
+- Sub-circuit blocks are built from the component tile sheet and font
+  (tilecircuit.png, tilefont.png), in all three icon styles, by the same
+  rules as the hand-made parts: the name runs along a wide body (wrapped to
+  two lines when long) inside a panel with a little room all round; inputs
+  and outputs sit on opposite sides, on the short ends when they fit, else
+  the long sides, else both; pins are spaced a cell apart when there is
+  room, else packed, and centred on their sides, the body giving or taking a
+  row or column for it. E sits alone on a side when it can, else after the
+  inputs. Of the layouts that fit, the generator keeps the best by these
+  rules. The panel stands back from the edge to reach a lone
+  pin, drawn large with a line, and meets the edge at packed pins, at E and
+  where there is no room for a step, with small pins. In the Printed style
+  the busier sides carry the pin legs. tilesubcircuit.png is no longer used.
+- A Sub-Circuit Datastick carries its block's layout, worked out once when
+  it is ejected, so picking it from the Sub-circuits list costs nothing. The
+  list shows each block at half size beside its name and pin counts.
+- Every sub-circuit block has an Enable (E) input, its last: wired and low,
+  all outputs are off; unwired or high, the truth table applies. Blocks
+  placed before this are laid out again, so their wires need redoing.
   Sub-circuits can be used inside circuits that are themselves saved as
   sub-circuits.
 - The small and medium editor windows are taller, to fit the new button:
@@ -267,6 +288,17 @@ Interface:
   mirror.
 - The Inverted T Flip-flop is removed: mirror a T Flip-flop instead, or add a
   NOT gate in front of T for the old active-low behaviour.
+- The Switch, Switch Bank, Button and Pulse Button, and the Main, Remote and
+  Multi-Remote Inputs and Outputs, turn with Page Up / Page Down like other
+  parts, and have all three styles. The Switch Bank also mirrors (Shift +
+  Page Up / Page Down), with A at either end; clicking it still flips the
+  switch under the cursor, however it is turned. Page Up / Page Down no
+  longer swap between the Switch and the Switch Bank or between the Button
+  and the Pulse Button: each has its own place in the component menu.
+- Node numbers, Multi-Remote counts and remote distances turn with their
+  art; remote names and categories stay under and over it, upright, and a
+  turned remote node keeps room for them above and below. The Main Input
+  and Output's glowing line turns with them.
 - The 2-to-4 and 3-to-8 Decoders, the 4-to-2 and 8-to-3 Encoders, the
   Full Adder, the Full Subtractor and the 4-bit Shift Register are redrawn in the sub-circuit tile style, mirror, and
   have all three styles.
