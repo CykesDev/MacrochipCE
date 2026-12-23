@@ -38,9 +38,7 @@ local _GATES = {
     local remotePos = self.netlist[pos].remotePos
     if not remotePos then return {false} end
     if self.remoteInputs[remotePos] then
-      --world.loadUniqueId("Rin"..remoteIn.pos)
-      local worldRemoteInputs = world.getProperty("RemoteInputs")
-      return {worldRemoteInputs[remotePos].state}
+      return {remoteLevel(remotePos)}
     else
       self.netlist[pos].remotePos = nil
       return {false}
@@ -68,13 +66,13 @@ local _GATES = {
         local remoteIn = self.remoteInputs[remotePos]
         if remoteIn.name == remoteName and matchCategory(remoteIn.cat,cat) then
           table.insert(self.netlist[pos].matches,remoteIn.pos)
-          state = self.worldRemoteInputs[remotePos].state or state
+          state = remoteLevel(remotePos) or state
         end
       end
     else
       for i in pairs(self.netlist[pos].matches) do
         local remotePos = self.netlist[pos].matches[i]
-        state = self.worldRemoteInputs[remotePos] and self.worldRemoteInputs[remotePos].state or state
+        state = remoteLevel(remotePos) or state
       end
     end
     return {state}
@@ -97,8 +95,11 @@ local _GATES = {
       for o in pairs(self.netlist[pos].matches) do
         local remotePos = self.netlist[pos].matches[o]
         local remoteOut = self.remoteOutputs[remotePos]
-        self.ROutsUsed[remotePos] = true
-        remoteOut.newState = remoteOut.newState or levels[1]
+        -- a node removed since the matches were worked out is skipped
+        if remoteOut then
+          self.ROutsUsed[remotePos] = true
+          remoteOut.newState = remoteOut.newState or levels[1]
+        end
       end
     end
   end,
@@ -1359,6 +1360,15 @@ function reverseBits(bits)
     r[#bits-i+1] = bits[i]
   end
   return r
+end
+
+-- A remote input's level as the circuit sees it. On a chip, from the chip's
+-- own record of the node's changes (see REMOTE INPUT LEVELS in
+-- macrochip.lua); in the editor's preview, from the shared table it reads.
+function remoteLevel(remotePos)
+  if self.remoteNodes then return remoteNodeLevel(remotePos) end
+  local shared = self.worldRemoteInputs and self.worldRemoteInputs[remotePos]
+  return (shared and shared.state) or false
 end
 
 function matchCategory(check,wanted)

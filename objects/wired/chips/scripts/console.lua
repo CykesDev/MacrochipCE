@@ -588,7 +588,9 @@ function previewStep(dt)
     if self.previewClock < self.previewRestUntil then return end
     self.previewRestUntil, self.previewCounter = nil, 0
     -- a sleeping chip goes back to sleep after its rest when nothing waits
-    if #queue == 0 and previewSleeps() then self.previewAsleep = true end
+    -- (one that reads Remote Inputs keeps evaluating once per rest instead,
+    -- as the chip scans them: an evaluation with nothing changed is a scan)
+    if #queue == 0 and previewSleeps() and not previewUsesRemotes() then self.previewAsleep = true end
   end
   if self.previewAsleep then
     if #queue == 0 then return end
@@ -602,7 +604,7 @@ function previewStep(dt)
   applyPreviewQueue()
   local changed = previewEvaluate(delta / 60)
   if #queue > 0 then changed = true end
-  if rest > 0 and not changed and not self.previewRinging and not previewUsesRemotes() then
+  if rest > 0 and not changed and not self.previewRinging then
     self.previewRestUntil = self.previewClock + math.max(delta, math.ceil(rest * 60 - 1e-9)) / 60
   end
 end

@@ -58,17 +58,13 @@ function introduce(messager)
   if messager then script.setUpdateDelta(1) end
 end
 
+-- Tells the chips that are loaded that the list of remote outputs changed
+-- (placed or renamed). Chips are not loaded for it: an unloaded chip reads
+-- the list when it next loads.
 function chipMessager()
   local Macrochips = world.getProperty("Macrochips",{})
   for chipPos in pairs (Macrochips) do
-    local chip = "MChip"..chipPos
-    local id = world.loadUniqueEntity(chip)
-    if id == 0 then
-      Macrochips[chip] = nil
-      world.setProperty("Macrochips",Macrochips)
-    else
-      world.sendEntityMessage(chip,"getWorldRemoteOutputs")
-    end
+    world.sendEntityMessage("MChip"..chipPos,"getWorldRemoteOutputs")
   end
 end
 
@@ -161,10 +157,9 @@ function die()
   remoteOutputs[self.pos] = nil
   world.setProperty("RemoteOutputs",remoteOutputs)
   local Macrochips = world.getProperty("Macrochips",{})
+  -- loaded chips only (see chipMessager)
   for chipPos in pairs(Macrochips) do
-    local chip = "MChip"..chipPos
-    world.loadUniqueEntity(chip)
-    world.sendEntityMessage(chip,"removeRemoteOutput",self.pos)
+    world.sendEntityMessage("MChip"..chipPos,"removeRemoteOutput",self.pos)
   end
 end
 

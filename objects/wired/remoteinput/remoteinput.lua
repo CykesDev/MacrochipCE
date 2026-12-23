@@ -43,26 +43,60 @@ function update()
   script.setUpdateDelta(0)
 end
 
+-- Every change of level is numbered, and the last REMOTE_HISTORY changes
+-- kept, in this node's own world property (REMOTE_PROPERTY..pos). Each chip
+-- that reads the node remembers the last number it has seen and catches up
+-- from the list, so no chip misses a change, however briefly it lasted, and
+-- no chip has to be told (see REMOTE INPUT LEVELS in macrochip.lua).
+REMOTE_PROPERTY = "MCE.RIn."
+REMOTE_HISTORY = 8
+
+-- Bug-report logging ("verboseLog" : true in macrochipce.config), in the
+-- same form as the chips' (see mceLog in circuitinfo.lua):
+--   [MCE:log] {"src":"remote","e":"change","id":<x,y>,"n":<name>,"seq":<n>,"level":<bool>}
+-- "change" is a level change; "record" is the node writing its record
+-- without a change (loading, renaming); "removed" is the node being removed.
+function remoteLog(event, fields)
+  if remoteVerbose == nil then
+    local ok, settings = pcall(root.assetJson, "/macrochipce.config")
+    remoteVerbose = ok and type(settings) == "table" and settings.verboseLog == true
+  end
+  if not remoteVerbose then return end
+  local line = {src = "remote", e = event, t = math.floor(world.time() * 1000), id = self.pos, n = storage.name}
+  for key, value in pairs(fields or {}) do line[key] = value end
+  sb.logInfo("[MCE:log] %s", sb.printJson(line))
+end
+
 function onInputNodeChange(messager)
-  storage.state = object.getInputNodeLevel(0)
+  local level = object.getInputNodeLevel(0) == true
+  if level ~= storage.state or not storage.seq then
+    storage.seq = (storage.seq or 0) + 1
+    storage.hist = storage.hist or {}
+    table.insert(storage.hist, {s = storage.seq, l = level})
+    while #storage.hist > REMOTE_HISTORY do table.remove(storage.hist, 1) end
+    remoteLog("change", {seq = storage.seq, level = level})
+  else
+    remoteLog("record", {seq = storage.seq, level = level, cat = storage.cat})
+  end
+  storage.state = level
+  world.setProperty(REMOTE_PROPERTY..self.pos, {name = storage.name, cat = storage.cat, state = level,
+    seq = storage.seq, hist = storage.hist})
   local remoteInputs = world.getProperty("RemoteInputs",{})
   remoteInputs[self.pos] = {pos=self.pos,name=storage.name,cat=storage.cat,state=storage.state}
   world.setProperty("RemoteInputs",remoteInputs)
   --sb.logInfo("world property: RemoteInputs = "..sb.printJson(world.getProperty("RemoteInputs")))
-  if messager then script.setUpdateDelta(1) end
+  -- only init passes true: Starbound calls this with a table on every wire
+  -- change, which used to message every chip in the world each time
+  if messager == true then script.setUpdateDelta(1) end
 end
 
+-- Tells the chips that are loaded that the list of remote inputs changed
+-- (placed or renamed). Chips are not loaded for it: an unloaded chip reads
+-- the list when it next loads.
 function chipMessager()
   local Macrochips = world.getProperty("Macrochips",{})
   for chipPos in pairs (Macrochips) do
-    local chip = "MChip"..chipPos
-    local id = world.loadUniqueEntity(chip)
-    if id == 0 then
-      Macrochips[chip] = nil
-      world.setProperty("Macrochips",Macrochips)
-    else
-      world.sendEntityMessage(chip,"getWorldRemoteInputs")
-    end
+    world.sendEntityMessage("MChip"..chipPos,"getWorldRemoteInputs")
   end
 end
 
@@ -151,14 +185,15 @@ function uploadData()
 end
 
 function die()
+  remoteLog("removed", {seq = storage.seq})
+  world.setProperty(REMOTE_PROPERTY..self.pos, nil)
   local remoteInputs = world.getProperty("RemoteInputs",{})
   remoteInputs[self.pos] = nil
   world.setProperty("RemoteInputs",remoteInputs)
   local Macrochips = world.getProperty("Macrochips",{})
+  -- loaded chips only (see chipMessager)
   for chipPos in pairs(Macrochips) do
-    local chip = "MChip"..chipPos
-    world.loadUniqueEntity(chip)
-    world.sendEntityMessage(chip,"removeRemoteInput",self.pos)
+    world.sendEntityMessage("MChip"..chipPos,"removeRemoteInput",self.pos)
   end
 end
 

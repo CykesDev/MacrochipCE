@@ -5,6 +5,17 @@
 Baseline: Macrochip v4.11 by Storm_UK.
 
 Fixes:
+- Removing a Remote Output that a Multi-Remote Output was driving stopped
+  the chip's script with an error, freezing its outputs (lights stayed on).
+  Removing a Remote Input or Output now clears every Multi-Remote's list of
+  matches (the old code removed entries by the wrong key, so none were ever
+  removed), and a node removed mid-evaluation is skipped.
+- Every wire change on a Remote Input messaged every Macrochip in the world,
+  loading any that were unloaded to do it (from the original mod: the
+  engine's call was mistaken for the object's own start-up call). Remote
+  Inputs now message chips only when placed or renamed, and neither kind of
+  remote node loads chips to message them, which made removing many at once
+  stall the game. An unloaded chip reads the node list when it next loads.
 - A Multi-Remote just placed or assigned showed its name in red (matching
   nothing) until the editor was reopened; it now counts its matches at once.
 - The Macrowizard's backdrop grows to fit long notes (it held three lines).
@@ -91,8 +102,7 @@ Performance:
 - Chips rest when idle. After a tick in which nothing in the circuit changes
   (no output, pin, timer, counter or in-flight delay), the chip stops
   re-evaluating until a main input changes or the circuit is edited. Chips
-  that use remote inputs stay awake, since remote inputs have no wake signal.
-  Circuit behaviour is unchanged. This is `"sleepLevel" : "low"` in
+  that use remote inputs passively scan instead (see below). Circuit behaviour is unchanged. This is `"sleepLevel" : "low"` in
   `macrochipce.config`.
 
 Changes:
@@ -112,6 +122,32 @@ Performance:
   When nothing is running at all, the engine stops updating the chip until a
   main input changes or the circuit is edited. Circuit behaviour is
   unchanged.
+- Passive scanning. Remote Inputs send no wake signal, so chips that read
+  them used to stay fully awake. Where such a chip would sleep, it now only
+  looks at the remote inputs it reads (a Remote Input's node, every node a
+  Multi-Remote Input matched) and evaluates the circuit only when one has
+  changed; in timed sleep it looks at them between clock events. It looks
+  once per Rest Interval, or once per Update Delta without one, and these
+  chips now rest like any other. Remote Inputs being placed, renamed or
+  removed wake it at once. Scans show it as "Passively Scanning". With
+  `"sleepLevel" : "off"` these chips run as before.
+- Remote Inputs keep their changes like main inputs. Each Remote Input
+  numbers every change of its level and keeps its last 8 changes in a world
+  property of its own; every chip that reads it remembers the last change it
+  saw and replays the newer ones, one per evaluation. No change is lost to
+  a rest, an update delta or a passive scan, however short, and chips read
+  only the nodes they use instead of the table of every Remote Input in the
+  world (which the plain Remote Input read again for each one, every
+  evaluation). World properties do not depend on loaded chunks, so this
+  works wherever the chips and nodes are.
+- With `"verboseLog" : true`, chips log passive scanning ("scan": started,
+  with how many nodes and how often; woke, with why) and each catch-up on a
+  Remote Input ("remote": the change numbers seen and now, how many changes
+  were queued, and any lost to the history limit, merged, or from a node
+  placed again). Remote Inputs log their own changes ("src":"remote"). After
+  loading, each chip that reads remote inputs logs one summary ("remotes":
+  how many it reads, how many have their own record, and which have none
+  yet).
 
 Settings:
 - `sleepEnabled` and `timedSleep` are replaced by one setting, `sleepLevel`:

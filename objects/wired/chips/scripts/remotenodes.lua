@@ -24,11 +24,11 @@ function removeRemoteInput(inputPos)
         self.netlist[pos].remotePos = nil
       end
     elseif check.name == "multiremoteinput" then
-      if check.matches and check.matches[inputPos] then
-        self.netlist[pos].matches[inputPos] = nil
-      end
+      -- matches is a list of positions: worked out again next evaluation
+      check.matches = nil
     end
   end
+  self.remotesChanged = true
   if self.remoteInputsList then sortRemoteInputs() end
 end
 
@@ -41,11 +41,11 @@ function removeRemoteOutput(outputPos)
         self.netlist[pos].remotePos = nil
       end
     elseif check.name == "multiremoteoutput" then
-      if check.matches and check.matches[outputPos] then
-        self.netlist[pos].matches[outputPos] = nil
-      end
+      -- matches is a list of positions: worked out again next evaluation
+      check.matches = nil
     end
   end
+  self.remotesChanged = true
   if self.remoteOutputsList then sortRemoteOutputs() end
 end
 

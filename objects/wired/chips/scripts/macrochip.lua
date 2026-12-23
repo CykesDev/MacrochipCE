@@ -41,11 +41,11 @@ MAX_QUEUED_INPUTS = 128
 STATUS_HOLD = 1
 STATUS_LABELS = {
   active = "Active", resting = "Resting", asleep = "Asleep",
-  timed = "Timed Sleep", deep = "Deep Sleep"
+  timed = "Timed Sleep", deep = "Deep Sleep", scanning = "Passively Scanning"
 }
 STATUS_COLORS = {
   Active = "^green;", Resting = "^yellow;", Asleep = "^cyan;",
-  ["Timed Sleep"] = "^cyan;", ["Deep Sleep"] = "^cyan;",
+  ["Timed Sleep"] = "^cyan;", ["Deep Sleep"] = "^cyan;", ["Passively Scanning"] = "^cyan;",
   Paused = "^orange;", ["Powered Off"] = "^red;"
 }
 
@@ -92,6 +92,7 @@ function init()
   self.shadowTimed = self.timedSleep
   if self.sleepVerify then self.sleepEnabled, self.timedSleep = false, false end
   self.tick = 0
+  self.remoteNodes = {}
   self.state = "active"
   self.statusShown, self.statusCandidate, self.statusSince = "Active", "Active", world.time()
   self.pos = table.concat({math.floor(object.position()[1]),",",math.floor(object.position()[2])})
@@ -226,9 +227,11 @@ function init()
   end)
   message.setHandler("getWorldRemoteInputs", function(_,_)
     getWorldRemoteInputs()
+    remotesTouched()
   end)
   message.setHandler("removeRemoteInput", function(_,_, pos)
     removeRemoteInput(pos)
+    remotesTouched()
   end)
   message.setHandler("getWorldRemoteOutputs", function(_,_)
     getWorldRemoteOutputs()
@@ -294,16 +297,23 @@ end
 --           again on the tick a clock reaches its event
 --   deep    (sleepLevel "high") a tick changed nothing and no clock is running,
 --           so the engine stops calling the chip entirely
+--   scanning a chip that reads Remote Inputs, where asleep or deep would
+--           apply: remote inputs send no wake signal, so instead of sleeping
+--           the chip only looks at the remote inputs it reads, once per rest
+--           interval (once per update delta without one), and evaluates the
+--           circuit only when one of them changed. In timed sleep it looks
+--           at them between clock events
 --   resting a settled chip with a rest interval waits that long before it
 --           responds again; input changes during a rest are queued and
---           handled when it ends, and edits end it at once
--- Main input changes and edits wake a chip from any other state. Chips that
--- read remote inputs never sleep or rest, since remote inputs have no wake
--- signal.
+--           handled when it ends, and edits end it at once (a remote input
+--           change is seen when it ends; one that comes and goes within the
+--           rest is missed)
+-- Main input changes and edits wake a chip from any other state, and so do
+-- remote inputs being placed, renamed or removed.
 function wake(cause)
   if storage.power ~= "on" then return end
   if self.state == "resting" and cause ~= "edit" then return end
-  if self.state == "deep" or self.state == "resting" then
+  if self.state == "deep" or self.state == "resting" or self.state == "scanning" then
     script.setUpdateDelta(self.stepTicks)
   end
   self.state = "active"
@@ -331,7 +341,18 @@ end
 function endRest()
   script.setUpdateDelta(self.stepTicks)
   if #self.inputQueue == 0 then
-    if self.timedSleep then
+    if self.remote and (self.timedSleep or self.sleepEnabled) then
+      -- a remote input that changed during the rest is handled now;
+      -- otherwise the chip goes on watching them
+      if remotesMoved() then
+        self.state = "active"
+        return true
+      end
+      self.state = "scanning"
+      script.setUpdateDelta(self.restTicks)
+      scanLog("started")
+      return false
+    elseif self.timedSleep then
       self.state = "deep"
       script.setUpdateDelta(0)
       return false
@@ -384,6 +405,7 @@ function setPower(power, data, cause)
     -- leaving Power Off, to Power On or to Pause, is a cold start: all
     -- activity wiped, every part back to its start
     coldStart(storage.netlist, self.pins)
+    self.remoteNodes = {}
     reseedChaos()
     local parts = 0
     for _ in pairs(storage.netlist or {}) do parts = parts + 1 end
@@ -481,8 +503,17 @@ function updateChip(dt)
     end
     if endRest() then calcNetlist(self.stepTicks / 60) end
     return
+  elseif state == "scanning" then
+    -- only the remote inputs are looked at, unless one changed
+    if not remotesMoved() then return end
+    self.state = "active"
+    script.setUpdateDelta(self.stepTicks)
+    calcNetlist(self.stepTicks / 60)
+    return
   elseif state == "timed" then
+    if self.remote and remotesMoved() then state = "active" end
     for _, c in ipairs(self.clocks) do
+      if state == "active" then break end
       if clockFires(c, dt) then state = "active" break end
     end
     if state == "timed" then
@@ -683,11 +714,206 @@ function usesRemoteInputs()
   return false
 end
 
+-- REMOTE INPUT LEVELS
+-- Each Remote Input object numbers every change of its level and keeps its
+-- last few changes, in a world property of its own (REMOTE_PROPERTY..pos,
+-- see remoteinput.lua). A chip remembers, for each node it reads, the last
+-- change it has seen, and queues the newer ones, so it catches every change,
+-- even one that came and went during a rest, as main inputs do. Nobody
+-- clears anything: every chip reads at its own pace. World properties do not
+-- care which chunks are loaded. The shared RemoteInputs table is still the
+-- list of nodes (read when nodes are placed, renamed or removed), but a
+-- chip no longer reads it to evaluate.
+--
+-- self.remoteNodes[pos] = {seq = last change seen, level = level the
+-- circuit sees, queue = levels still to apply, used = read this evaluation}
+REMOTE_PROPERTY = "MCE.RIn."
+MAX_QUEUED_REMOTE = 16
+
+function remoteRecord(pos)
+  local record = world.getProperty(REMOTE_PROPERTY..pos)
+  if type(record) == "table" and record.seq then return record end
+end
+
+-- The level the circuit sees for a remote input (logicgates.lua asks through
+-- remoteLevel). A node read for the first time starts at its level now.
+function remoteNodeLevel(pos)
+  local node = self.remoteNodes[pos]
+  if not node then
+    local record = remoteRecord(pos)
+    if record then
+      node = {seq = record.seq, level = record.state or false, queue = {}}
+    else
+      -- a node not loaded since this update: the list's last known level
+      local listed = self.remoteInputs and self.remoteInputs[pos]
+      node = {level = (listed and listed.state) or false, queue = {}}
+    end
+    self.remoteNodes[pos] = node
+  end
+  node.used = true
+  return node.level
+end
+
+-- Looks at every remote input the chip reads and queues the changes it has
+-- not seen. Returns true if any change waits.
+-- Logged (verboseLog) as "remote": node, seen (last change number the chip
+-- had seen), now (the node's number), queued (changes queued); and, when
+-- they apply, lost (changes older than the node keeps, so never seen),
+-- merged (oldest queued changes applied at once to keep the queue short),
+-- restarted (the node was placed again and counts from 1), first (the node
+-- had no record when the chip first read it).
+function pollRemotes()
+  local waiting = false
+  for pos, node in pairs(self.remoteNodes) do
+    local record = remoteRecord(pos)
+    if record and record.seq ~= node.seq then
+      local queued, lost, merged = 0, 0, 0
+      local fresh = node.seq == nil
+      local restarted = not fresh and record.seq < node.seq
+      if not fresh and not restarted then
+        local oldest
+        for _, change in ipairs(record.hist or {}) do
+          if change.s > node.seq then
+            node.queue[#node.queue + 1] = change.l == true
+            queued = queued + 1
+            oldest = oldest or change.s
+          end
+        end
+        if not oldest then
+          -- nothing kept that is newer: take the level it has now
+          node.queue[#node.queue + 1] = record.state == true
+          queued, oldest = 1, record.seq
+        end
+        lost = oldest - node.seq - 1
+      else
+        -- first seen, or a node placed again (its count started over)
+        node.queue[#node.queue + 1] = record.state == true
+        queued = 1
+      end
+      while #node.queue > MAX_QUEUED_REMOTE do
+        node.level = table.remove(node.queue, 1)
+        merged = merged + 1
+      end
+      chipLog("remote", {node = pos, name = record.name, seen = node.seq, now = record.seq, queued = queued,
+        lost = lost > 0 and lost or nil, merged = merged > 0 and merged or nil,
+        restarted = restarted or nil, first = fresh or nil})
+      node.seq = record.seq
+    end
+    if #node.queue > 0 then waiting = true end
+  end
+  return waiting
+end
+
+-- Logs (verboseLog) a chip starting or stopping passive scanning, as "scan":
+-- result "started" with nodes (how many it watches) and every (ticks between
+-- looks), or "woke" with cause.
+function scanLog(result, cause)
+  local nodes = 0
+  for _ in pairs(self.remoteNodes) do nodes = nodes + 1 end
+  chipLog("scan", {result = result, cause = cause, nodes = result == "started" and nodes or nil,
+    every = result == "started" and self.restTicks or nil})
+end
+
+-- At the start of an evaluation: one queued change per remote input, as
+-- main inputs get. Returns true if more changes wait after these.
+function applyRemoteQueue()
+  local more = false
+  for _, node in pairs(self.remoteNodes) do
+    if #node.queue > 0 then node.level = table.remove(node.queue, 1) end
+    if #node.queue > 0 then more = true end
+    node.used = false
+  end
+  return more
+end
+
+-- After an evaluation: nodes the circuit no longer reads are forgotten.
+function pruneRemoteNodes()
+  for pos, node in pairs(self.remoteNodes) do
+    if not node.used and #node.queue == 0 then self.remoteNodes[pos] = nil end
+  end
+end
+
+-- Logs (verboseLog), after the chip's first evaluation since loading and
+-- after every edit, as "remotes": cause ("load" or "edit"), how many remote
+-- inputs it reads, reads (each as "x,y name"), how many have their own
+-- record, and the ones that have none yet (nodes not loaded since this
+-- update, or in chunks not loaded): unrecorded. A node with no record is
+-- read from the shared list until it loads.
+function remoteSummaryLog()
+  if self.remoteSummaryDone then return end
+  self.remoteSummaryDone = true
+  local nodes, records, reads, unrecorded = 0, 0, {}, {}
+  for pos, node in pairs(self.remoteNodes) do
+    nodes = nodes + 1
+    local listed = self.remoteInputs and self.remoteInputs[pos]
+    local entry = pos.." "..tostring(listed and listed.name or "?")
+    reads[#reads + 1] = entry
+    if node.seq then
+      records = records + 1
+    else
+      unrecorded[#unrecorded + 1] = entry
+    end
+  end
+  local cause = self.remoteSummaryCause or "load"
+  self.remoteSummaryCause = nil
+  -- after an edit that removed every remote input, say so
+  if nodes == 0 and cause ~= "edit" then return end
+  table.sort(reads)
+  chipLog("remotes", {cause = cause, nodes = nodes, records = records, reads = table.concat(reads, "; "),
+    unrecorded = #unrecorded > 0 and table.concat(unrecorded, "; ") or nil})
+end
+
+-- PASSIVE SCANNING (see the states above wake)
+-- Whether a remote input the chip reads has changed since it last looked,
+-- or remote inputs were placed, renamed or removed (which can change what a
+-- Multi-Remote matches). The changes found are queued.
+function remotesMoved()
+  local waiting = pollRemotes()
+  if self.state == "scanning" or self.state == "resting" or self.state == "timed" then
+    if self.remoteWake then
+      scanLog("woke", "remote inputs placed, renamed or removed")
+    elseif waiting then
+      scanLog("woke", "remote input changed")
+    end
+  end
+  return self.remoteWake or waiting
+end
+
+-- For verification: the change counts of the remote inputs the chip reads,
+-- and whether any has moved on since.
+function remoteSeqs()
+  local seqs = {}
+  for pos, node in pairs(self.remoteNodes) do seqs[pos] = node.seq or false end
+  return seqs
+end
+
+function remoteSeqsMoved(seqs)
+  for pos, seq in pairs(seqs) do
+    local record = remoteRecord(pos)
+    if record and record.seq ~= seq then return true end
+  end
+  return false
+end
+
+-- Remote inputs were placed, renamed or removed: a chip that reads them
+-- looks again.
+function remotesTouched()
+  if not self.remote then return end
+  self.remoteWake = true
+  wake("remote")
+  if self.sleepVerify then verifyNoteWake({c = "remote"}) end
+end
+
 function saveData(data)
   for key in pairs(data) do
     storage[key] = data[key]
   end
   self.remotesChanged = true
+  self.remoteNodes = {}   -- an edit reads every remote input afresh
+  if data.netlist then
+    -- the remote inputs read are logged again after the edit's evaluation
+    self.remoteSummaryDone, self.remoteSummaryCause = nil, "edit"
+  end
   self.liveSent = nil   -- the editor's copy was replaced: next report is full
   if data.netlist then registerSubCircuitParts(data.netlist) end
   -- edits to a running chip are made under the current behaviour
@@ -743,21 +969,30 @@ end
 
 -- Which state a chip enters after a full evaluation.
 function nextState(timed, plain, changed, real, remote)
-  if remote then return "active" end
+  local state = "active"
   if timed then
-    if real then return "active" end
-    if not changed then return "deep" end
-    -- only clocks changed; deep if none of them is still running
-    return #findClocks() > 0 and "timed" or "deep"
+    if real then
+      state = "active"
+    elseif not changed then
+      state = "deep"
+    else
+      -- only clocks changed; deep if none of them is still running
+      state = #findClocks() > 0 and "timed" or "deep"
+    end
+  elseif plain and not changed then
+    state = "asleep"
   end
-  if plain and not changed then return "asleep" end
-  return "active"
+  -- remote inputs send no wake signal: the chip watches them instead
+  if remote and (state == "deep" or state == "asleep") then state = "scanning" end
+  return state
 end
 
 function calcNetlist(dt)
   self.evaluated = true -- for the status shown in scans
   if self.queueInputs then applyInputQueue() end
-  self.worldRemoteInputs = world.getProperty("RemoteInputs",{})
+  -- remote inputs: catch up on their changes, then one change each
+  pollRemotes()
+  local remoteWaiting = applyRemoteQueue()
   for o = 1,#self.mainOutputs do
     self.mainOutputs[o] = false
   end
@@ -775,9 +1010,13 @@ function calcNetlist(dt)
   end
   self.lastMainOutputs = {table.unpack(self.mainOutputs)}
   local remote = usesRemoteInputs()
+  local previousState = self.state
+  self.remote, self.remoteWake = remote, nil
+  pruneRemoteNodes()
+  remoteSummaryLog()
   -- queued inputs still to apply count as a change, so the chip keeps going
-  if #self.inputQueue > 0 then changed, real = true, true end
-  if self.rest > 0 and not changed and not remote then
+  if #self.inputQueue > 0 or remoteWaiting then changed, real = true, true end
+  if self.rest > 0 and not changed then
     self.state = "resting"
     self.restUntil = world.time() + self.restTicks / 60
     script.setUpdateDelta(self.restTicks)
@@ -788,6 +1027,9 @@ function calcNetlist(dt)
     self.clocks = findClocks()
   elseif self.state == "deep" then
     script.setUpdateDelta(0)
+  elseif self.state == "scanning" then
+    script.setUpdateDelta(self.restTicks)
+    if previousState ~= "scanning" then scanLog("started") end
   end
   -- a ringing latch (see latchRelease) runs the chip every tick, whatever
   -- its update delta and rest interval, until it settles. self.ringing is
@@ -808,11 +1050,14 @@ function calcNetlist(dt)
 
   for pos in pairs(self.ROutsUsed) do
     local remoteOutput = self.remoteOutputs[pos]
-    if remoteOutput.newState ~= remoteOutput.prevState then
-      setRemoteOutput(table.concat({"ROut",pos}),remoteOutput.newState)
-      self.remoteOutputs[pos].prevState = remoteOutput.newState
+    -- (a node removed during this evaluation is skipped)
+    if remoteOutput then
+      if remoteOutput.newState ~= remoteOutput.prevState then
+        setRemoteOutput(table.concat({"ROut",pos}),remoteOutput.newState)
+        remoteOutput.prevState = remoteOutput.newState
+      end
+      remoteOutput.newState = nil
     end
-    remoteOutput.newState = nil
   end
 end
 
@@ -956,6 +1201,10 @@ end
 -- timed sleep, predicts whether a clock fires this tick (if not, advances
 -- the shadow clocks so they can be checked against the real ones).
 function verifyPreTick(dt)
+  if (self.shadow == "scanning" or self.shadow == "timed") and self.shadowRemoteSeen
+    and remoteSeqsMoved(self.shadowRemoteSeen) then
+    verifyNoteWake({c = "remote"})
+  end
   local wakes = self.verifyWakes
   self.verifyWakes = nil
   if wakes and self.shadow ~= "active" then
@@ -1024,6 +1273,7 @@ function verifyTick(changed, real, changes, remote)
     if nextS ~= "active" then
       self.shadow = nextS
       self.shadowSince = self.tick
+      self.shadowRemoteSeen = remote and remoteSeqs() or nil
       if nextS == "timed" then self.shadowClocks = findClocks() end
       verifyLog("sleep", {state = nextS})
     end
