@@ -162,8 +162,10 @@ function initManual(page,previous)
     texts = {
       { text = "^shadow;When placing either a ^#6868c9;Main Input^white; or ^#cc6464;Main Output^white; on the virtual circuit, it corresponds\n"..
                "to one of the Macrochips external nodes, as shown on the diagram above. You can cycle\n"..
-               "through available nodes using the ^green;[+]^white; and ^green;[-]^white; keys or with ^green;(Shift+) Right Mouse Button^white;.\n\nYou can also change the designated node on either of those components after they\n"..
-               "have been placed in the same way whilst in Inspect mode ^green;[N]^white;.\n\n"..
+               "through available nodes using the ^green;[+]^white; and ^green;[-]^white; keys or with ^green;(Shift+) Right Mouse Button^white;.\n\n"..
+               "Once placed, the ^green;Right Mouse Button^white; in Inspect mode ^green;[N]^white; opens a list of the chip's nodes:\n"..
+               "pick a node, or give it a name of up to 5 characters. A name belongs to its node number,\n"..
+               "so every node with that number in this circuit shows it.\n\n"..
                "Additionally, you can change the wire color with ^green;[,]^white; and ^green;[.]^white; keys.",
                pos = {38+w,150+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
     }
@@ -179,8 +181,9 @@ function initManual(page,previous)
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;Connections using ^#6868c9;Remote Input^white; and ^#cc6464;Remote Output^white; components can be established to\n"..
                "specialized Remote Input and Output objects.  You can cycle thru detected Remote\n"..
-               "names using either the ^green;[+]^white; and ^green;[-]^white; keys or via the ^green;(Shift+) Right Mouse Button^white;, and in\n"..
-               "a similar fashion once placed whilst over them in Inspect mode ^green;[N]^white;.\n\n"..
+               "names using either the ^green;[+]^white; and ^green;[-]^white; keys or via the ^green;(Shift+) Right Mouse Button^white;. Once\n"..
+               "placed, the ^green;Right Mouse Button^white; in Inspect mode ^green;[N]^white; lists every Remote node in reach,\n"..
+               "with its Category, position and count: type to search, then Assign.\n\n"..
                "Hold down ^green;Alt^white; to be able to cycle thru detected Category names.\n\n"..
                "Remote Input and Output objects have a randomly generated name, which you can change\n"..
                "by interacting with them. Likewise you can give them a Category name which can include\n"..
@@ -199,8 +202,8 @@ function initManual(page,previous)
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;Connections to multiple Remote Input and Outputs can be made with these components.\n"..
                "They receive or send from any detected Remote node Object which matches the given\n"..
-               "Name and Category, including subcategories. These can be cycled through in the same\n"..
-               "way as with Remote Node components.",
+               "Name and Category, including subcategories. These are chosen in the same way as with\n"..
+               "Remote Node components; once placed, the list shows one row per name.",
                pos = {38+w,150+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
     }
   })

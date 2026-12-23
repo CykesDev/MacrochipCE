@@ -3,7 +3,7 @@ tooltipData = {
       name = "Main Input", type = "Macrochip Node",
       image = "maininput.png",
       nodes = { outputs = {right = "Q"} },
-      desc = "A Main Input corresponds to one of the Input nodes of the Macrochip object itself, as designated."
+      desc = "A Main Input corresponds to one of the Input nodes of the Macrochip object itself, as designated.\n^green;Right-click^white; once placed to pick its node or name it."
     },
   ["and"] = {
       name = "AND", type = "Logic Gate", iec = true, printed = true,
@@ -57,7 +57,7 @@ tooltipData = {
       name = "Main Output", type = "Macrochip Node",
       image = "mainoutput.png",
       nodes = { inputs = {left = "A"} },
-      desc = "A Main Output corresponds to one of the Output nodes of the Macrochip object itself, as designated."
+      desc = "A Main Output corresponds to one of the Output nodes of the Macrochip object itself, as designated.\n^green;Right-click^white; once placed to pick its node or name it."
     },
   ["timer"] = {
       name = "Timer", type = "Advanced Component",
@@ -224,25 +224,25 @@ tooltipData = {
       name = "Remote Input", type = "Remote Macrochip Node",
       image = "remoteinput.png",
       nodes = { outputs = {right = "Q"} },
-      desc = "A Remote Input corresponds to a specified Remote Input object that has been placed in the world."
+      desc = "A Remote Input corresponds to a specified Remote Input object that has been placed in the world.\n^green;Right-click^white; once placed to choose from a list."
     },
   ["multiremoteinput"] = {
       name = "Multi-Remote Input", type = "Remote Macrochip Node",
       image = "multiremoteinput.png",
       nodes = { outputs = {right = "Q"} },
-      desc = "A Multi-Remote Input takes the input of all Remote Input objects of the selected name within range."
+      desc = "A Multi-Remote Input takes the input of all Remote Input objects of the selected name within range.\n^green;Right-click^white; once placed to choose from a list."
     },
   ["remoteoutput"] = {
       name = "Remote Output", type = "Remote Macrochip Node",
       image = "remoteoutput.png",
       nodes = { inputs = {left = "A"} },
-      desc = "A Remote Output corresponds to a specified Remote Output object that has been placed in the world."
+      desc = "A Remote Output corresponds to a specified Remote Output object that has been placed in the world.\n^green;Right-click^white; once placed to choose from a list."
     },
   ["multiremoteoutput"] = {
       name = "Multi-Remote Output", type = "Remote Macrochip Node",
       image = "multiremoteoutput.png",
       nodes = { inputs = {left = "A"} },
-      desc = "A Multi-Remote Output sets the output of all the Remote Output objects of the name specified within range."
+      desc = "A Multi-Remote Output sets the output of all the Remote Output objects of the name specified within range.\n^green;Right-click^white; once placed to choose from a list."
     },
   ["randomizer"] = {
       name = "Randomizer", type = "Illogical Component",
@@ -574,6 +574,16 @@ function menuFrame(name)
   end
 end
 
+-- The Main Input and Output's line is drawn by code on the board (it lights
+-- up with the signal); pictures of them (the component menu, tooltips) get
+-- it unlit from two masks laid over the art at rotation 0, which darken a
+-- band and lighten its middle, as drawIOWire does.
+function mainWireDirective(name)
+  if name ~= "maininput" and name ~= "mainoutput" then return "" end
+  local base = COMPONENT_DIR..name.."wire_"
+  return table.concat({"?blendmult=", base, "mult.png;0;0?blendscreen=", base, "screen.png;0;0"})
+end
+
 -- The style row (default, iec or printed) a part shows in the current icon style.
 function styleVariant(comp)
   local style = self.defaults and (self.defaults.iconstyle or (self.defaults.iec and 1 or 0)) or 0
@@ -763,7 +773,7 @@ function partDiagram(name, size, picture, scale)
 
   local turn = picture and 0 or menuTurn(name)
   local shown = picture and turn or (menuFrame(name) or turn)
-  local image = picture or table.concat({COMPONENT_DIR, comp.file or name, ".png:", variant, ".", shown})
+  local image = picture or table.concat({COMPONENT_DIR, comp.file or name, ".png:", variant, ".", shown, mainWireDirective(name)})
   local frame = root.imageSize(image)
   local ax, ay, aw, ah = table.unpack(comp.area)
   local cx, cy = table.unpack(comp.anchor)
@@ -907,6 +917,9 @@ local function tooltipDiagram(tooltip, name, picture)
   local oy = math.floor(TIP_CONTENT_TOP - b[4])
   tooltip.componentImage.file = d.image
   tooltip.componentImage.size = d.frame
+  -- the whole frame, transparent part included: a trimmed frame would be
+  -- centred on its art alone and land lower than the labels expect
+  tooltip.componentImage.trim = false
   tooltip.componentImage.position = {ox + d.frame[1] / 2, oy + d.frame[2] / 2}
   for i, l in ipairs(d.labels) do
     tooltip["pinLabel"..i] = {type = "label", value = l.text, position = {ox + l.x, oy + l.y},

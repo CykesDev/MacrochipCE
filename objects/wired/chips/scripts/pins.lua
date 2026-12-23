@@ -116,16 +116,9 @@ function partBody(name,ori)
   return bx,by,bw,bh
 end
 
--- The cells a part takes up at a rotation. A part with labelRows {below,
--- above} keeps those rows under and over its art however it is turned, as
--- its labels stay upright.
+-- The cells a part takes up at a rotation.
 function partArea(name,ori)
   local comp = component[name]
-  if comp.labelRows then
-    local bx,by,bw,bh = partBody(name,ori)
-    local below,above = comp.labelRows[1],comp.labelRows[2]
-    return bx,by-below,bw,bh+below+above
-  end
   local ax,ay,aw,ah = comp.area()
   if ori == 1 or ori == 3 then ax,ay,aw,ah = ay,ax,ah,aw end
   return ax,ay,aw,ah

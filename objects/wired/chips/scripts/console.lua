@@ -2,6 +2,7 @@
 require "/scripts/Storm_UI/stormGUI.lua"
 -- Macrochip scripts
 require "/objects/wired/chips/scripts/boardscreen.lua"
+require "/objects/wired/chips/scripts/nodepopup.lua"
 --require "/objects/wired/chips/scripts/menuscreen.lua"
 require "/objects/wired/chips/scripts/manualscreen.lua"
 require "/objects/wired/chips/scripts/components.lua"
@@ -232,10 +233,18 @@ function ejectDatastick(alt, sub, reason, notes)
       pins = self.pins,
       wiring = self.wiring,
       labelData = self.labelData,
+      nodeNames = self.nodeNames,
       updateDelta = self.updateDelta,
       restInterval = self.restInterval
     }
   if sub then
+    -- each Main Input and Output pin keeps its node's name as it is now
+    for kind, set in pairs({input = sub.inputs, output = sub.outputs}) do
+      for _, pin in ipairs(set) do
+        local node = type(pin.key) == "string" and tonumber(pin.key:match("^m(%d+)$"))
+        pin.name = node and nodeName(kind, node) or nil
+      end
+    end
     savedData.subCircuit, savedData.sub = true, sub
     -- the block's layout is worked out once, here, and travels on the stick
     local name = (self.circuitName and self.circuitName ~= "") and self.circuitName or "Unnamed"
@@ -312,6 +321,7 @@ function dismissed()
              pins = self.pins,
              wiring = self.wiring,
              labelData = self.labelData,
+             nodeNames = self.nodeNames,
              pane = self.newSize,
              skin = self.skin,
              hide = self.hide,

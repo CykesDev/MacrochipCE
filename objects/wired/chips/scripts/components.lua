@@ -27,9 +27,8 @@ component = {
                },
         inputPosition = {}, outputPosition = {{4,0}},
         inputName = {}, outputName = {"Q"},
-        area = {-5,-4,9,7}, anchor = {-25,-10},
-        -- the art is body; the rows under and over it hold the labels
-        body = {-5,-2,9,4}, labelRows = {2,1},
+        -- node texts are drawn over the board, so no rows are kept for them
+        area = {-5,-2,9,4}, anchor = {-25,-10},
         iec = true, printed = true, frame = 50, modeFrames = true, ori = {{0,-1},{-1,0},{0,0}}
       },
     ["remoteoutput"] = {
@@ -38,8 +37,7 @@ component = {
                },
         inputPosition = {{-4,0}}, outputPosition = {},
         inputName = {"A"}, outputName = {},
-        area = {-4,-4,9,7}, anchor = {-20,-10},
-        body = {-4,-2,9,4}, labelRows = {2,1},
+        area = {-4,-2,9,4}, anchor = {-20,-10},
         iec = true, printed = true, frame = 50, modeFrames = true, ori = {{0,1},{1,0},{0,0}}
       },
     ["multiremoteinput"] = {
@@ -49,9 +47,8 @@ component = {
                },
         inputPosition = {}, outputPosition = {{4,0}},
         inputName = {}, outputName = {"Q"},
-        area = {-5,-4,9,7}, anchor = {-25,-10},
-        -- the art is body; the rows under and over it hold the labels
-        body = {-5,-2,9,4}, labelRows = {2,1},
+        -- node texts are drawn over the board, so no rows are kept for them
+        area = {-5,-2,9,4}, anchor = {-25,-10},
         iec = true, printed = true, frame = 50, modeFrames = true, ori = {{0,-1},{-1,0},{0,0}}
       },
     ["multiremoteoutput"] = {
@@ -61,8 +58,7 @@ component = {
                },
         inputPosition = {{-4,0}}, outputPosition = {},
         inputName = {"A"}, outputName = {},
-        area = {-4,-4,9,7}, anchor = {-20,-10},
-        body = {-4,-2,9,4}, labelRows = {2,1},
+        area = {-4,-2,9,4}, anchor = {-20,-10},
         iec = true, printed = true, frame = 50, modeFrames = true, ori = {{0,1},{1,0},{0,0}}
       },
     ["not"] = {

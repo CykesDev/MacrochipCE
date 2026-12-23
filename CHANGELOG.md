@@ -5,6 +5,14 @@
 Baseline: Macrochip v4.11 by Storm_UK.
 
 Fixes:
+- A Multi-Remote just placed or assigned showed its name in red (matching
+  nothing) until the editor was reopened; it now counts its matches at once.
+- The Macrowizard's backdrop grows to fit long notes (it held three lines).
+- Tooltips for the Main, Remote and Multi-Remote nodes no longer draw their
+  picture over the description, and the Main Input and Output show their
+  line in tooltips and the component menu.
+- Placed Multi-Remote Outputs cycled names in one direction only, whichever
+  way you clicked.
 - Tooltips for the Switch, Switch Bank, Buttons and the Main, Remote and
   Multi-Remote nodes show the chosen icon style, with their pins named (they
   showed fixed pictures in the default style).
@@ -299,9 +307,26 @@ Interface:
   longer swap between the Switch and the Switch Bank or between the Button
   and the Pulse Button: each has its own place in the component menu.
 - Node numbers, Multi-Remote counts and remote distances turn with their
-  art; remote names and categories stay under and over it, upright, and a
-  turned remote node keeps room for them above and below. The Main Input
-  and Output's glowing line turns with them.
+  art; remote names and categories stay under and over it, upright. The
+  Main Input and Output's glowing line turns with them.
+- Node names and categories are drawn over the board, after every part and
+  wire, so a neighbouring part never covers them; remote nodes no longer
+  keep empty rows for them, and you can place parts as close as you like.
+- Main Inputs and Outputs can be named: a name of up to 5 characters
+  belongs to its node number, so every Main Input on that number shows it,
+  under the node like a remote node's name. Names are kept per circuit,
+  travel on an ejected Datastick as they were at eject (a Sub-Circuit
+  Datastick keeps them on its pins), and do not change other chips.
+- Right-click on a placed Main, Remote or Multi-Remote Input or Output (in
+  Inspect mode) opens a list instead of cycling. Main nodes list the chip's
+  node numbers with their names: pick a number, type a name, then Accept.
+  Remote nodes list every node in reach as `[Category] Name` with its
+  position and how many share the name (a Multi-Remote lists each name
+  once); typing searches the list, then Assign. Cancel changes nothing.
+  Long lists scroll (arrows, dragging the bar, or the Up/Down, Page Up/Down,
+  Home and End keys), and the panel can be dragged by its title. While a
+  node is held, including one picked up with Move, right-click still cycles
+  its number or remote node.
 - The Switch, Button and Pulse Button's input is named E (Enable), as their
   art now shows it: with E wired low the output stays off; unwired or high,
   the switch or button works as before.

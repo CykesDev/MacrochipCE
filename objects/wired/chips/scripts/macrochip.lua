@@ -114,6 +114,7 @@ function init()
         storage.wiring = savedData.wiring or {}
       end
 	  storage.labelData = savedData.labelData or {}
+	  storage.nodeNames = savedData.nodeNames or {}
 	  storage.circuitName = (savedData.circuitName ~= "" and savedData.circuitName) or randomCircuitName()
 	  storage.pane = savedData.pane
 	  storage.updateDelta, storage.restInterval = savedData.updateDelta, savedData.restInterval
@@ -122,6 +123,7 @@ function init()
       storage.skin = savedData.skin or "default"
 	else
 	  storage.netlist, storage.pins, storage.wiring, storage.labelData = {},{},{},{}
+	  storage.nodeNames = {}
 	  storage.hide,storage.camo = false,false
       storage.hide,storage.camo = false,false
       storage.skin = "default"
@@ -558,6 +560,7 @@ function die()
         pins = storage.pins,
         wiring = storage.wiring,
         labelData = storage.labelData,
+        nodeNames = storage.nodeNames,
         circuitName = storage.circuitName,
         pane = storage.pane,
         updateDelta = storage.updateDelta,
@@ -723,6 +726,7 @@ function uploadData(init)
     pins = storage.pins,
     wiring = storage.wiring,
     labelData = storage.labelData,
+    nodeNames = storage.nodeNames or {},
     mainInputs = self.mainInputs,
     circuitName = storage.circuitName,
     hide = storage.hide,

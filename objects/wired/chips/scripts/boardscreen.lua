@@ -495,7 +495,8 @@ function componentMenuImage(i)
   if variant then
     image = image..":"..variant.."."..(item.menuFrame or (item.rtr and "1" or "0"))
   end
-  return image
+  -- the Main Input and Output's line (drawn by code on the board)
+  return image..mainWireDirective(item.name)
 end
 
 -- Swap the menu icons to the current icon style without rebuilding the menu.
@@ -836,6 +837,7 @@ function drawBoard()
 
   drawComponents()
   drawWires()
+  flushNodeTexts()
   drawLabels()
 
   local x,y = math.clamp(mouse.x,4,self.pane.width-7),math.clamp(mouse.y,6,self.pane.height-6)
@@ -901,16 +903,13 @@ function drawBoard()
       end
       -- a remote node with something to connect to shows its signal frame
       local function lit() self.canvas:drawImage(partSheetImage(name,partFrame(name,ori,mirror,true)),imagePos,1) end
-      if name == "maininput" then
-        local text = "^shadow;"..self.main
-        if self.action == "moving" then text = self.moveComponent.data.node end
+      if name == "maininput" or name == "mainoutput" then
+        -- the number it would take (or has, while moved), and that number's name
+        local kind = name == "maininput" and "input" or "output"
+        local node = self.action == "moving" and self.moveComponent.data.node or self.main
+        local shown = kind == "output" and node + #self.mainInputs or node
         drawNodeWire(name,ori,cx,cy,true,self.wireColor)
-        drawNodeTexts(name,ori,cx,cy,{circle = text})
-      elseif name == "mainoutput" then
-        local text = "^shadow;"..(self.main+#self.mainOutputs)
-        if self.action == "moving" then text = self.moveComponent.data.node + #self.mainInputs end
-        drawNodeWire(name,ori,cx,cy,true,self.wireColor)
-        drawNodeTexts(name,ori,cx,cy,{circle = text})
+        drawNodeTexts(name,ori,cx,cy,{circle = "^shadow;"..shown,below = nodeNameText(kind,node)})
       elseif name == "timer" or name == "delay" or name == "countdowntimer" then
         self.interval = validInterval(self.interval, self.updateDelta)
         local interval = self.action == "moving" and self.moveComponent.data.interval or self.interval
@@ -1049,6 +1048,9 @@ function drawBoard()
     self.tooltipFocus = true
   end
 
+  -- no tooltips under the node pop-up
+  if self.nodePopup then self.tooltip = nil end
+
   -- node name (A,Q etc.)
   if self.action == "wiring" or self.action == "laywire" then
     if occupied and occupied.nodeName then
@@ -1077,13 +1079,19 @@ function drawBoard()
       pane.playSound("/sfx/interface/aichatter2.ogg",5,1)
       self.hint.chat = true
     end
+    -- the backdrop grows upwards to fit the lines (it fits three)
     local x,y = 69,14
-    self.canvas:drawRect({x,y+2,x+275,y+35},{0,0,50,150})
+    local _,breaks = self.hint.text:gsub("\n","")
+    local height = math.max(33,(breaks + 1) * 10 + 4)
+    self.canvas:drawRect({x,y+2,x+275,y+2+height},{0,0,50,150})
     local frame = math.floor(math.abs(math.sin(os.clock()*10)*2))
     local image = table.concat({self.dir,"board/macrowiz.png:",frame})
     self.canvas:drawImage(image,{x,y},1)
-    hobo.drawText("^shadow;"..self.hint.text,x+150,y+19,"mid","mid",8,"white")
+    hobo.drawText("^shadow;"..self.hint.text,x+150,y+2+height/2,"mid","mid",8,"white")
   end
+
+  -- the node pop-up, over everything (see nodepopup.lua)
+  drawNodePopup()
 end
 
 -- A part's art for one frame of its sheet, in the current icon style (the
@@ -1093,6 +1101,32 @@ function partSheetImage(name,frame)
   local style = self.defaults.iconstyle or (self.defaults.iec and 1 or 0)
   local variant = (style == 2 and comp.printed and "printed") or (style == 1 and comp.iec and "iec") or "default"
   return table.concat({self.dir,"components/",comp.file or name,".png:",variant,".",frame})
+end
+
+-- NODE NAMES
+-- A Main Input or Output's name belongs to its node number: one name per
+-- number in each circuit (sub-circuits included), so every Main Input on
+-- node 1 shows the same name. Kept in self.nodeNames, keyed "in<n>" and
+-- "out<n>" (string keys, so the table saves as it is), and set in the
+-- node pop-up (see NODE POP-UP).
+NODE_NAME_MAX = 5
+NODE_NAME_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789.,-+:;!?()<>[]=*/#"
+
+function nodeNameKey(kind,node)
+  return (kind == "input" and "in" or "out")..tostring(node)
+end
+
+-- A node number's name, or nil if it has none.
+function nodeName(kind,node,names)
+  names = names or self.nodeNames
+  local name = names and names[nodeNameKey(kind,node)]
+  if type(name) == "string" and name ~= "" then return name end
+end
+
+-- The text under a Main node: its number's name, or nothing.
+function nodeNameText(kind,node)
+  local name = nodeName(kind,node)
+  return name and "^shadow;"..name or nil
 end
 
 -- Where an I/O node's texts go at a rotation (pixels from the part's cell).
@@ -1124,13 +1158,27 @@ end
 
 -- Draws a node's texts: t.circle (on its circle), t.center (across it),
 -- t.above and t.below (category and name), t.dist (the remote's distance).
+-- No rows are kept for the texts, so while the parts are being drawn they
+-- wait in nodeTextQueue and go on after the parts and wires (see
+-- flushNodeTexts): a neighbouring part never covers a name.
+local nodeTextQueue
 function drawNodeTexts(name,ori,cx,cy,t)
+  if nodeTextQueue then
+    nodeTextQueue[#nodeTextQueue + 1] = {name,ori,cx,cy,t}
+    return
+  end
   local s = nodeSpots(name,ori)
   if t.circle then hobo.drawText(t.circle,cx+s.circle[1],cy+s.circle[2],"mid","mid",12,t.circleColor or "white") end
   if t.center then hobo.drawText(t.center,cx+s.center[1],cy+s.center[2],"mid","mid",10,t.centerColor or "red") end
   if t.dist then hobo.drawText(t.dist,cx+s.dist[1],cy+s.dist[2],s.distAlign,"mid",5,"white") end
   if t.above then hobo.drawText(t.above,cx+s.above[1],cy+s.above[2],"mid","mid",t.aboveSize or 6,t.aboveColor or "white") end
   if t.below then hobo.drawText(t.below,cx+s.below[1],cy+s.below[2],"mid","mid",8,t.belowColor or "white") end
+end
+
+function flushNodeTexts()
+  local queue = nodeTextQueue
+  nodeTextQueue = nil
+  for _,q in ipairs(queue or {}) do drawNodeTexts(q[1],q[2],q[3],q[4],q[5]) end
 end
 
 -- The glowing line across a Main Input or Output, turned with its art.
@@ -1153,6 +1201,21 @@ local function drawStateFrame(name,pos,on,directives,imagePos,ori)
   self.canvas:drawImage(partSheetImage(name,partFrame(name,ori,part.mirror,on == true))..directives,imagePos,1)
 end
 
+-- How many remote nodes a Multi-Remote reaches. The chip (or the editor's
+-- preview) works this out as it runs; until it has, it is counted here, so
+-- a node just placed or assigned is not shown as matching nothing.
+local function multiRemoteCount(part,nodes)
+  if part.matches then return #part.matches end
+  local cat = (part.cat and part.cat ~= "") and part.cat or "(All)"
+  local count = 0
+  for _,node in pairs(nodes or {}) do
+    if type(node) == "table" and node.name == part.remoteName and matchCategory(node.cat or "",cat) then
+      count = count + 1
+    end
+  end
+  return count
+end
+
 local _componentDraw = {
   ["maininput"] = function(pos,image,directives,imagePos,cx,cy,ori)
     local part = self.netlist[pos]
@@ -1161,7 +1224,7 @@ local _componentDraw = {
     if part.node > #self.mainInputs then
       drawNodeTexts("maininput",ori,cx,cy,{center = "^shadow;INVALID"})
     else
-      drawNodeTexts("maininput",ori,cx,cy,{circle = "^shadow;"..part.node})
+      drawNodeTexts("maininput",ori,cx,cy,{circle = "^shadow;"..part.node,below = nodeNameText("input",part.node)})
     end
   end,
 
@@ -1172,7 +1235,8 @@ local _componentDraw = {
     if part.node > #self.mainOutputs then
       drawNodeTexts("mainoutput",ori,cx,cy,{center = "^shadow;INVALID"})
     else
-      drawNodeTexts("mainoutput",ori,cx,cy,{circle = part.node + #self.mainInputs})
+      drawNodeTexts("mainoutput",ori,cx,cy,{circle = "^shadow;"..(part.node + #self.mainInputs),
+        below = nodeNameText("output",part.node)})
     end
   end,
 
@@ -1213,8 +1277,8 @@ local _componentDraw = {
       drawNodeTexts("multiremoteinput",ori,cx,cy,{circle = "^shadow;x0",above = "^shadow;= (All)",aboveSize = 8,
         aboveColor = {104,104,201},below = "^shadow;Invalid",belowColor = "red"})
     else
-      local xFound,state = 0,false
-      if part.matches then xFound,state = #part.matches,part.outputLevel[1] end
+      local xFound = multiRemoteCount(part,self.remoteInputs)
+      local state = part.matches and part.outputLevel[1] or false
       drawStateFrame("multiremoteinput",pos,state,directives,imagePos,ori)
       drawNodeTexts("multiremoteinput",ori,cx,cy,{circle = "^shadow;x"..xFound,
         above = "^shadow;= "..(part.cat ~= "" and part.cat or "(All)"),
@@ -1229,7 +1293,7 @@ local _componentDraw = {
       drawNodeTexts("multiremoteoutput",ori,cx,cy,{circle = "^shadow;x0",above = "^shadow;= (All)",
         below = "^shadow;Invalid",belowColor = "red"})
     else
-      local xFound = part.matches and #part.matches or 0
+      local xFound = multiRemoteCount(part,self.remoteOutputs)
       drawStateFrame("multiremoteoutput",pos,part.inputLevel[1],directives,imagePos,ori)
       drawNodeTexts("multiremoteoutput",ori,cx,cy,{circle = "^shadow;x"..xFound,
         above = "^shadow;= "..(part.cat ~= "" and part.cat or "(All)"),
@@ -1355,7 +1419,8 @@ local _componentDraw = {
 }
 
 function drawComponents()
-  -- draw components
+  -- draw components (their node texts wait for flushNodeTexts)
+  nodeTextQueue = {}
   local x,y = math.clamp(mouse.x,4,self.pane.width-7),math.clamp(mouse.y,6,self.pane.height-6)
   local board_x,board_y = math.floor((x+self.offset.x)*0.2),math.floor((y+self.offset.y)*0.2)
   local cx,cy = board_x*5-self.offset.x,board_y*5-self.offset.y
@@ -1423,6 +1488,11 @@ end
 
 function keyboardEvent.board(key,shift,caps,alt)
   if not self.boardLoaded then return end
+  -- the node pop-up takes every key while it is open
+  if self.nodePopup then
+    nodePopupKey(key)
+    return
+  end
 
   if SUI.editTextfield then
     if (key == "left" or key == "right") then
@@ -1676,6 +1746,13 @@ function mouse.clickEvent.board(position,button,buttonDown)
   local shift = keyboard.keyState[114] or keyboard.keyState[115]
   local alt = keyboard.keyState[118] or keyboard.keyState[119]
   --sb.logInfo("Alt = "..tostring(alt))
+
+  -- the node pop-up takes every click while it is open
+  if self.nodePopup then
+    if button == 0 and buttonDown == true then nodePopupClick()
+    elseif button == 0 then nodePopupRelease() end
+    return
+  end
 
   -- left mouse button
   if button == 0 and buttonDown == true then
@@ -1931,6 +2008,10 @@ function mouse.clickEvent.board(position,button,buttonDown)
       local occupied = boardOccupied(board_x,board_y)
       if occupied and occupied.nodeType then deleteComponent(board_x,board_y) end
       return
+    elseif self.action == "moving" and NODE_POPUP_PARTS[self.moveComponent.data.name] then
+      -- a node in hand cycles its number or remote node, as when placing
+      inspectComponent({byName = self.moveComponent.data.name,pos = self.moveComponent.pos},shift,alt)
+      return
     elseif self.action == "moving" or self.action == "movingnode" or self.action == "movinglabel" then
       action("move")
       return
@@ -1938,7 +2019,11 @@ function mouse.clickEvent.board(position,button,buttonDown)
       local x,y = math.clamp(mouse.x,4,self.pane.width-7),math.clamp(mouse.y,6,self.pane.height-6)
       local board_x,board_y = math.floor((x+self.offset.x)*0.2),math.floor((y+self.offset.y)*0.2)
       local occupied = boardOccupied(board_x,board_y)
-      if occupied then inspectComponent(occupied,shift,alt) end
+      if occupied and NODE_POPUP_PARTS[occupied.byName] then
+        openNodePopup(occupied.pos)
+      elseif occupied then
+        inspectComponent(occupied,shift,alt)
+      end
     end
 
   -- right mouse button released
@@ -2225,7 +2310,7 @@ function inspectComponent(occupied,change,alt)
         local name,cat = self.remoteOutputsList[start].name,self.netlist[occupied.pos].cat
         --sb.logInfo("Running check")
         repeat
-          self.remoteOut = math.wrap(self.remoteOut+(shift and -1 or 1),1,#self.remoteOutputsList)
+          self.remoteOut = math.wrap(self.remoteOut+(change and -1 or 1),1,#self.remoteOutputsList)
           newName = self.remoteOutputsList[self.remoteOut].name
           newCat = self.remoteOutputsList[self.remoteOut].cat
           --sb.logInfo(self.remoteOut.."  checking %s, %s fits ~=%s, ==%s",newName,newCat,name,cat)
