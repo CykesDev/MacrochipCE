@@ -477,10 +477,10 @@ function writeChip(save, quiet)
   -- the same text a programmed chip item gets when it is picked up
   local desc = "A ^darkcyan;programmed^white; "..(chipKind or "Macrochip").."."
     ..circuitDetails(save.circuitName, nil, save.updateDelta, save.restInterval)
-  self.item.parameters = {
+  self.item.parameters = nodeTooltip({
     shortdescription = shortDesc, description = desc,
     savedData = save
-  }
+  }, save)
   saveSlot(SLOT_CHIP)
   if not quiet then
     widget.playSound("/sfx/interface/nav_computer_on.ogg", 0, 1)

@@ -2,6 +2,7 @@
   { "op": "add", "path": "/statusControllerSettings/primaryScriptSources/-", "value": "/scripts/modDefaults.lua" },
 
   { "op": "add", "path": "/defaultBlueprints/tier1/-", "value": { "item" : "macrochipworkstation" }},
+  { "op": "add", "path": "/defaultBlueprints/tier1/-", "value": { "item" : "mcepilecassembly" }},
   { "op": "add", "path": "/defaultBlueprints/tier1/-", "value": { "item" : "macrochip" }},
   { "op": "add", "path": "/defaultBlueprints/tier1/-", "value": { "item" : "megamacrochip" }},
   { "op": "add", "path": "/defaultBlueprints/tier1/-", "value": { "item" : "minimacrochip" }},

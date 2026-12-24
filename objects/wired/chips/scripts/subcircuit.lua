@@ -12,8 +12,11 @@
 --                       control still obeys its input (unwired: a constant;
 --                       wired: input AND its frozen state)
 --   lights, displays    ignored
---   main inputs/outputs the block's pins, numbered by node; remote inputs
---   and remote outputs  and outputs become ordinary pins numbered after them
+--   main inputs/outputs the block's pins, numbered by node
+--   remote nodes        disqualify it: a circuit with Remote or Multi-Remote
+--                       Inputs or Outputs always ejects as a Circuit
+--                       Datastick, since remote nodes could give a block more
+--                       pins than it can hold
 -- Anything else (memory, flip-flops, latches, timers, edge detectors,
 -- counters, shift registers, the randomizer) or any loop disqualifies it.
 
@@ -64,7 +67,9 @@ function analyzeSubCircuit(netlist, pins, remoteInputs, remoteOutputs)
   local buffered, frozen = 0, 0
   for pos, part in pairs(netlist) do
     local name = part.name
-    if INPUTS[name] or OUTPUTS[name] then
+    if (INPUTS[name] or OUTPUTS[name]) and name ~= "maininput" and name ~= "mainoutput" then
+      return nil, "Has Remote nodes; it stays a full circuit."
+    elseif INPUTS[name] or OUTPUTS[name] then
       local key, label, remote
       if name == "maininput" or name == "mainoutput" then
         key, label = "m"..tostring(part.node), part.node

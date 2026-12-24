@@ -584,7 +584,7 @@ function die()
     if object.inputNodeCount() <= 1 then shortdesc = "Prog. Remote Macrochip" end
     if object.inputNodeCount() == 2 then shortdesc = "Prog. Minimacrochip" end
     if object.inputNodeCount() == 12 then shortdesc = "Prog. Megamacrochip" end
-    world.spawnItem(objName,object.position(),1,{
+    world.spawnItem(objName,object.position(),1,nodeTooltip({
       shortdescription = shortdesc, description = desc,
       savedData = {
         netlist = storage.netlist,
@@ -598,7 +598,7 @@ function die()
         restInterval = storage.restInterval,
         power = storage.power == "off" and "off" or nil
       }
-    })
+    }, storage))
   else
     world.spawnItem(objName,object.position(),1)
   end
@@ -926,6 +926,7 @@ function saveData(data)
     normalizeTiming(storage.netlist, storage.updateDelta)
     setMacrochipAnim()
   end
+  if data.nodeNames or data.netlist then setDescription() end
   if data.netlist or data.skin then
     setMacrochipAnim()
   end
@@ -1137,6 +1138,8 @@ function setDescription()
     if programmed then
       local status = self.statusShown and (STATUS_COLORS[self.statusShown] or "")..self.statusShown.."^white;" or "^red;ERROR: Status not found!^white;"
       details = circuitDetails(storage.circuitName, status, storage.updateDelta, storage.restInterval)
+        ..nodeNamesText(storage)
+        ..remoteNodesText(storage.netlist, world.getProperty("RemoteInputs", {}), world.getProperty("RemoteOutputs", {}))
     else
       -- a blank chip still has a name, but no circuit to show it for
       details = circuitDetails(nil, "^gray;No Circuitry^white;", storage.updateDelta, storage.restInterval)

@@ -291,7 +291,9 @@ function acceptNodePopup()
     if p.multi then
       part.remoteName, part.cat, part.matches = row.name, row.cat, nil
     else
-      part.remotePos, part.cat = row.pos, row.cat
+      -- (targetName: the node's name, shown where the node is not in reach,
+      -- as in the Pilec on another world)
+      part.remotePos, part.cat, part.targetName = row.pos, row.cat, row.name
     end
     saveData()
   end

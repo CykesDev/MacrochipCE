@@ -353,6 +353,35 @@ Interface:
   under the node like a remote node's name. Names are kept per circuit,
   travel on an ejected Datastick as they were at eject (a Sub-Circuit
   Datastick keeps them on its pins), and do not change other chips.
+- Named Main Inputs and Outputs show on items and scans. A Circuit or
+  Sub-Circuit Datastick or a programmed Macrochip item (picked up, or
+  written at the Workstation) with named nodes uses a wider tooltip, listing
+  them in a side panel one per line, inputs first; one with none keeps the
+  usual tooltip. Scans of placed chips list them inline under "Named
+  nodes", inputs and outputs numbered separately. Items keep the names they
+  had when they were made; scans follow the editor.
+- New station: the MCE Pilec Assembly (Pin-Insertion and Laser-Etching
+  Cell), crafted at the same table as the Workstation, for the same
+  materials, and known from the start. Mount a Circuit or Sub-Circuit
+  Datastick to work on its nodes. Circuit Nodes lists what the circuit has:
+  its Main Input and Output numbers, then its Remote and Multi-Remote
+  components (a sub-circuit lists its pins). Choose a Main node or pin and
+  Rename it (up to 5 characters, Enter to etch) or Unset its name. Remote
+  Nodes lists the Remote nodes placed in this world: choose a Remote or
+  Multi-Remote component, highlight a node, and Transmit to assign it, or
+  Unlink to clear it. A Remote aimed at a node that is not in this world
+  shows in orange, with a warning in the info strip. Every change is etched
+  onto the stick at once; Reset puts it back as it was when mounted, and
+  Erase clears every name and assignment. It never changes a truth table;
+  block size and pin positions come later, and the circuit's own name is
+  the Datastick Labeler's. Remote parts now remember their node's name, so
+  it can be shown where the node is out of reach.
+- A circuit with Remote or Multi-Remote Inputs or Outputs is never made a
+  sub-circuit: E ejects it as a Circuit Datastick, which says why.
+  (Previously its remote nodes became extra pins on the block.)
+- Scans of a programmed chip list its Remote and Multi-Remote nodes under
+  "Remote nodes", by `[Category] Name`; a Remote aimed where no node stands
+  shows as missing. Items and Datasticks leave them out.
 - Right-click on a placed Main, Remote or Multi-Remote Input or Output (in
   Inspect mode) opens a list instead of cycling. Main nodes list the chip's
   node numbers with their names: pick a number, type a name, then Accept.

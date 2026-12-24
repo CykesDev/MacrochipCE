@@ -1,0 +1,47 @@
+{
+  "objectName" : "mcepilecassembly",
+  "colonyTags" : ["crafting","wire"],
+  "printable" : false,
+  "rarity" : "Legendary",
+  "description" : "A Pin-Insertion and Laser-Etching Cell. Mount a Datastick to name its nodes.",
+  "shortdescription" : "^orange;MCE Pilec Assembly^white;",
+  "race" : "generic",
+  "category" : "Virtual Circuit Manager",
+  "price" : 1250,
+
+  "floranDescription" : "Pin-Inssertion and Lasser-Etching Cell. Namess the nodess on a Datasstick.",
+  "glitchDescription" : "Precise. A Pin-Insertion and Laser-Etching Cell for naming the nodes on a Datastick.",
+
+  // placeholder art: the Macrochip CE Workstation's, until the Pilec Assembly has its own
+  "inventoryIcon" : "mcepilecassemblyicon.png",
+
+  "orientations" : [
+    {
+      "imageLayers" : [ { "image" : "/objects/crafting/mcepilecassembly/mcepilecassembly.png:left.<frame>", "fullbright" : true },
+                        { "image" : "/objects/crafting/mcepilecassembly/mcepilecassemblylit.png:left" } ],
+      "imagePosition" : [-16, 0],
+      "direction" : "left",
+      "frames" : 10,
+      "animationCycle" : 1,
+      "spaceScan" : 0.1,
+      "anchors" : [ "bottom" ]
+    },
+
+    {
+      "imageLayers" : [ { "image" : "/objects/crafting/mcepilecassembly/mcepilecassembly.png:right.<frame>", "fullbright" : true },
+                        { "image" : "/objects/crafting/mcepilecassembly/mcepilecassemblylit.png:right" } ],
+      "imagePosition" : [-16, 0],
+      "direction" : "right",
+      "frames" : 10,
+      "animationCycle" : 1,
+      "spaceScan" : 0.1,
+      "anchors" : [ "bottom" ]
+    }
+  ],
+
+  "interactAction" : "ScriptPane",
+  "interactData" : "/objects/crafting/mcepilecassembly/gui/mcepilecassemblygui.config",
+  "scripts" : [ "/objects/crafting/mcepilecassembly/mcepilecassembly.lua" ],
+
+  "retainObjectParametersInItem" : true
+}

@@ -9,6 +9,8 @@
 -- Update deltas are stored as the engine's value (ticks per evaluation) and
 -- shown to players as ticks waited between evaluations (one less): 1 is shown
 -- as 0 ticks, or "Instant".
+require "/scripts/Storm_UI/hobo.lua"
+
 UPDATE_DELTAS = {1, 2, 3, 4, 5, 6, 11, 16, 21, 31, 46, 61}
 REST_INTERVALS = {0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 5}
 
@@ -195,23 +197,221 @@ function copyData(value)
   return copy
 end
 
+-- The named Main Input and Output nodes of saved circuit data, as a block for
+-- descriptions (Datasticks, programmed chips, scans), or "" when none is
+-- named. A full circuit keeps its names in nodeNames ("in<n>", "out<n>", see
+-- NODE NAMES in boardscreen.lua); a sub-circuit on its pins. Inputs and
+-- outputs are numbered separately, by their own node or pin numbers:
+--
+--   Named nodes:
+--   In: 1 Clk, 3 Reset
+--   Out: 2 Lamp
+function nodeNamesText(data)
+  if type(data) ~= "table" then return "" end
+  local lists = {input = {}, output = {}}
+  local function add(kind, number, name)
+    if type(name) == "string" and name ~= "" then
+      local list = lists[kind]
+      list[#list + 1] = {n = tonumber(number) or 0, text = tostring(number).." "..name:gsub("%^", "")}
+    end
+  end
+  if data.subCircuit == true and type(data.sub) == "table" then
+    for _, pin in ipairs(data.sub.inputs or {}) do add("input", pin.label, pin.name) end
+    for _, pin in ipairs(data.sub.outputs or {}) do add("output", pin.label, pin.name) end
+  else
+    for key, name in pairs(data.nodeNames or {}) do
+      local kind, number = tostring(key):match("^(%a+)(%d+)$")
+      if kind == "in" then add("input", number, name) elseif kind == "out" then add("output", number, name) end
+    end
+  end
+  local lines = {}
+  for _, kind in ipairs({"input", "output"}) do
+    local list = lists[kind]
+    if #list > 0 then
+      table.sort(list, function(a, b) return a.n < b.n end)
+      local texts = {}
+      for i, entry in ipairs(list) do texts[i] = entry.text end
+      lines[#lines + 1] = (kind == "input" and "^#6868c9;In:^white; " or "^#cc6464;Out:^white; ")
+        ..table.concat(texts, ", ")
+    end
+  end
+  if #lines == 0 then return "" end
+  return "\n\nNamed nodes:\n"..table.concat(lines, "\n")
+end
+
+-- A placed chip's Remote and Multi-Remote nodes, for scans only (items and
+-- Datasticks leave them out):
+--
+--   Remote nodes:
+--   In: [Base] Door, [(All)] Lamp (multi)
+--   Out: [Sec] Alarm
+--
+-- remoteInputs and remoteOutputs are the world's RemoteInputs and
+-- RemoteOutputs properties, for the names of nodes aimed at by position.
+-- Each target is listed once.
+function remoteNodesText(netlist, remoteInputs, remoteOutputs)
+  if type(netlist) ~= "table" then return "" end
+  local lists, seen = {input = {}, output = {}}, {}
+  for _, part in pairs(netlist) do
+    local name = type(part) == "table" and part.name
+    local kind = (name == "remoteinput" or name == "multiremoteinput") and "input"
+      or (name == "remoteoutput" or name == "multiremoteoutput") and "output"
+    if kind then
+      local text
+      local function clean(s) return (tostring(s):gsub("%^", "")) end
+      if name:find("^multi") then
+        if part.remoteName then
+          local cat = (part.cat and part.cat ~= "") and part.cat or "(All)"
+          text = "["..clean(cat).."] "..clean(part.remoteName).." (multi)"
+        end
+      elseif part.remotePos then
+        local nodes = (kind == "input" and remoteInputs or remoteOutputs) or {}
+        local node = nodes[part.remotePos]
+        if type(node) == "table" and node.name then
+          local cat = (node.cat and node.cat ~= "") and node.cat or "(All)"
+          text = "["..clean(cat).."] "..clean(node.name)
+        else
+          text = "^gray;(missing) "..clean(part.remotePos).."^white;"
+        end
+      end
+      if text then
+        if not seen[kind..text] then
+          seen[kind..text] = true
+          local list = lists[kind]
+          list[#list + 1] = text
+        end
+      end
+    end
+  end
+  local lines = {}
+  for _, kind in ipairs({"input", "output"}) do
+    local list = lists[kind]
+    if #list > 0 then
+      table.sort(list)
+      lines[#lines + 1] = (kind == "input" and "^#6868c9;In:^white; " or "^#cc6464;Out:^white; ")
+        ..table.concat(list, ", ")
+    end
+  end
+  if #lines == 0 then return "" end
+  return "\n\nRemote nodes:\n"..table.concat(lines, "\n")
+end
+
 -- The Datastick that carries saved circuit data: its item name and its
 -- parameters. Used by the editor's eject and the workstation's Download.
 function datastickItem(savedData)
   local data = storableData(savedData)
+  local parameters = {savedData = data}
   if isSubCircuit(data) then
     local ins, outs = #data.sub.inputs, #data.sub.outputs
     local name = (data.circuitName and data.circuitName ~= "")
-      and "^darkcyan;"..data.circuitName.."^white;" or "^gray;Unnamed^white;"
-    return "scdatastick", {savedData = data,
-      description = "A read-only Datastick holding a Macrochip sub-circuit with "
-        ..ins..(ins == 1 and " input" or " inputs").." and "
-        ..outs..(outs == 1 and " output." or " outputs.")
-        .."\n\nStored Data Identification:\n"..name}
+      and "^darkcyan;"..fitCircuitName(data.circuitName).."^white;" or "^gray;Unnamed^white;"
+    parameters.description = "A read-only Datastick holding a Macrochip sub-circuit with "
+      ..ins..(ins == 1 and " input" or " inputs").." and "
+      ..outs..(outs == 1 and " output." or " outputs.")
+      .."\n\nStored Data Identification:\n"..name
+  else
+    parameters.description = "A read-only Datastick designed to hold digital logic data for a Macrochip."
+      ..circuitDetails(data.circuitName, nil, data.updateDelta, data.restInterval)
   end
-  return "vcdatastick", {savedData = data,
-    description = "A read-only Datastick designed to hold digital logic data for a Macrochip."
-      ..circuitDetails(data.circuitName, nil, data.updateDelta, data.restInterval)}
+  nodeTooltip(parameters, data)
+  return isSubCircuit(data) and "scdatastick" or "vcdatastick", parameters
+end
+
+-- Sets an item's tooltip from its circuit's named nodes: with any, the
+-- tooltip with the side panel (macrochipnodes.tooltip) listing them one per
+-- line; with none, the plain one. Both are set every time, so an item whose
+-- names were cleared goes back to plain. Used for Datasticks and programmed
+-- Macrochip items; scans list names inline (nodeNamesText).
+function nodeTooltip(parameters, data)
+  local iNodes = inputNodeNamesLines(data)
+  local oNodes = outputNodeNamesLines(data)
+  parameters.tooltipKind = (iNodes ~= "" or oNodes ~= "") and "macrochipnodes" or "macrochip"
+  parameters.tooltipFields = {inputNodesLabel = iNodes, outputNodesLabel = oNodes}
+  return parameters
+end
+
+-- The named Main Inputs (or a sub-circuit's named pins), one
+-- per line, inputs only, for the node tooltip's side panel:
+--
+--   Named nodes
+--   In 1  Clk
+--   In 2  Reset
+--
+-- Empty when nothing is named. Outputs are numbered on their own, as in
+-- the editor.
+function inputNodeNamesLines(data)
+  if type(data) ~= "table" then return "" end
+  local lists = {input = {}, output = {}}
+  local function add(kind, number, name)
+    if type(name) == "string" and name ~= "" then
+      local list = lists[kind]
+      list[#list + 1] = {n = tonumber(number) or 0, number = tostring(number), name = (name:gsub("%^", ""))}
+    end
+  end
+  if data.subCircuit == true and type(data.sub) == "table" then
+    for _, pin in ipairs(data.sub.inputs or {}) do add("input", pin.label, pin.name) end
+    for _, pin in ipairs(data.sub.outputs or {}) do add("output", pin.label, pin.name) end
+  else
+    for key, name in pairs(data.nodeNames or {}) do
+      local kind, number = tostring(key):match("^(%a+)(%d+)$")
+      if kind == "in" then add("input", number, name) elseif kind == "out" then add("output", number, name) end
+    end
+  end
+  local lines = {}
+  for _, kind in ipairs({"input", "output"}) do
+    local list = lists[kind]
+    table.sort(list, function(a, b) return a.n < b.n end)
+    for _, entry in ipairs(list) do
+      if kind == "input" then
+        lines[#lines + 1] = "^#6868c9;I"
+          ..entry.number..":^white; "..entry.name
+      end
+    end
+  end
+  if #lines == 0 then return "" end
+  return "Inputs\n\n"..table.concat(lines, "\n")
+end
+
+-- The named Main Outputs (or a sub-circuit's named pins), one
+-- per line, outputs only, for the node tooltip's side panel:
+--
+--   Named nodes
+--   O1  C-out
+--   O2  Lamp
+--
+-- Empty when nothing is named. Outputs are numbered on their own, as in
+-- the editor.
+function outputNodeNamesLines(data)
+  if type(data) ~= "table" then return "" end
+  local lists = {input = {}, output = {}}
+  local function add(kind, number, name)
+    if type(name) == "string" and name ~= "" then
+      local list = lists[kind]
+      list[#list + 1] = {n = tonumber(number) or 0, number = tostring(number), name = (name:gsub("%^", ""))}
+    end
+  end
+  if data.subCircuit == true and type(data.sub) == "table" then
+    for _, pin in ipairs(data.sub.inputs or {}) do add("input", pin.label, pin.name) end
+    for _, pin in ipairs(data.sub.outputs or {}) do add("output", pin.label, pin.name) end
+  else
+    for key, name in pairs(data.nodeNames or {}) do
+      local kind, number = tostring(key):match("^(%a+)(%d+)$")
+      if kind == "in" then add("input", number, name) elseif kind == "out" then add("output", number, name) end
+    end
+  end
+  local lines = {}
+  for _, kind in ipairs({"input", "output"}) do
+    local list = lists[kind]
+    table.sort(list, function(a, b) return a.n < b.n end)
+    for _, entry in ipairs(list) do
+      if kind == "output" then
+        lines[#lines + 1] = ("^#cc6464;O")
+          ..entry.number..":^white; "..entry.name
+      end
+    end
+  end
+  if #lines == 0 then return "" end
+  return "Outputs\n\n"..table.concat(lines, "\n")
 end
 
 -- The details every chip (scans and items) and Datastick description shares,
@@ -226,8 +426,20 @@ end
 -- Every circuit has a name (see randomCircuitName), so an empty or missing
 -- name means there is no circuit. status is the scan status, colour codes
 -- included; items have none, so leave it nil.
+-- A circuit name cut to one line of the item tooltips (the narrower node
+-- tooltip's 118 pixels), ending in "..." when cut, so absurdly long names
+-- stay on one line. Widths are Storm UI's estimate of the game font.
+CIRCUIT_NAME_WIDTH = 118
+function fitCircuitName(name, width)
+  width = width or CIRCUIT_NAME_WIDTH
+  name = tostring(name or ""):gsub("%^", "")
+  if hobo.getLength(name, 8) <= width then return name end
+  while #name > 0 and hobo.getLength(name.."...", 8) > width do name = name:sub(1, -2) end
+  return name.."..."
+end
+
 function circuitDetails(circuitName, status, updateDelta, restInterval)
-  local name = (circuitName and circuitName ~= "") and "^darkcyan;"..circuitName.."^white;"
+  local name = (circuitName and circuitName ~= "") and "^darkcyan;"..fitCircuitName(circuitName).."^white;"
     or "^gray;No Data Written^white;"
   local statusLine = status and "\n\nStatus: "..status or "\n"
   return "\n\nStored Data Identification:\n"..name..statusLine
