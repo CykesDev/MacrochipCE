@@ -650,10 +650,14 @@ function scanSubCircuits()
     -- blank sticks (spawned, never written) and damaged data are skipped
     if validSubCircuit(sub) then
       local name = (data.circuitName and data.circuitName ~= "") and data.circuitName or "Unnamed"
+      -- (an edited layout or orientation makes a different entry)
+      local shape, orient = data.shape, subOrient(data.orient)
       local key = name.."|"..#sub.inputs.."|"..#sub.outputs.."|"..sub.rows
+        ..((type(shape) == "table" and shape.v == 2) and "|"..subTypeName(shape) or "")
+        .."|"..orient.rot..(orient.mirror and "m" or "")
       if not seen[key] then
         seen[key] = true
-        list[#list + 1] = {key = key, name = name, sub = sub, shape = data.shape, savedData = data}
+        list[#list + 1] = {key = key, name = name, sub = sub, shape = shape, orient = orient, savedData = data}
       end
     end
   end

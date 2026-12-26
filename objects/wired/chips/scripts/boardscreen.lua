@@ -1110,7 +1110,9 @@ end
 -- "out<n>" (string keys, so the table saves as it is), and set in the
 -- node pop-up (see NODE POP-UP).
 NODE_NAME_MAX = 5
-NODE_NAME_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789.,-+:;!?()<>[]=*/#"
+-- (every printable character but ^, which starts a colour code; the
+-- editor's keyboard map types fewer)
+NODE_NAME_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789.,-+:;!?()<>[]=*/#'\"`~_&%$\\|{}@"
 
 function nodeNameKey(kind,node)
   return (kind == "input" and "in" or "out")..tostring(node)
@@ -2669,9 +2671,16 @@ function boardOccupied(x,y,w,h,exclude)
       end
       if self.pins[xy] then
         local pin = self.pins[xy]
+        local nodeName = pin.node == "input" and component[name].inputName[pin.num] or component[name].outputName[pin.num]
+        -- a sub-circuit's pins show the names etched in the Pilec
+        if type(comp.sub) == "table" then
+          local list = pin.node == "input" and comp.sub.inputs or comp.sub.outputs
+          local named = type(list) == "table" and list[pin.num] and list[pin.num].name
+          if type(named) == "string" and named ~= "" then nodeName = named end
+        end
         return { byName = name, pos = pos, info = info, ori = ori,
                  nodeType = pin.node, node = pin.num, nodePos = xy,
-                 nodeName = pin.node == "input" and component[name].inputName[pin.num] or component[name].outputName[pin.num],
+                 nodeName = nodeName,
                  nodeOffset = pin.node == "input" and component[name].inputPosition[pin.num] or component[name].outputPosition[pin.num] }
       end
       return { byName = name, pos = pos, info = info, ori = self.netlist[pos].ori }
@@ -3046,7 +3055,9 @@ function subCircuitMenuClick()
       self.selectedSub = entry
       local shape = subEntryShape(entry)
       self.selectedComponent = registerSubCircuitType(shape)
-      self.ori, self.mirror = 0, false
+      -- held as the stick's orientation says (set in the MCE Pilec Assembly)
+      local orient = subOrient(entry.orient)
+      self.ori, self.mirror = orient.rot, orient.mirror
       action("component")
       pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
       editorLog("subcircuit", {result = "selected", name = entry.name, inputs = #entry.sub.inputs, outputs = #entry.sub.outputs,

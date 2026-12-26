@@ -249,16 +249,16 @@ end
 -- STORED CIRCUITS
 
 -- The circuit table's detail columns for one row: update delta and rest
--- interval (or, for a sub-circuit, its inputs and outputs) and the circuit
--- type. savedData is nil for an empty slot, which leaves them blank.
+-- interval (or, for a sub-circuit, its block's dimensions and orientation)
+-- and the circuit type. savedData is nil for an empty slot, which leaves them blank.
 CIRCUIT_TYPE_ICON = "/objects/crafting/macrochipworkstation/gui/circuittypes.png"
 function setRowDetails(listItem, savedData)
   local row = string.format("%s.%s.", self.circuitList, listItem)
   local deltaText, restText, typeIcon = "", "", ""
   if savedData then
     if isSubCircuit(savedData) and type(savedData.sub) == "table" then
-      deltaText = "^cyan;"..#(savedData.sub.inputs or {}).." in^white;"
-      restText = "^cyan;"..#(savedData.sub.outputs or {}).." out^white;"
+      deltaText = "^cyan;"..subDimensionsText(savedData.shape, savedData.orient).."^white;"
+      restText = "^cyan;"..subOrientText(savedData.orient, true).."^white;"
     else
       deltaText, restText = timingValues(savedData.updateDelta, savedData.restInterval)
     end

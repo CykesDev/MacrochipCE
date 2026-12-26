@@ -185,7 +185,7 @@ end
 function storableData(savedData)
   if isSubCircuit(savedData) then
     return {circuitName = savedData.circuitName, subCircuit = true,
-      sub = copyData(savedData.sub), shape = copyData(savedData.shape)}
+      sub = copyData(savedData.sub), shape = copyData(savedData.shape), orient = copyData(savedData.orient)}
   end
   return copyData(savedData)
 end
@@ -309,6 +309,9 @@ function datastickItem(savedData)
       ..ins..(ins == 1 and " input" or " inputs").." and "
       ..outs..(outs == 1 and " output." or " outputs.")
       .."\n\nStored Data Identification:\n"..name
+      -- its block as the editor places it (subcircuit.lua; set in the Pilec)
+      ..(subDimensionsText and "\n\nOrientation: ^cyan;"..subOrientText(data.orient).."^white;"
+        .."\nDimensions: ^cyan;"..subDimensionsText(data.shape, data.orient).."^white;" or "")
   else
     parameters.description = "A read-only Datastick designed to hold digital logic data for a Macrochip."
       ..circuitDetails(data.circuitName, nil, data.updateDelta, data.restInterval)

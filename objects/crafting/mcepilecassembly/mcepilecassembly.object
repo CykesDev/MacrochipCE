@@ -12,28 +12,33 @@
   "floranDescription" : "Pin-Inssertion and Lasser-Etching Cell. Namess the nodess on a Datasstick.",
   "glitchDescription" : "Precise. A Pin-Insertion and Laser-Etching Cell for naming the nodes on a Datastick.",
 
-  // placeholder art: the Macrochip CE Workstation's, until the Pilec Assembly has its own
   "inventoryIcon" : "mcepilecassemblyicon.png",
+
+  // a soft blue glow from its screens and laser, lighting the machine and
+  // the wall behind it in the dark
+  "lightColor" : [40, 70, 120],
 
   "orientations" : [
     {
-      "imageLayers" : [ { "image" : "/objects/crafting/mcepilecassembly/mcepilecassembly.png:left.<frame>", "fullbright" : true },
-                        { "image" : "/objects/crafting/mcepilecassembly/mcepilecassemblylit.png:left" } ],
-      "imagePosition" : [-16, 0],
+      // the world-lit machine, with only the parts that shine on top at full brightness
+      "imageLayers" : [ { "image" : "/objects/crafting/mcepilecassembly/mcepilecassembly.png:left.<frame>" },
+                        { "image" : "/objects/crafting/mcepilecassembly/mcepilecassemblyglow.png:left.<frame>", "fullbright" : true } ],
+      "imagePosition" : [-20, 0],
       "direction" : "left",
-      "frames" : 10,
-      "animationCycle" : 1,
+      "frames" : 50,
+      "animationCycle" : 5,
       "spaceScan" : 0.1,
       "anchors" : [ "bottom" ]
     },
 
     {
-      "imageLayers" : [ { "image" : "/objects/crafting/mcepilecassembly/mcepilecassembly.png:right.<frame>", "fullbright" : true },
-                        { "image" : "/objects/crafting/mcepilecassembly/mcepilecassemblylit.png:right" } ],
-      "imagePosition" : [-16, 0],
+      // the world-lit machine, with only the parts that shine on top at full brightness
+      "imageLayers" : [ { "image" : "/objects/crafting/mcepilecassembly/mcepilecassembly.png:right.<frame>" },
+                        { "image" : "/objects/crafting/mcepilecassembly/mcepilecassemblyglow.png:right.<frame>", "fullbright" : true } ],
+      "imagePosition" : [-20, 0],
       "direction" : "right",
-      "frames" : 10,
-      "animationCycle" : 1,
+      "frames" : 50,
+      "animationCycle" : 5,
       "spaceScan" : 0.1,
       "anchors" : [ "bottom" ]
     }

@@ -26,6 +26,7 @@ require "/scripts/Storm_UI/hobo.lua"
 --
 -- Buttons make their own click, so their callbacks play no sound.
 -- Names follow the editor's rules: up to 5 characters of NODE_NAME_CHARS.
+-- (Every printable character but ^, which starts a colour code.)
 -- The truth table and the circuit's own name are never changed here.
 
 SLOT = "itemSlot_data"
@@ -34,8 +35,9 @@ REMOTE_LIST = "remoteScrollArea.remoteList"
 REMOTE_ROW_IMAGE = "/objects/crafting/mcepilecassembly/gui/listremotenode.png:"
 VALID_ICON = "/objects/crafting/mcepilecassembly/gui/validitem.png:"
 NODE_NAME_MAX = 5
-NODE_NAME_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789.,-+:;!?()<>[]=*/#"
-INPUT_COLOR, OUTPUT_COLOR = "^#6868c9;", "^#cc6464;"
+NODE_NAME_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789.,-+:;!?()<>[]=*/#'\"`~_&%$\\|{}@"
+INPUT_COLOR, OUTPUT_COLOR, ENABLE_COLOR = "^#6868c9;", "^#cc6464;", "^#4fc4a6;"
+NODE_ROW_IMAGE = "/objects/crafting/mcepilecassembly/gui/listdatanode.png:"
 REMOTE_PARTS = {remoteinput = "input", remoteoutput = "output"}
 MULTI_PARTS = {multiremoteinput = "input", multiremoteoutput = "output"}
 
@@ -48,6 +50,7 @@ function init()
 end
 
 function update(dt)
+  scUpdate()
 end
 
 -- Only Enter etches a name being typed. Anything else drops it: choosing
@@ -55,6 +58,8 @@ end
 -- window by any means.
 function uninit()
   self.naming = nil
+  -- a pin in hand is dropped back: only putting it on a free slot saves
+  self.held = nil
 end
 
 -- Cuts text to fit a cell (width in pixels, at the labels' font size),
@@ -76,6 +81,7 @@ INFO_WIDTH = 157   -- the big screen's
 -- ITEM SLOT
 
 function swapItem()
+  cancelHold()
   closeConfirmPanel()
   closeNameBox()
   self.help = nil
@@ -119,6 +125,7 @@ function loadStick(fresh)
     elseif isSubCircuit(data) then
       if validSubCircuit(data.sub) then
         self.kind, self.data = "sc", storableData(data)
+        scEnsureShape()
       else
         self.problem = "^red;This Datastick's sub-circuit is damaged"
       end
@@ -137,6 +144,7 @@ function loadStick(fresh)
   if fresh and item then
     widget.playSound(valid and "/sfx/interface/clickon_success.ogg" or "/sfx/interface/clickon_error.ogg", 0, 1)
   end
+  scLoad()
   readWorldRemotes()
   buildNodeList()
   buildRemoteList()
@@ -152,6 +160,8 @@ function nodeRows()
   local rows = {}
   local data = self.data
   if self.kind == "sc" then
+    -- E first: every block has one, and its name cannot be changed
+    rows[1] = {kind = "enable", dir = "input", number = "E"}
     for _, dir in ipairs({"input", "output"}) do
       for i, pin in ipairs(dir == "input" and data.sub.inputs or data.sub.outputs) do
         rows[#rows + 1] = {kind = "pin", dir = dir, pin = i, number = pin.label}
@@ -209,6 +219,7 @@ end
 
 -- A row's two cells: its label ("I3", "RO", ...) and its name or target.
 function nodeRowText(row)
+  if row.kind == "enable" then return ENABLE_COLOR.."E", "^gray;Enable" end
   local color = row.dir == "input" and INPUT_COLOR or OUTPUT_COLOR
   local io = row.dir == "input" and "I" or "O"
   if row.kind == "main" or row.kind == "pin" then
@@ -286,6 +297,8 @@ function buildNodeList()
     local label, name = nodeRowText(row)
     widget.setText(path..".nodeLabel", label)
     widget.setText(path..".nodeName", fitText(name, NODE_NAME_WIDTH))
+    -- E's row is disabled: its name cannot be changed
+    if row.kind == "enable" then widget.setImage(path..".background", NODE_ROW_IMAGE.."disabled") end
   end
   self.selected = nil
   self.building = false
@@ -308,9 +321,18 @@ end
 
 function setNodeSelect()
   if self.building or self.confirming then return end
+  cancelHold()
   closeNameBox()
   self.help = nil
-  local i = selectedNode()
+  local i, row = selectedNode()
+  if row and row.kind == "enable" then
+    -- a disabled row: undo the click
+    buildNodeList()
+    self.help = "E's name cannot be changed; its place is set on the block"
+    widget.playSound("/sfx/interface/clickon_error.ogg", 0, 1)
+    refresh()
+    return
+  end
   self.selected = i
   closeNameBox()
   buildRemoteList()
@@ -326,6 +348,7 @@ function namedRow()
 end
 
 function doRename()
+  cancelHold()
   local row = namedRow()
   if not row then return end
   self.help = nil
@@ -476,8 +499,7 @@ function buildRemoteList()
   self.settingRemote = false
   self.remoteRows = {}
   local sc = self.kind == "sc"
-  widget.setVisible("remoteScrollArea", not sc)
-  widget.setVisible("lblNotAvailable", sc)
+  setPanels()
   if sc or not self.kind then
     widget.setVisible("lblRemoteEmpty", false)
     return
@@ -623,6 +645,7 @@ end
 -- Clears every name, and every Remote and Multi-Remote assignment (they
 -- show as INVALID until assigned again). Reset undoes it.
 function doErase()
+  cancelHold()
   if not (self.data and erasable()) then return end
   askForConfirmation("erase", self.kind == "sc" and "Erase every pin name on this Datastick?"
     or "Erase every node name and unlink every Remote node on this Datastick?")
@@ -652,6 +675,7 @@ end
 
 -- Puts the stick back as it was when it was mounted.
 function doReset()
+  cancelHold()
   if not (self.data and self.snapshot) or deepEqual(self.data, self.snapshot) then return end
   askForConfirmation("reset", "Undo every change made since this Datastick was mounted?")
 end
@@ -659,6 +683,7 @@ end
 function reset()
   self.naming = nil
   self.data = copyData(self.snapshot)
+  self.scDirty = true
   writeStick()
   rebuildLists()
   self.help = "Reset to how it was when mounted"
@@ -668,12 +693,10 @@ end
 -- CONFIRMATION PANEL (Erase and Reset). While it is open it covers both
 -- lists; they and the buttons on their tabs are hidden so nothing under it
 -- can be clicked.
-CONFIRM_HIDES = {"nodeScrollArea", "remoteScrollArea", "btnRename", "btnTransmit", "btnUnlink"}
-
 function askForConfirmation(about, text)
   closeNameBox()
   self.confirming = about
-  for _, name in ipairs(CONFIRM_HIDES) do widget.setVisible(name, false) end
+  setPanels()
   for _, name in ipairs({"confirmationPanelBG", "confirmationPanelText", "btnConfirmationYes", "btnConfirmationNo"}) do
     widget.setVisible(name, true)
   end
@@ -687,9 +710,7 @@ function closeConfirmPanel()
   for _, name in ipairs({"confirmationPanelBG", "confirmationPanelText", "btnConfirmationYes", "btnConfirmationNo"}) do
     widget.setVisible(name, false)
   end
-  for _, name in ipairs(CONFIRM_HIDES) do widget.setVisible(name, true) end
-  -- (a Sub-Circuit Datastick keeps its right panel hidden)
-  widget.setVisible("remoteScrollArea", self.kind ~= "sc")
+  setPanels()
   refresh()
 end
 
@@ -766,13 +787,16 @@ function stickInfo()
     lines[2] = name
     lines[3] = "Main: "..pair("main").." / Remote: "..pair("remote").." / Multi: "..pair("multi")
   end
-  -- a sub-circuit runs at the pace of the chip it is placed in, so it has no
-  -- timing of its own: its lines stay, greyed, to keep the same layout (and
-  -- the room for anything of a sub-circuit's own later)
-  local delta, rest = "^gray;-^white;", "^gray;-^white;"
-  if self.kind ~= "sc" then delta, rest = timingValues(data.updateDelta, data.restInterval) end
-  lines[#lines + 1] = "Update Delta: "..delta
-  lines[#lines + 1] = "Rest Interval: "..rest
+  -- a sub-circuit runs at the pace of the chip it is placed in, so in place
+  -- of timing it shows its block: its size and orientation as placed
+  if self.kind == "sc" then
+    lines[#lines + 1] = "Orientation: ^cyan;"..subOrientText(data.orient).."^white;"
+    lines[#lines + 1] = "Dimensions: ^cyan;"..subDimensionsText(data.shape, data.orient).."^white;"
+  else
+    local delta, rest = timingValues(data.updateDelta, data.restInterval)
+    lines[#lines + 1] = "Update Delta: "..delta
+    lines[#lines + 1] = "Rest Interval: "..rest
+  end
   return table.concat(lines, "\n")
 end
 
@@ -786,7 +810,7 @@ function helpText()
   if missing > 0 then
     return "^orange;Warning:^white; "..missing..(missing == 1 and " Remote node is" or " Remote nodes are").." not in this world"
   end
-  if self.kind == "sc" then return "Choose a pin, then Rename it" end
+  if self.kind == "sc" then return "Rename a pin from the list, or click one on the block's frame to move it" end
   if #(self.nodeRows or {}) == 0 then return "This circuit has no nodes to work on" end
   local _, row = selectedNode()
   if row and (row.kind == "remote" or row.kind == "multi") then
@@ -794,4 +818,383 @@ function helpText()
   end
   if row then return "Rename this node (an empty name clears it)" end
   return "Choose a node under Circuit Nodes"
+end
+
+-- THE SUB-CIRCUIT LAYOUT PANEL
+-- With a Sub-Circuit Datastick mounted, the right-hand panel (scpanel.png)
+-- shows the block on its 25 x 25 grid, as it will be placed (turned and
+-- flipped by its orientation), with its pins on the slot frame around it.
+-- Width is always left and right and height up and down, as the player
+-- sees the block. The layout and orientation are edited through
+-- subcircuit.lua (subResizeSeen, subTurnOrient, subFlipOrient, subMovePins),
+-- which checks each edit against the block layout rules; a refused edit
+-- plays the error sound and says why in the info strip. Each accepted edit
+-- is etched onto the stick at once.
+--
+-- Pins: click a pin's slot to pick it up. Clicking a free slot puts it down
+-- and saves every pin's place at once; clicking another pin's slot swaps
+-- them, leaving that one in hand, and saves nothing. Anything else (a
+-- button, a list row, Erase, Reset, swapping the stick, closing the window)
+-- drops the pin back where it was when it was picked up.
+--
+-- Pixel positions are those of body.png and scpanel.png (top-left origin):
+-- slots are 9 x 9 on a 10-pixel pitch, 23 to a side; the grid's tiles are
+-- 5 x 5 from (221, 91).
+
+SC_CANVAS = "scCanvas"
+SC_WIDGETS = {"scPanel", SC_CANVAS, "btnMirrorV", "btnMirrorH", "btnGrowW", "btnShrinkW",
+  "btnGrowH", "btnShrinkH", "btnRotCCW", "btnRotCW"}
+SC_GRID_LEFT, SC_GRID_TOP, SC_GRID_TILES = 221, 91, 25
+SC_SLOTS = 23
+SC_SLOT = {t = {x = 169, y = 28, step = "x"}, b = {x = 169, y = 270, step = "x"},
+  l = {x = 158, y = 39, step = "y"}, r = {x = 400, y = 39, step = "y"}}
+SC_LABEL = {t = {dx = 0, dy = -10}, b = {dx = 0, dy = 10}, l = {dx = -10, dy = 0}, r = {dx = 10, dy = 0}}
+SC_CANVAS_LEFT, SC_CANVAS_BOTTOM_ROW = 148, 288   -- the canvas's left column and bottom row
+SLOT_IMAGE = "/objects/crafting/mcepilecassembly/gui/nodetypes.png:"
+TILE_SHEET = "/objects/wired/chips/console/components/tilecircuit.png:"
+TILE_FONT = "/objects/wired/chips/console/components/tilefont.png:"
+LABEL_DIRECTIVES = {["in"] = "?multiply=8a8aff", out = "?multiply=e07070", e = "?multiply=4fc4a6"}
+
+function scLoad()
+  self.held, self.heldAt = nil, nil
+  self.scDirty = true
+  if self.kind == "sc" then
+    -- the player's icon style, as the editor draws blocks
+    local defaults = world.sendEntityMessage(player.id(), "getDefaults", "macrochip", {iconstyle = 0})
+    self.iconStyle = 0
+    if defaults:finished() and defaults:succeeded() and type(defaults:result()) == "table" then
+      self.iconStyle = defaults:result().iconstyle or 0
+    end
+  end
+end
+
+-- A stick laid out before layouts were stored gets one now (before its
+-- Reset snapshot is taken; written at its first edit).
+function scEnsureShape()
+  local shape = self.data.shape
+  if not (type(shape) == "table" and shape.v == 2 and shape.ins == #self.data.sub.inputs
+    and shape.outs == #self.data.sub.outputs) then
+    local name = (self.data.circuitName and self.data.circuitName ~= "") and self.data.circuitName or "Unnamed"
+    self.data.shape = subShape(self.data.sub, name)
+  end
+end
+
+-- Which panel shows: the Remote list (Circuit Datasticks), the layout panel
+-- (Sub-Circuit Datasticks), or nothing; all hidden under the confirmation
+-- panel.
+function setPanels()
+  local sc, vc, open = self.kind == "sc", self.kind == "vc", not self.confirming
+  widget.setVisible("nodeScrollArea", open)
+  widget.setVisible("btnRename", open)
+  widget.setVisible("remoteScrollArea", open and not sc)
+  widget.setVisible("btnTransmit", open and not sc)
+  widget.setVisible("btnUnlink", open and not sc)
+  for _, name in ipairs(SC_WIDGETS) do widget.setVisible(name, open and sc) end
+  widget.setVisible("lblNotAvailable", false)
+  widget.setText("lblRemoteNodes", sc and "CIRCUIT LAYOUT" or "REMOTE NODES")
+  self.scDirty = true
+end
+
+-- Drops a pin in hand back: the layout is as it was when it was picked up.
+function cancelHold()
+  if self.held then
+    self.held, self.heldAt = nil, nil
+    self.scDirty = true
+  end
+end
+
+-- ORIENTATION: stored pin cells to and from the block as it looks.
+
+-- The block's size as it looks.
+function seenSize()
+  local shape, o = self.data.shape, subOrient(self.data.orient)
+  if o.rot % 2 == 1 then return shape.h, shape.w end
+  return shape.w, shape.h
+end
+
+-- A stored cell (x, y) of the W x H layout, as it looks.
+function toSeen(x, y)
+  local shape, o = self.data.shape, subOrient(self.data.orient)
+  local w, h = shape.w, shape.h
+  for _ = 1, o.rot do x, y, w, h = h - 1 - y, x, h, w end
+  if o.mirror then y = h - 1 - y end
+  return x, y
+end
+
+-- A cell as it looks, back to the stored layout's cell.
+function toStored(x, y)
+  local shape, o = self.data.shape, subOrient(self.data.orient)
+  local w, h = seenSize()
+  if o.mirror then y = h - 1 - y end
+  for _ = 1, o.rot do x, y, w, h = y, w - 1 - x, h, w end
+  return x, y
+end
+
+-- A stored edge cell as side and place, or nil for a corner or inside.
+function storedSidePlace(x, y)
+  local W, H = self.data.shape.w, self.data.shape.h
+  if (x == 0 or x == W - 1) and (y == 0 or y == H - 1) then return nil end
+  if y == 0 then return "t", x elseif y == H - 1 then return "b", x
+  elseif x == 0 then return "l", y elseif x == W - 1 then return "r", y end
+end
+
+function storedCell(side, p)
+  local W, H = self.data.shape.w, self.data.shape.h
+  if side == "t" then return p, 0 elseif side == "b" then return p, H - 1
+  elseif side == "l" then return 0, p else return W - 1, p end
+end
+
+-- The block's top-left grid tile, centred on the grid.
+function blockOrigin()
+  local w, h = seenSize()
+  return math.floor((SC_GRID_TILES - w) / 2), math.floor((SC_GRID_TILES - h) / 2)
+end
+
+-- A frame slot (side, n = 1..23) as the seen edge cell it stands for, or
+-- nil where the block has no such cell.
+function slotCell(side, n)
+  local w, h = seenSize()
+  local ox, oy = blockOrigin()
+  if side == "t" or side == "b" then
+    local x = n - ox
+    if x < 1 or x > w - 2 then return nil end
+    return x, side == "t" and 0 or h - 1
+  end
+  local y = n - oy
+  if y < 1 or y > h - 2 then return nil end
+  return side == "l" and 0 or w - 1, y
+end
+
+-- The slot for a seen edge cell.
+function cellSlot(x, y)
+  local w, h = seenSize()
+  local ox, oy = blockOrigin()
+  if y == 0 then return "t", ox + x elseif y == h - 1 then return "b", ox + x
+  elseif x == 0 then return "l", oy + y else return "r", oy + y end
+end
+
+-- The pin cells being shown: the ones in hand while a pin is held, else
+-- the stored layout's.
+function currentAt()
+  return self.heldAt or subShapeAt(self.data.shape)
+end
+
+-- The pin in a slot (side, n), from at: the node and its stored side and
+-- place, or nil.
+function slotPin(at, side, n)
+  local x, y = slotCell(side, n)
+  if not x then return nil end
+  local sx, sy = toStored(x, y)
+  local s, p = storedSidePlace(sx, sy)
+  if not s then return nil end
+  return at[s][p], s, p
+end
+
+-- SAVING
+
+-- Etches a new layout and orientation onto the stick.
+function saveLayout(shape, orient, help)
+  self.data.shape, self.data.orient = shape, subOrient(orient)
+  self.held, self.heldAt = nil, nil
+  self.help = help
+  self.scDirty = true
+  writeStick()
+end
+
+function scRefuse(why)
+  self.help = "^orange;"..(why or "Not allowed")
+  widget.playSound("/sfx/interface/clickon_error.ogg", 0, 1)
+  refresh()
+end
+
+-- THE BUTTONS
+
+function scResize(dw, dh, what)
+  cancelHold()
+  if self.kind ~= "sc" then return end
+  local shape, orient = subResizeSeen(self.data.shape, self.data.orient, dw, dh)
+  if not shape then return scRefuse(orient) end
+  local w, h = subDimensionsText(shape, orient)
+  saveLayout(shape, orient, what.." "..subDimensionsText(shape, orient))
+end
+
+function doGrowW() scResize(1, 0, "Widened to") end
+function doShrinkW() scResize(-1, 0, "Narrowed to") end
+function doGrowH() scResize(0, 1, "Heightened to") end
+function doShrinkH() scResize(0, -1, "Shortened to") end
+
+function scOrient(orient, what)
+  cancelHold()
+  if self.kind ~= "sc" then return end
+  saveLayout(self.data.shape, orient, what..": "..subOrientText(orient))
+end
+
+function doRotCW() if self.data then scOrient(subTurnOrient(self.data.orient, 1), "Turned clockwise") end end
+function doRotCCW() if self.data then scOrient(subTurnOrient(self.data.orient, -1), "Turned anticlockwise") end end
+function doMirrorV() if self.data then scOrient(subFlipOrient(self.data.orient, "v"), "Mirrored top to bottom") end end
+function doMirrorH() if self.data then scOrient(subFlipOrient(self.data.orient, "h"), "Mirrored left to right") end end
+
+-- PICKING UP AND PUTTING DOWN PINS
+
+function pinText(node)
+  if node.kind == "e" then return "E" end
+  return (node.kind == "in" and "I" or "O")..node.num
+end
+
+-- The slot under the mouse (canvas coordinates), or nil.
+function slotAt(mx, my)
+  local x, y = mx + SC_CANVAS_LEFT, SC_CANVAS_BOTTOM_ROW - my
+  for side, s in pairs(SC_SLOT) do
+    for n = 1, SC_SLOTS do
+      local sx = s.step == "x" and s.x + (n - 1) * 10 or s.x
+      local sy = s.step == "y" and s.y + (n - 1) * 10 or s.y
+      if x >= sx and x < sx + 9 and y >= sy and y < sy + 9 then return side, n end
+    end
+  end
+end
+
+function scCanvasClick(position, button, down)
+  if button ~= 0 or not down or self.kind ~= "sc" or self.confirming then return end
+  local side, n = slotAt(position[1], position[2])
+  if not side then return end
+  local x, y = slotCell(side, n)
+  if not self.held then
+    local at = currentAt()
+    local node, s, p = slotPin(at, side, n)
+    if not node then return end
+    -- pick it up: the layout in hand starts as the saved one, minus this pin
+    closeNameBox()
+    self.heldAt = at
+    self.heldAt[s][p] = nil
+    self.held = node
+    self.help = "Holding "..pinText(node)..": click a free slot to put it down"
+    widget.playSound("/sfx/interface/clickon_success.ogg", 0, 1)
+    self.scDirty = true
+    refresh()
+    return
+  end
+  if not x then return scRefuse("No pin can go there") end
+  local occupant, s, p = slotPin(self.heldAt, side, n)
+  if not s then return scRefuse("No pin can go there") end
+  if occupant then
+    -- swap: this one goes down, that one comes up; nothing is saved yet
+    self.heldAt[s][p] = self.held
+    self.held = occupant
+    self.help = "Swapped; holding "..pinText(occupant)..": click a free slot to put it down"
+    widget.playSound("/sfx/interface/clickon_success.ogg", 0, 1)
+    self.scDirty = true
+    refresh()
+    return
+  end
+  -- a free slot: put it down and save every pin's place, if the rules allow
+  local at = self.heldAt
+  at[s][p] = self.held
+  local shape, why = subMovePins(self.data.shape, at)
+  if not shape then
+    at[s][p] = nil
+    return scRefuse(why)
+  end
+  local placed = self.held
+  saveLayout(shape, self.data.orient, "Placed "..pinText(placed))
+end
+
+-- DRAWING
+
+-- A body.png pixel position (top-left of an image h pixels tall) on the
+-- canvas.
+local function canvasPos(x, y, h)
+  return {x - SC_CANVAS_LEFT, SC_CANVAS_BOTTOM_ROW + 1 - y - h}
+end
+
+-- A short label (a pin's number, or E) in the block font, centred on a
+-- 9 x 9 cell whose top-left is (x, y).
+local function drawLabel(c, text, x, y, directives)
+  local w = 0
+  for ch in text:gmatch(".") do w = w + subTextWidth(ch) + 1 end
+  w = w - 1
+  local cx = x + math.floor((9 - w) / 2)
+  for ch in text:gmatch(".") do
+    local i = ch:byte() - 31
+    local frame = TILE_FONT..(math.floor((i - 1) / 8) + 1).."."..(((i - 1) % 8) * 2 + 1)..directives
+    c:drawImage(frame, canvasPos(cx, y + 1, 7), 1)
+    cx = cx + subTextWidth(ch) + 1
+  end
+end
+
+function scUpdate()
+  if self.kind ~= "sc" or self.confirming then return end
+  if not (self.scDirty or self.held) then return end
+  self.scDirty = false
+  local c = widget.bindCanvas(SC_CANVAS)
+  c:clear()
+  local shape, orient = self.data.shape, subOrient(self.data.orient)
+  local style = self.iconStyle or 0
+  -- the block, turned and flipped as it will be placed
+  local g, W, H = subGrid(shape, style), shape.w, shape.h
+  for _ = 1, orient.rot do g = subTurnGrid(g, H, W); W, H = H, W end
+  if orient.mirror then g = subFlipGrid(g, H, W) end
+  local ox, oy = blockOrigin()
+  local left, top = SC_GRID_LEFT + ox * 5, SC_GRID_TOP + oy * 5
+  for gy = 0, H - 1 do
+    for gx = 0, W - 1 do
+      local t = g[gy][gx]
+      c:drawImage(TILE_SHEET..t[1].."."..t[2], canvasPos(left + gx * 5, top + gy * 5, 5), 1)
+    end
+  end
+  drawBlockName(c, shape, orient, style, left, top, W, H)
+  -- the slots: nospace, empty, or the pin there, with its label outside
+  local at = currentAt()
+  for side, s in pairs(SC_SLOT) do
+    for n = 1, SC_SLOTS do
+      local sx = s.step == "x" and s.x + (n - 1) * 10 or s.x
+      local sy = s.step == "y" and s.y + (n - 1) * 10 or s.y
+      local state = "nospace"
+      local node = slotPin(at, side, n)
+      if slotCell(side, n) then state = "empty" end
+      if node then state = node.kind == "e" and "enable" or (node.kind == "in" and "input" or "output") end
+      c:drawImage(SLOT_IMAGE..state, canvasPos(sx, sy, 9), 1)
+      if node then
+        local l = SC_LABEL[side]
+        drawLabel(c, node.kind == "e" and "E" or tostring(node.num), sx + l.dx, sy + l.dy, LABEL_DIRECTIVES[node.kind])
+      end
+    end
+  end
+  -- the pin in hand follows the mouse
+  if self.held then
+    local m = c:mousePosition()
+    local state = self.held.kind == "e" and "enable" or (self.held.kind == "in" and "input" or "output")
+    c:drawImage(SLOT_IMAGE..state, {m[1] - 4, m[2] - 4}, 1)
+    drawLabel(c, self.held.kind == "e" and "E" or tostring(self.held.num),
+      m[1] + SC_CANVAS_LEFT + 6, SC_CANVAS_BOTTOM_ROW - m[2] - 12, LABEL_DIRECTIVES[self.held.kind])
+  end
+end
+
+-- The block's name, as the editor draws it (drawSubBlock in boardscreen.lua):
+-- centred on the panel, or where its layout moved it, upright or reading
+-- from bottom to top, never mirrored (only its place flips).
+function drawBlockName(c, shape, orient, style, left, top, W, H)
+  local lines = shape.lines or {}
+  if #lines == 0 then return end
+  local block = subLabelBlock(lines, shape.h * 5)
+  if block.w == 0 then return end
+  local BW, BH = shape.w * 5, shape.h * 5
+  local tx, ty = shape.tx or 0, shape.ty or 0
+  if style == 2 then tx, ty = shape.ptx or 0, shape.pty or 0 end
+  local x, y, w, h = math.floor((BW - block.w) / 2) + tx, math.floor((BH - block.h) / 2) + ty, block.w, block.h
+  for _ = 1, orient.rot do
+    x, y, w, h = BH - (y + h), x, h, w
+    BW, BH = BH, BW
+  end
+  if orient.mirror then y = BH - (y + h) end
+  local cl, ct = left - SC_CANVAS_LEFT, SC_CANVAS_BOTTOM_ROW + 1 - top
+  for _, glyph in ipairs(block.glyphs) do
+    local i = glyph.i
+    local frame = TILE_FONT..(math.floor((i - 1) / 8) + style * 12 + 1).."."..(((i - 1) % 8) * 2 + 1)
+    if orient.rot % 2 == 0 then
+      c:drawImage(frame, {cl + x + glyph.x, ct - (y + glyph.y + 7)}, 1)
+    else
+      local cx, cy = x + glyph.y + 3.5, y + (block.w - glyph.x - 7) + 3.5
+      c:drawImageDrawable(frame, {cl + cx, ct - cy}, 1, {255, 255, 255, 255}, math.pi / 2)
+    end
+  end
 end

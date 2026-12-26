@@ -376,6 +376,30 @@ Interface:
   block size and pin positions come later, and the circuit's own name is
   the Datastick Labeler's. Remote parts now remember their node's name, so
   it can be shown where the node is out of reach.
+- Sub-Circuit Datasticks carry an orientation (rotation and mirroring)
+  beside their block's layout. The editor picks a block up turned and
+  flipped as its stick says, and a stick's tooltip, the Workstation's list
+  and the Pilec show its Dimensions and Orientation (in place of update
+  delta and rest interval, which a sub-circuit does not have). Sticks made
+  before this are upright and unmirrored. Groundwork for editing a block's
+  size and pin places in the Pilec: a layout can be rebuilt from where its
+  pins are, resized up to 25 x 25, and checked against the block layout
+  rules, with the reason when an edit is refused.
+- The MCE Pilec Assembly lays out Sub-Circuit Datasticks: the Block Layout
+  panel draws the block on a 25 x 25 grid with every pin slot around it.
+  Click a pin to pick it up, then a free slot to put it down (clicking
+  another pin swaps them, keeping the other in hand); anything else puts
+  it back. Width and height grow and shrink as the block is seen, from
+  alternating ends, and a block grown taller than wide is stored turned so
+  it looks the same. Rotate turns it either way; mirror flips it top to
+  bottom or left to right. Every change is etched at once and checked
+  against the block layout rules, with the reason when one is refused. E
+  shows in the Circuit Nodes list but cannot be renamed; its place is set
+  on the block. Where a lone pin's large art would leave the name no room,
+  it is drawn small instead. Pin names etched here show on the block's pins
+  in the editor (they showed numbers).
+- Node names may use every printable character except ^ (which starts a
+  colour code); they were limited to letters, digits and a few marks.
 - A circuit with Remote or Multi-Remote Inputs or Outputs is never made a
   sub-circuit: E ejects it as a Circuit Datastick, which says why.
   (Previously its remote nodes became extra pins on the block.)

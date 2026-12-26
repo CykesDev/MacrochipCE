@@ -390,15 +390,18 @@ local CORNERS = {
 }
 
 -- Where the panel stands back from each side (deep[side][p]), working out
--- the steps it needs (see above). at[side][p] is the pin there.
-local function panelDepths(at, W, H)
+-- the steps it needs (see above). at[side][p] is the pin there. small (if
+-- given) names sides whose pins are all drawn small, so the panel stays
+-- flush along them.
+local function panelDepths(at, W, H, small)
+  small = small or {}
   local deep, L = {}, {}
   for _, side in ipairs(SIDES) do
     L[side], deep[side] = sideLength(side, W, H), {}
     for p = 1, L[side] do
       local node = at[side][p]
       local packed = node and (at[side][p - 1] or at[side][p + 1])
-      deep[side][p] = not (node and (node.kind == "e" or packed))
+      deep[side][p] = not (node and (node.kind == "e" or packed or small[side]))
     end
   end
   local function endOf(side, which) return which == "first" and 1 or L[side] end
@@ -425,7 +428,7 @@ local function panelDepths(at, W, H)
             local hosts = false
             for p = a, b do
               local node = at[side][p]
-              if node and node.kind ~= "e" and (p ~= a or not openA) and (p ~= b or not openB) then hosts = true end
+              if node and node.kind ~= "e" and not small[side] and (p ~= a or not openA) and (p ~= b or not openB) then hosts = true end
             end
             if not hosts then for p = a, b do clear(side, p) end end
           end
@@ -1016,4 +1019,256 @@ function subCircuitGate(pos, levels)
     return out
   end
   return subCircuitLookup(part.sub, levels)
+end
+
+-- LAYOUT EDITING (the MCE Pilec Assembly)
+-- A stored shape can be edited: resized, and its pins (E included) moved
+-- to any edge cell that is not a corner. Each edit rebuilds the shape from
+-- where its pins are, so the art always follows them: the panel's depths,
+-- the edge rows, and the name's place are worked out again. An edit is
+-- checked against the MUST and MUST NOT rules only (see the design
+-- document); a refused one gives the reason, for the Pilec's info strip.
+-- Pin cells: shape.sides[side].pins = {p, kind, num}, p 1..side length
+-- from the top or the left (corners are never cells).
+
+SUB_MAX_SIZE = 25
+
+-- The pins of a shape as at[side][p] = {kind, num}: a fresh copy to edit.
+function subShapeAt(shape)
+  local at = {}
+  for _, side in ipairs(SIDES) do
+    at[side] = {}
+    for _, pin in ipairs(shape.sides[side].pins) do at[side][pin.p] = {kind = pin.kind, num = pin.num} end
+  end
+  return at
+end
+
+-- The side length (cells a pin can use) of a side of a W x H block.
+function subSideLength(side, W, H)
+  return sideLength(side, W, H)
+end
+
+-- The name's ways to be drawn: the stored lines first, then the other way
+-- (one line or two) if the stored way no longer fits.
+local function editLines(lines)
+  local label = table.concat(lines or {}, " ")
+  local options, seen = {}, {}
+  local function add(ls)
+    local key = table.concat(ls, "\n")
+    if not seen[key] then seen[key], options[#options + 1] = true, ls end
+  end
+  if lines and #lines > 0 then add(lines) end
+  for _, ls in ipairs(nameLines(label)) do add(ls) end
+  return options
+end
+
+-- Every set of sides whose pins may be drawn small, fewest first.
+SMALL_SIDE_SETS = {}
+for mask = 0, 15 do
+  local set, n = {}, 0
+  for i, side in ipairs({"t", "r", "b", "l"}) do
+    if math.floor(mask / 2 ^ (i - 1)) % 2 == 1 then set[side], n = true, n + 1 end
+  end
+  SMALL_SIDE_SETS[#SMALL_SIDE_SETS + 1] = {set = set, n = n, mask = mask}
+end
+table.sort(SMALL_SIDE_SETS, function(a, b) if a.n ~= b.n then return a.n < b.n end return a.mask < b.mask end)
+for i, entry in ipairs(SMALL_SIDE_SETS) do SMALL_SIDE_SETS[i] = entry.set end
+
+-- subLayoutFrom's shape for given panel depths, or nil if the name does
+-- not fit.
+local function layoutWithDepths(at, W, H, lines, ins, outs, deep)
+  local count2 = {}
+  for _, side in ipairs(SIDES) do
+    count2[side] = 0
+    for _ in pairs(at[side]) do count2[side] = count2[side] + 1 end
+  end
+  local lr, tb = count2.l + count2.r, count2.t + count2.b
+  local base = {}
+  base.l = (W == H or lr >= tb) and 3 or 7
+  base.t = (W == H or tb >= lr) and 3 or 7
+  base.r, base.b = base.l, base.t
+  local sides = {}
+  for _, side in ipairs(SIDES) do
+    local pins = {}
+    for p, node in pairs(at[side]) do pins[#pins + 1] = {p = p, kind = node.kind, num = node.num} end
+    table.sort(pins, function(a, b) return a.p < b.p end)
+    sides[side] = {pins = pins, deep = deep[side], base = base[side]}
+  end
+  local shape = {v = 2, w = W, h = H, ins = ins, outs = outs, sides = sides}
+  -- the name, on at most two lines, with its margin all round
+  for _, ls in ipairs(editLines(lines)) do
+    local fitted = subLabelBlock(ls, H * 5)
+    if fitted.w == 0 then
+      shape.lines, shape.tx, shape.ty, shape.ptx, shape.pty = ls, 0, 0, 0, 0
+      return shape
+    end
+    local tx, ty = centreName(shape, fitted)
+    if not tx then tx, ty = placeName(shape, fitted, false, 6) end
+    if tx then
+      shape.lines, shape.tx, shape.ty = ls, tx, ty
+      shape.ptx, shape.pty = placeName(shape, fitted, true, 6)
+      if not shape.ptx then shape.ptx, shape.pty = 0, 0 end
+      return shape
+    end
+  end
+end
+
+-- A shape built from pin cells (at, as subShapeAt gives) on a W x H block,
+-- or nil and the reason it breaks a rule. lines is the name as drawn
+-- (shape.lines); ins and outs are the table's input and output counts.
+function subLayoutFrom(at, W, H, lines, ins, outs)
+  if W > SUB_MAX_SIZE or H > SUB_MAX_SIZE then
+    return nil, "A block is at most "..SUB_MAX_SIZE.." tiles a side"
+  end
+  -- rule: wide at rotation 0 (turning it is the orientation's job)
+  if H > W then return nil, "Taller than wide: turn the block instead" end
+  if W < 3 or H < 3 then return nil, "Too small for the name" end
+  local seen, count = {}, 0
+  for _, side in ipairs(SIDES) do
+    local L = sideLength(side, W, H)
+    for p, node in pairs(at[side] or {}) do
+      if p < 1 or p > L then return nil, "No room for that pin" end
+      local key = node.kind..node.num
+      if seen[key] then return nil, "A pin cannot be placed twice" end
+      seen[key], count = true, count + 1
+    end
+  end
+  if count ~= ins + outs + 1 then return nil, "Every pin needs a place" end
+  -- the panel's depths and the edge rows, as the generator draws them; when
+  -- the name has no room, lone pins on some sides are drawn small (the
+  -- panel stays flush there), fewest sides first
+  for _, small in ipairs(SMALL_SIDE_SETS) do
+    local shape = layoutWithDepths(at, W, H, lines, ins, outs, panelDepths(at, W, H, small))
+    if shape then return shape end
+  end
+  return nil, "Too small for the name"
+end
+
+-- The shape with its pins moved (at, as subShapeAt gives, edited), or nil
+-- and the reason.
+function subMovePins(shape, at)
+  return subLayoutFrom(at, shape.w, shape.h, shape.lines, shape.ins, shape.outs)
+end
+
+-- The shape one tile wider or narrower (dw = 1 or -1) or taller or shorter
+-- (dh), or nil and the reason. It grows and shrinks evenly, alternating
+-- ends: growing from length L adds the new cell at the right (bottom) end
+-- when L is odd and at the left (top) end when it is even, and shrinking
+-- takes back the cell the last growth would have added, or the other end's
+-- if a pin sits there. A pin at both ends refuses the shrink.
+local function resizeAt(shape, dw, dh)
+  local at = subShapeAt(shape)
+  local function shift(sides, by)
+    for _, side in ipairs(sides) do
+      local moved = {}
+      for p, node in pairs(at[side]) do moved[p + by] = node end
+      at[side] = moved
+    end
+  end
+  local function change(a, b, L, d)
+    -- a, b: the two sides that change length; L: their length now
+    if d > 0 then
+      if L % 2 == 0 then shift({a, b}, 1) end   -- the new cell at the start
+      return true
+    end
+    local free = function(p) return not at[a][p] and not at[b][p] end
+    local endFirst = (L - 1) % 2 == 1   -- the last growth added the end cell
+    local order = endFirst and {"end", "start"} or {"start", "end"}
+    for _, which in ipairs(order) do
+      if which == "end" and free(L) then return true end
+      if which == "start" and free(1) then shift({a, b}, -1) return true end
+    end
+    return false
+  end
+  local W, H = shape.w + (dw or 0), shape.h + (dh or 0)
+  if (dw or 0) ~= 0 and not change("t", "b", sideLength("t", shape.w, shape.h), dw) then
+    return nil, "A pin is in the way at both ends: move it first"
+  end
+  if (dh or 0) ~= 0 and not change("l", "r", sideLength("l", shape.w, shape.h), dh) then
+    return nil, "A pin is in the way at both ends: move it first"
+  end
+  return at, W, H
+end
+
+function subResize(shape, dw, dh)
+  local at, W, H = resizeAt(shape, dw, dh)
+  if not at then return nil, W end
+  return subLayoutFrom(at, W, H, shape.lines, shape.ins, shape.outs)
+end
+
+-- Pin cells of a W x H block turned a quarter clockwise (the turned block
+-- is H x W). Paired with an orientation turned back a quarter, the block
+-- looks the same.
+local function turnAt(at, W, H)
+  local turned, W2 = {t = {}, r = {}, b = {}, l = {}}, H   -- W2: the turned block's width
+  for p, node in pairs(at.t) do turned.r[p] = node end
+  for p, node in pairs(at.r) do turned.b[W2 - 1 - p] = node end
+  for p, node in pairs(at.b) do turned.l[p] = node end
+  for p, node in pairs(at.l) do turned.t[W2 - 1 - p] = node end
+  return turned
+end
+
+-- A resize as the player sees the block: dw grows or shrinks it left and
+-- right, dh up and down, whatever its orientation. The stored layout stays
+-- wide (rule 10): where the edit leaves it taller than wide, it is stored
+-- turned a quarter, with its orientation turned back a quarter, so the
+-- block looks just as the player made it (its name then runs along the new
+-- long side). Returns the new shape and orientation, or nil and the reason.
+function subResizeSeen(shape, orient, dw, dh)
+  orient = subOrient(orient)
+  local sw, sh = dw or 0, dh or 0
+  if orient.rot % 2 == 1 then sw, sh = sh, sw end
+  local at, W, H = resizeAt(shape, sw, sh)
+  if not at then return nil, W end
+  if H > W then
+    at, W, H = turnAt(at, W, H), H, W
+    orient = {rot = (orient.rot + 3) % 4, mirror = orient.mirror}
+  end
+  local resized, why = subLayoutFrom(at, W, H, shape.lines, shape.ins, shape.outs)
+  if not resized then return nil, why end
+  return resized, orient
+end
+
+-- ORIENTATION
+-- A block's orientation: {rot = 0..3 (quarter turns clockwise), mirror =
+-- flipped top to bottom after turning}, as the editor places it. Stored on
+-- a Sub-Circuit Datastick beside its (always wide) shape.
+
+function subOrient(o)
+  o = type(o) == "table" and o or {}
+  local rot = tonumber(o.rot) or 0
+  return {rot = math.floor(rot) % 4, mirror = o.mirror == true}
+end
+
+-- The orientation turned a quarter clockwise (dir 1) or anticlockwise
+-- (dir -1), as the block looks; a flip reverses which way the turn counts.
+function subTurnOrient(o, dir)
+  o = subOrient(o)
+  local step = o.mirror and -dir or dir
+  return {rot = (o.rot + step) % 4, mirror = o.mirror}
+end
+
+-- The orientation flipped top to bottom (axis "v") or left to right ("h",
+-- which is a top-to-bottom flip and a half turn).
+function subFlipOrient(o, axis)
+  o = subOrient(o)
+  return {rot = axis == "h" and (o.rot + 2) % 4 or o.rot, mirror = not o.mirror}
+end
+
+-- The orientation in words: "0 deg", "90 deg, mirrored" (short: "90 deg flip",
+-- for narrow columns).
+function subOrientText(o, short)
+  o = subOrient(o)
+  -- (the game font draws "°" as the Chucklefish logo)
+  return (o.rot * 90).." deg"..(o.mirror and (short and " flip" or ", mirrored") or "")
+end
+
+-- A block's size as it looks in an orientation: "12 x 8" (turned a quarter,
+-- width and height swap).
+function subDimensionsText(shape, o)
+  if type(shape) ~= "table" or not shape.w then return "-" end
+  o = subOrient(o)
+  local w, h = shape.w, shape.h
+  if o.rot % 2 == 1 then w, h = h, w end
+  return w.." x "..h
 end
