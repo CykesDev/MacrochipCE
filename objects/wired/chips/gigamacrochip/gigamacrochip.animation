@@ -1,0 +1,47 @@
+{
+  "globalTagDefaults" : {
+    "skin" : "default",
+    "facing" : "right"
+  },
+  "animatedParts" : {
+    "stateTypes" : {
+      "chipState" : {
+        "default" : "idle",
+        "states" : {
+          "idle"     : {"frames" : 1},
+          "working"  : {"frames" : 5, "cycle" : 0.5, "mode" : "loop"},
+          "working6" : {"frames" : 6, "cycle" : 0.5, "mode" : "loop"},
+          "hidden"   : {"frames" : 1},
+          "off"      : {"frames" : 1}
+        }
+      }
+    },
+
+    "parts" : {
+      "macrochiplit" : {
+        "properties" : { "centered" : false, "zLevel" : 2 },
+        "partStates" : {
+          "chipState" : {
+            "idle"     : {"properties" : {"image" : "<partImage>:<skin><facing>?scalenearest=1;1.3333" }},
+            "working"  : {"properties" : {"image" : "<partImage>:<skin><facing>?scalenearest=1;1.3333" }},
+            "working6" : {"properties" : {"image" : "<partImage>:<skin><facing>?scalenearest=1;1.3333" }},
+            "hidden"   : {"properties" : {"image" : "<partImage>:hidden?scalenearest=1;1.3333" }},
+            "off"      : {"properties" : {"image" : "<partImage>:<skin><facing>?scalenearest=1;1.3333" }}
+          }
+        }
+      },
+      "macrochip" : {
+        "properties" : { "centered" : false, "fullbright" : true },
+        "partStates" : {
+          "chipState" : {
+            "idle"     : {"properties" : {"image" : "<partImage>:<skin><facing>.1?scalenearest=1;1.3333" }},
+            "working"  : {"properties" : {"image" : "<partImage>:<skin><facing>.<frame>?scalenearest=1;1.3333" }},
+            "working6" : {"properties" : {"image" : "<partImage>:<skin><facing>.<frame>?scalenearest=1;1.3333" }},
+            "hidden"   : {"properties" : {"image" : "<partImage>:hidden?scalenearest=1;1.3333" }},
+            "off"      : {"properties" : {"image" : "<partImage>:<skin><facing>.1?scalenearest=1;1.3333", "fullbright" : false }}
+          }
+        }
+      }
+    }
+  }
+}

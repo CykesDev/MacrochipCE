@@ -1,0 +1,66 @@
+{
+  "objectName" : "gigamacrochip",
+  "colonyTags" : ["wired"],
+  "printable" : false,
+  "rarity" : "Common",
+  "description" : "A programmable colossal Gigamacrochip.",
+  "shortdescription" : "Gigamacrochip",
+  "race" : "generic",
+
+  "category" : "wire",
+  "price" : 800,
+
+  "floranDescription" : "A colossssal gigamacrochip for doing the ssmartesst circuit ssstuff.",
+  "glitchDescription" : "Awed. A colossal programmable gigamacrochip.",
+
+  // placeholder art: the Megamacrochip's, stretched to four tiles by eight,
+  // until the Gigamacrochip has its own
+  "inventoryIcon" : "/objects/wired/chips/megamacrochip/megamacrochipicon.png",
+
+  "tooltipKind" : "macrochip",
+
+  "orientations" : [
+    {
+      "image" : "/objects/wired/chips/megamacrochip/megamacrochip.png:defaultright.1?scalenearest=1;1.3333",
+      "imagePosition" : [-8, -16],
+      "direction" : "right",
+      "spaceScan" : 0,
+      "anchors" : [ "bottom" ]
+    },
+    {
+      "image" : "/objects/wired/chips/megamacrochip/megamacrochip.png:defaultleft.1?flipx?scalenearest=1;1.3333",
+      "imagePosition" : [-8, -16],
+      "direction" : "left",
+      "spaceScan" : 0,
+      "anchors" : [ "bottom" ]
+    }
+  ],
+
+  "animation" : "/objects/wired/chips/gigamacrochip/gigamacrochip.animation",
+  "animationParts" : {
+    "macrochip" : "/objects/wired/chips/megamacrochip/megamacrochip.png",
+    "macrochiplit" : "/objects/wired/chips/megamacrochip/megamacrochiplit.png"
+  },
+  "animationPosition" : [-8, -16],
+
+  "interactAction" : "None",
+  "interactData" : [],
+
+  "scripts" : [ "/objects/wired/chips/scripts/macrochip.lua" ],
+  "scriptDelta" : 1,
+
+  "retainObjectParametersInItem" : true,
+  "keepAlive" : true,
+
+  "inputNodes"  : [ [-1, 5], [ 0, 5], [ 1, 5], [ 2, 5],
+                    [-1, 4], [ 0, 4], [ 1, 4], [ 2, 4],
+                    [-1, 3], [ 0, 3], [ 1, 3], [ 2, 3],
+                    [-1, 2], [ 0, 2], [ 1, 2], [ 2, 2] ],
+
+  "outputNodes" : [ [-1,  1], [ 0,  1], [ 1,  1], [ 2,  1],
+                    [-1,  0], [ 0,  0], [ 1,  0], [ 2,  0],
+                    [-1, -1], [ 0, -1], [ 1, -1], [ 2, -1],
+                    [-1, -2], [ 0, -2], [ 1, -2], [ 2, -2] ],
+
+  "smashOnBreak" : true
+}

@@ -1,0 +1,9 @@
+{
+  "input" : [
+    { "item" : "smallbattery", "count" : 3 },
+    { "item" : "siliconboard", "count" : 6 },
+    { "item" : "wire", "count" : 8 }
+  ],
+  "output" : { "item" : "gigamacrochip", "count" : 1 },
+  "groups" : [ "craftingwiring", "logic" ]
+}

@@ -5,6 +5,7 @@
   { "op": "add", "path": "/defaultBlueprints/tier1/-", "value": { "item" : "mcepilecassembly" }},
   { "op": "add", "path": "/defaultBlueprints/tier1/-", "value": { "item" : "macrochip" }},
   { "op": "add", "path": "/defaultBlueprints/tier1/-", "value": { "item" : "megamacrochip" }},
+  { "op": "add", "path": "/defaultBlueprints/tier1/-", "value": { "item" : "gigamacrochip" }},
   { "op": "add", "path": "/defaultBlueprints/tier1/-", "value": { "item" : "minimacrochip" }},
   { "op": "add", "path": "/defaultBlueprints/tier1/-", "value": { "item" : "remotemacrochip" }},
   { "op": "add", "path": "/defaultBlueprints/tier1/-", "value": { "item" : "remoteinput" }},
