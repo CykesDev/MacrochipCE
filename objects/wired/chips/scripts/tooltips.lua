@@ -1,6 +1,8 @@
 tooltipData = {
   ["maininput"] = {
       name = "Main Input", type = "Macrochip Node",
+      -- Katherine's picture in each icon style, not a diagram of the board art
+      sheet = false, iec = true, printed = true,
       image = "maininput.png",
       nodes = { outputs = {right = "Q"} },
       desc = "A Main Input corresponds to one of the Input nodes of the Macrochip object itself, as designated.\n^green;Right-click^white; once placed to pick its node or name it."
@@ -55,6 +57,8 @@ tooltipData = {
     },
   ["mainoutput"] = {
       name = "Main Output", type = "Macrochip Node",
+      -- Katherine's picture in each icon style, not a diagram of the board art
+      sheet = false, iec = true, printed = true,
       image = "mainoutput.png",
       nodes = { inputs = {left = "A"} },
       desc = "A Main Output corresponds to one of the Output nodes of the Macrochip object itself, as designated.\n^green;Right-click^white; once placed to pick its node or name it."
@@ -222,24 +226,32 @@ tooltipData = {
     },
   ["remoteinput"] = {
       name = "Remote Input", type = "Remote Macrochip Node",
+      -- Katherine's picture in each icon style, not a diagram of the board art
+      sheet = false, iec = true, printed = true,
       image = "remoteinput.png",
       nodes = { outputs = {right = "Q"} },
       desc = "A Remote Input corresponds to a specified Remote Input object that has been placed in the world.\n^green;Right-click^white; once placed to choose from a list."
     },
   ["multiremoteinput"] = {
       name = "Multi-Remote Input", type = "Remote Macrochip Node",
+      -- Katherine's picture in each icon style, not a diagram of the board art
+      sheet = false, iec = true, printed = true,
       image = "multiremoteinput.png",
       nodes = { outputs = {right = "Q"} },
       desc = "A Multi-Remote Input takes the input of all Remote Input objects of the selected name within range.\n^green;Right-click^white; once placed to choose from a list."
     },
   ["remoteoutput"] = {
       name = "Remote Output", type = "Remote Macrochip Node",
+      -- Katherine's picture in each icon style, not a diagram of the board art
+      sheet = false, iec = true, printed = true,
       image = "remoteoutput.png",
       nodes = { inputs = {left = "A"} },
       desc = "A Remote Output corresponds to a specified Remote Output object that has been placed in the world.\n^green;Right-click^white; once placed to choose from a list."
     },
   ["multiremoteoutput"] = {
       name = "Multi-Remote Output", type = "Remote Macrochip Node",
+      -- Katherine's picture in each icon style, not a diagram of the board art
+      sheet = false, iec = true, printed = true,
       image = "multiremoteoutput.png",
       nodes = { inputs = {left = "A"} },
       desc = "A Multi-Remote Output sets the output of all the Remote Output objects of the name specified within range.\n^green;Right-click^white; once placed to choose from a list."
@@ -575,13 +587,11 @@ function menuFrame(name)
 end
 
 -- The Main Input and Output's line is drawn by code on the board (it lights
--- up with the signal); pictures of them (the component menu, tooltips) get
--- it unlit from two masks laid over the art at rotation 0, which darken a
--- band and lighten its middle, as drawIOWire does.
+-- up with the signal).
 function mainWireDirective(name)
-  if name ~= "maininput" and name ~= "mainoutput" then return "" end
-  local base = COMPONENT_DIR..name.."wire_"
-  return table.concat({"?blendmult=", base, "mult.png;0;0?blendscreen=", base, "screen.png;0;0"})
+  -- retired: the menu and tooltips use the nodes' own pictures (tooltips/),
+  -- which show the line; kept so older callers draw the art unchanged
+  return ""
 end
 
 -- The style row (default, iec or printed) a part shows in the current icon style.

@@ -1,26 +1,25 @@
--- Sub-circuits, phase 1 (see the design document).
+-- Sub-circuits (see the design document, "Sub-circuits 2.0, revised plan").
 --
--- A circuit with no internal state and no special timing can be saved as a
--- sub-circuit: a single block whose outputs come from a truth table, worked
--- out once when the Datastick is ejected, in one evaluation.
+-- A circuit is saved as a sub-circuit: a sealed block holding a network of
+-- truth tables, built once when the Datastick is ejected (Shift+E).
 --
--- What a circuit may contain (Katherine's test: does the part add internal
--- state to the truth table, or need special timing?):
---   stateless parts     used as they are
---   Delay, Countdown    act as plain buffers (their time is dropped)
---   switches, buttons   frozen as they were when E was pressed; a frozen
---                       control still obeys its input (unwired: a constant;
---                       wired: input AND its frozen state)
---   lights, displays    ignored
---   main inputs/outputs the block's pins, numbered by node
---   remote nodes        disqualify it: a circuit with Remote or Multi-Remote
---                       Inputs or Outputs always ejects as a Circuit
---                       Datastick, since remote nodes could give a block more
---                       pins than it can hold
--- Anything else (memory, flip-flops, latches, timers, edge detectors,
--- counters, shift registers, the randomizer) or any loop disqualifies it.
+--   logic                gates, frozen switches and buttons, flip-flops,
+--                        latches, edge detectors, shift registers, counters
+--                        and the 16x4 Memory all become truth tables (stored
+--                        bits wire back into them); races are tamed by
+--                        family (TAMED_LATCHES)
+--   timed or random      Delays, Countdown Timers, the Timer and the
+--                        Randomizer keep a circuit from becoming one
+--   remote nodes         keep it from becoming one too
+--   lights, displays     ignored
+--   main inputs/outputs  the block's pins, numbered by node
+--   sub-circuits inside  flattened into the new one
+-- No table has more inputs than "subcircuitTableBits" (a single part that
+-- cannot be split may go to 16), and the stick fits the server's
+-- "subcircuitStorageKB". A block shows its outputs together, every Cycles
+-- evaluations (the longest path from its inputs to its outputs).
 
-SUBCIRCUIT_MAX_PINS = 12
+SUBCIRCUIT_MAX_PINS = 16
 
 local STATELESS = {}
 for _, name in ipairs({"and", "or", "not", "nand", "nor", "xor", "xnor", "buffer",
@@ -53,175 +52,1374 @@ local function remoteName(part, list, key)
   return remote and remote.name or key
 end
 
+-- Parts a sub-circuit cannot hold: timed or random, not logic.
+SUB_EXCLUDED = {delay = "Delay", countdowntimer = "Countdown Timer", timer = "Timer",
+  randomizer = "Randomizer", lockdelay = "Lockdelay Gate"}
+
+-- How the latch and flip-flop families settle inside a sub-circuit when Set
+-- and Reset are both active (see the design document): what Q and Q' show,
+-- kept until a clean input changes them. On a board they race instead.
+TAMED_LATCHES = {
+  srflipflop = {false, false}, srlatch = {false, false}, gatedsrlatch = {false, false},
+  jkflipflop = {true, true}, jklatch = {true, true},
+  dataflipflop = {false, true}, datalatch = {false, true},
+  toggleflipflop = {true, false}, togglelatch = {true, false}
+}
+
+-- Server settings for sub-circuits: the editor uses the ones its chip sent
+-- (the server's), else its own copy of macrochipce.config.
+local function subSetting(key, default)
+  if getSetting then return getSetting(key, default) end
+  local ok, settings = pcall(root.assetJson, "/macrochipce.config")
+  if ok and type(settings) == "table" and settings[key] ~= nil then return settings[key] end
+  return default
+end
+
+-- The most inputs any one table may have (a cap; grouping decides the rest), 4 to 16.
+function subTableBits()
+  local n = tonumber(subSetting("subcircuitTableBits", 16)) or 16
+  return math.max(4, math.min(16, math.floor(n)))
+end
+
+-- The storage budget for a Sub-Circuit Datastick, in KB.
+function subStorageKB()
+  local n = tonumber(subSetting("subcircuitStorageKB", 64)) or 64
+  return math.max(1, n)
+end
+
+-- The settings a chip sends its editor (read on the server).
+function subServerSettings()
+  local ok, settings = pcall(root.assetJson, "/macrochipce.config")
+  return ok and type(settings) == "table" and settings or {}
+end
+
+-- LOGGING
+-- verboseLog: how sticks are built, their tables stored, placed and sent
+-- ([MCE:log] lines, as editorLog/chipLog). subcircuitTraceLog: blocks at
+-- work, every evaluation that changes what a block shows, and a summary of
+-- busy blocks every few seconds ([MCE:trace] lines). Each side (chip,
+-- editor) reads both from its own macrochipce.config.
+function subLog(event, fields)
+  if type(editorLog) == "function" then editorLog(event, fields)
+  elseif type(chipLog) == "function" then chipLog(event, fields)
+  elseif type(mceLog) == "function" then mceLog("sub", event, fields) end
+end
+
+local traceOn
+function subTraceOn()
+  if traceOn == nil then
+    traceOn = type(getSetting) == "function" and getSetting("subcircuitTraceLog", false) == true or false
+  end
+  return traceOn
+end
+
+function subTrace(event, fields)
+  if not subTraceOn() then return end
+  local line = {src = type(editorLog) == "function" and "editor" or "chip", e = event,
+    t = math.floor(world.time() * 1000)}
+  if type(editorLog) == "function" then
+    local pos = self.position or {0, 0}
+    line.id, line.n = math.floor(pos[1])..","..math.floor(pos[2]), self.circuitName
+  else
+    line.id, line.n = self.pos, storage and storage.circuitName
+  end
+  for key, value in pairs(fields or {}) do line[key] = value end
+  sb.logInfo("[MCE:trace] %s", sb.printJson(line))
+end
+
+-- "1010": levels as a row of digits
+function subLevelText(levels, n)
+  local s = {}
+  for i = 1, n do s[i] = levels[i] and "1" or "0" end
+  return table.concat(s)
+end
+
+-- PROGRESS
+-- What a build is doing, for the editor's progress overlay: a stage name and
+-- how far through the whole build it is (0 to 1).
+-- (a build may take several tries: each try fills only part of what is
+-- left of the bar, set by subBuildWithinBudget, so the bar never goes back)
+function subProgressSet(stage, fraction)
+  local f = math.max(0, math.min(1, fraction or 0))
+  local span = self.subProgressSpan
+  if span then
+    f = span[1] + (span[2] - span[1]) * f
+    local last = self.subProgress and self.subProgress.fraction or 0
+    if f < last then f = last end
+  end
+  self.subProgress = {stage = stage, fraction = f}
+end
+
+local function copyValue(v)
+  if type(v) ~= "table" then return v end
+  local t = {}
+  for k, x in pairs(v) do t[k] = copyValue(x) end
+  return t
+end
+
+local function sortedKeys(set)
+  local list = {}
+  for k in pairs(set) do list[#list + 1] = k end
+  table.sort(list)
+  return list
+end
+
+-- A value as text with its keys sorted (to compare part states).
+local function stateText(v)
+  if type(v) ~= "table" then return tostring(v) end
+  local keys = {}
+  for k in pairs(v) do keys[#keys + 1] = tostring(k) end
+  table.sort(keys)
+  local out = {}
+  for _, k in ipairs(keys) do
+    local value = v[k]
+    if value == nil then value = v[tonumber(k)] end
+    out[#out + 1] = k.."="..stateText(value)
+  end
+  return "{"..table.concat(out, ",").."}"
+end
+
+-- Fields of a part that are not its state.
+local STATIC_FIELDS = {name = true, ori = true, mirror = true, inputPins = true, outputPins = true,
+  inputLevel = true, node = true, revision = true, sub = true, shape = true, label = true}
+
+local function partState(part)
+  local state = {}
+  for k, v in pairs(part) do
+    if not STATIC_FIELDS[k] then state[k] = v end
+  end
+  return state
+end
+
+-- Explores a stateful part: every state it can reach from a cold start,
+-- with its wired inputs taking every combination (unwired inputs stay as
+-- they are on the board). Runs the part's own code, one evaluation at a
+-- time, with races tamed. Returns the transitions, or nil when it has too
+-- many states or inputs to explore.
+local function exploreState(pos, part, pins, wired, limitStates, yieldEvery)
+  local name = part.name
+  local inputs = #(part.inputPins or {})
+  local srcPins, cellPins = {}, {}
+  local cold = copyValue(part)
+  cold.inputPins, cold.outputPins = {}, {}
+  for i = 1, inputs do
+    local id = "x"..i
+    cold.inputPins[i] = id
+    srcPins[i] = "s"..i
+    cellPins[id] = {level = false, OC = wired[i] and {[srcPins[i]] = true} or {},
+      connections = {from = wired[i] and {[srcPins[i]] = 1} or {}, to = {}}}
+    cellPins[srcPins[i]] = {level = false, OC = {}, connections = {from = {}, to = {[id] = 1}}}
+  end
+  for k = 1, #(part.outputPins or {}) do
+    local id = "y"..k
+    cold.outputPins[k] = id
+    cellPins[id] = {level = false, OC = {}, connections = {from = {}, to = {x = 1}}}
+  end
+  coldStart({[pos] = cold}, cellPins)
+  local wiredList = {}
+  for i = 1, inputs do if wired[i] then wiredList[#wiredList + 1] = i end end
+  if #wiredList > 12 then return nil end
+  local sims = 0
+  local combos = math.floor(2 ^ #wiredList)
+
+  local states, index, queue = {}, {}, {}
+  local function add(p)
+    local text = stateText(partState(p))
+    if not index[text] then
+      states[#states + 1] = copyValue(p)
+      index[text] = #states
+      queue[#queue + 1] = #states
+    end
+    return index[text]
+  end
+  add(cold)
+  local trans = {}
+  local netlist, savedPins, tame, metastable = self.netlist, self.pins, self.tameLatches, self.metastable
+  self.tameLatches = true
+  local ok, err = pcall(function()
+    local head = 1
+    while head <= #queue do
+      local s = queue[head]
+      head = head + 1
+      trans[s] = {}
+      for c = 0, combos - 1 do
+        local p = copyValue(states[s])
+        for j, i in ipairs(wiredList) do
+          cellPins[srcPins[i]].level = math.floor(c / 2 ^ (j - 1)) % 2 == 1
+        end
+        for id, pin in pairs(cellPins) do
+          if id:sub(1, 1) == "x" or id:sub(1, 1) == "y" then pin.level = false end
+        end
+        self.netlist, self.pins = {[pos] = p}, cellPins
+        netlistCalculation(1)
+        local out = {}
+        for k = 1, #p.outputPins do out[k] = (p.outputLevel or {})[k] == true end
+        trans[s][c] = {out = out, nxt = add(p)}
+        if #states > limitStates then error("too many states", 0) end
+        sims = sims + 1
+        if sims > 400000 then error("too many states", 0) end
+        if yieldEvery and sims % yieldEvery == 0 then
+          -- the editor runs between steps: leave it as it was meanwhile
+          self.netlist, self.pins, self.tameLatches = netlist, savedPins, tame
+          coroutine.yield()
+          self.tameLatches = true
+        end
+      end
+    end
+  end)
+  self.netlist, self.pins, self.tameLatches, self.metastable = netlist, savedPins, tame, metastable
+  if not ok then
+    if err == "too many states" then return nil end
+    error(err, 0)
+  end
+  local bits = 0
+  while 2 ^ bits < #states do bits = bits + 1 end
+  return {trans = trans, wiredList = wiredList, bits = bits, states = #states}
+end
+
 -- Checks a circuit. Returns a plan for buildSubCircuit, or nil and the
 -- reason it cannot be a sub-circuit (shown to the player).
 function analyzeSubCircuit(netlist, pins, remoteInputs, remoteOutputs)
-  local pinOwner = {}
-  for pos, part in pairs(netlist) do
-    for _, pin in ipairs(part.outputPins or {}) do pinOwner[pin] = pos end
-  end
-
-  -- what is in it
   local notes, inputs, outputs, keys = {}, {}, {}, {}
   local seenIn, seenOut = {}, {}
-  local buffered, frozen = 0, 0
+  local frozen = 0
   for pos, part in pairs(netlist) do
     local name = part.name
     if (INPUTS[name] or OUTPUTS[name]) and name ~= "maininput" and name ~= "mainoutput" then
       return nil, "Has Remote nodes; it stays a full circuit."
+    elseif SUB_EXCLUDED[name] then
+      return nil, "Has a "..SUB_EXCLUDED[name]..", which is timed or random, not logic."
     elseif INPUTS[name] or OUTPUTS[name] then
-      local key, label, remote
-      if name == "maininput" or name == "mainoutput" then
-        key, label = "m"..tostring(part.node), part.node
-      else
-        local list = INPUTS[name] and remoteInputs or remoteOutputs
-        remote = remoteName(part, list, pos)
-        key = "r"..tostring(remote)
-      end
+      local key = "m"..tostring(part.node)
       keys[pos] = key
       local set, seen = INPUTS[name] and inputs or outputs, INPUTS[name] and seenIn or seenOut
       if not seen[key] then
         seen[key] = true
-        set[#set + 1] = {key = key, node = label, remote = remote}
+        set[#set + 1] = {key = key, node = part.node}
       end
-    elseif BUFFERED[name] then
-      buffered = buffered + 1
     elseif FROZEN[name] then
       frozen = frozen + 1
-    elseif component[name] and component[name].sub then
-      -- a sub-circuit inside: one more table, looked up as it stands
-    elseif not STATELESS[name] and not IGNORED[name] then
-      return nil, "Contains a "..partTitle(name).." (memory or timing)."
     end
   end
-  if #outputs == 0 then return nil, "Has no outputs." end
+  if #outputs == 0 then return nil, "Has no Main Outputs; a sub-circuit needs at least one." end
   if #inputs > SUBCIRCUIT_MAX_PINS then
     return nil, "Has "..#inputs.." inputs; a sub-circuit can have up to "..SUBCIRCUIT_MAX_PINS.."."
   end
   if #outputs > SUBCIRCUIT_MAX_PINS then
     return nil, "Has "..#outputs.." outputs; a sub-circuit can have up to "..SUBCIRCUIT_MAX_PINS.."."
   end
+  for _, set in ipairs({inputs, outputs}) do
+    table.sort(set, function(a, b) return a.node < b.node end)
+    for _, pin in ipairs(set) do pin.label = pin.node end
+  end
+  if frozen > 0 then notes[#notes + 1] = "Switches and buttons are frozen as they are now." end
+  return {inputs = inputs, outputs = outputs, notes = notes, keys = keys,
+    bits = subTableBits(), budget = subStorageKB()}
+end
 
-  -- pin numbers: main nodes keep their numbers, remote ones follow
-  local function number(set)
-    local top = 0
-    for _, pin in ipairs(set) do if pin.node then top = math.max(top, pin.node) end end
-    table.sort(set, function(a, b)
-      if (a.node ~= nil) ~= (b.node ~= nil) then return a.node ~= nil end
-      if a.node then return a.node < b.node end
-      return tostring(a.remote) < tostring(b.remote)
-    end)
-    for _, pin in ipairs(set) do
-      if not pin.node then top = top + 1; pin.label = top else pin.label = pin.node end
+-- The 16x4 Memory as its equivalent logic (see the design document): an
+-- address decoder, 64 one-bit cells and an output pick per data bit, with
+-- the outputs held while the chip is disabled. Adds nodes to the graph.
+local function memoryRecipe(pos, src, wiredE, addNode)
+  -- src(i): the source wires of the part's input i
+  local w = pos.."/"
+  local function inp(i) return src(i) end
+  local function cells(word, bit) return w.."c"..word.."_"..bit end
+  -- write line for each word: CS, enabled, RW high, address matches
+  for word = 1, 16 do
+    local a = word - 1
+    addNode({ins = {inp(5), inp(11), inp(10), inp(6), inp(7), inp(8), inp(9)}, outs = {w.."we"..word},
+      eval = function(l)
+        local enabled = not wiredE or l[2]
+        local addr = (l[4] and 8 or 0) + (l[5] and 4 or 0) + (l[6] and 2 or 0) + (l[7] and 1 or 0)
+        return {l[1] and enabled and l[3] and addr == a}
+      end})
+    for bit = 1, 4 do
+      -- a cell: Master Reset clears it; its word's write line loads it
+      addNode({ins = {{w.."we"..word}, inp(12), inp(bit), {cells(word, bit)}}, outs = {cells(word, bit)},
+        eval = function(l)
+          if l[2] then return {false} end
+          if l[1] then return {l[3]} end
+          return {l[4]}
+        end})
     end
   end
-  number(inputs)
-  number(outputs)
+  -- output pick for each data bit: four words by A2 A1, then the group by A4 A3
+  local outs = {}
+  for bit = 1, 4 do
+    for group = 0, 3 do
+      local ins = {inp(8), inp(9)}
+      for k = 1, 4 do ins[#ins + 1] = {cells(group * 4 + k, bit)} end
+      addNode({ins = ins, outs = {w.."g"..group.."_"..bit}, eval = function(l)
+        local k = (l[1] and 2 or 0) + (l[2] and 1 or 0)
+        return {l[3 + k]}
+      end})
+    end
+    local out = w.."o"..bit
+    outs[bit] = out
+    local ins = {inp(12), inp(5), inp(11), inp(10), inp(6), inp(7)}
+    for group = 0, 3 do ins[#ins + 1] = {w.."g"..group.."_"..bit} end
+    ins[#ins + 1] = {out}
+    addNode({ins = ins, outs = {out}, eval = function(l)
+      if l[1] then return {false} end                      -- Master Reset
+      if not l[2] then return {false} end                  -- not selected
+      if wiredE and not l[3] then return {l[11]} end       -- disabled: hold
+      if l[4] then return {false} end                      -- writing
+      local group = (l[5] and 2 or 0) + (l[6] and 1 or 0)
+      return {l[7 + group]}                                -- reading
+    end})
+  end
+  return outs
+end
 
-  -- wiring order, and loops: a part runs after every part that feeds it
-  local order, state = {}, {}
-  local function feeders(pos)
+-- Builds a sub-circuit for a plan from analyzeSubCircuit, at a table size
+-- of bits inputs. Runs as a coroutine body (yields every rowsPerStep rows).
+-- Returns the data saved on the stick, or nil and the reason.
+--
+-- Every part becomes logic in a graph of nodes over wires: plain gates and
+-- frozen controls as they are, stateful parts as their states explored
+-- (their stored bits are wires looping back into them), the 16x4 Memory
+-- through its recipe, and sub-circuits inside flattened into their tables.
+-- The nodes are then grouped into truth tables of at most bits inputs:
+-- wires that close a loop are cut (each loop takes one evaluation per node,
+-- as on a board), and a group too wide is cut at its nodes' input wires.
+function buildSubCircuit(plan, netlist, pins, rowsPerStep, bits)
+  local N = bits or plan.bits or 12
+  local nodes, producer = {}, {}
+  local report = {parts = {}, splits = 0}
+  -- progress: one stage per stateful part (one at a time), then reducing,
+  -- then the tables (counted twice: they are most of the work)
+  local stageTotal, stageDone, stageNow = 2, 0, nil
+  for _, part in pairs(netlist) do
+    if not (STATELESS[part.name] or FROZEN[part.name] or IGNORED[part.name] or part.name == "maininput"
+        or part.name == "mainoutput" or type(part.sub) == "table") then
+      stageTotal = stageTotal + 1
+    end
+  end
+  stageTotal = stageTotal + 2
+  local function stage(text, weight)
+    if stageNow then stageDone = stageDone + stageNow.weight end
+    stageNow = {text = text, weight = weight or 1}
+    subProgressSet(text, stageDone / stageTotal)
+  end
+  local function progress(f)
+    if stageNow then subProgressSet(stageNow.text, (stageDone + stageNow.weight * f) / stageTotal) end
+  end
+  stage("Reading the circuit")
+  local function note(pos, name, as, extra)
+    local entry = {pos = pos, part = name, as = as}
+    for k, v in pairs(extra or {}) do entry[k] = v end
+    report.parts[#report.parts + 1] = entry
+  end
+  local inputWire = {}       -- a main input part's output pin -> its block input
+  local function addNode(node)
+    nodes[#nodes + 1] = node
+    node.id = #nodes
+    for _, wire in ipairs(node.outs) do producer[wire] = node end
+    return node
+  end
+  local pinOwner = {}
+  for pos, part in pairs(netlist) do
+    for _, pin in ipairs(part.outputPins or {}) do pinOwner[pin] = pos end
+  end
+  local inIndex = {}
+  for i, pin in ipairs(plan.inputs) do inIndex[pin.key] = i end
+  local outWires = {}
+  for i = 1, #plan.outputs do outWires[i] = {} end
+  local outIndex = {}
+  for i, pin in ipairs(plan.outputs) do outIndex[pin.key] = i end
+
+  -- the wires feeding input i of a part (several are wired-OR); wires from
+  -- parts that drive nothing (lights) are dropped
+  local alias = {}            -- an output pin standing for other wires (flattened blocks)
+  local function sources(pos, i, depth)
+    depth = (depth or 0) + 1
+    if depth > 64 then return {} end
+    local pin = pins[(netlist[pos].inputPins or {})[i]]
     local list = {}
-    for _, pin in ipairs(netlist[pos].inputPins or {}) do
-      local p = pins[pin]
-      for src in pairs(p and p.OC or {}) do
-        local owner = pinOwner[src]
-        if owner then list[#list + 1] = owner end
+    for src in pairs(pin and pin.OC or {}) do
+      if alias[src] then
+        for _, w in ipairs(alias[src]) do
+          if type(w) == "table" then
+            -- a block passing one of its own inputs straight through
+            for _, s in ipairs(sources(pinOwner[src], w.block, depth)) do list[#list + 1] = s end
+          else
+            list[#list + 1] = w
+          end
+        end
+      elseif pinOwner[src] then
+        list[#list + 1] = src
+      end
+    end
+    table.sort(list)
+    return list
+  end
+  local function isWired(pos, i)
+    local pin = pins[(netlist[pos].inputPins or {})[i]]
+    return pin and next(pin.connections.from) ~= nil or false
+  end
+
+  local positions = sortedKeys(netlist)
+  -- flattened blocks first, so their outputs can stand for their wires
+  local pending = {}
+  for _, pos in ipairs(positions) do
+    local part = netlist[pos]
+    if type(part.sub) == "table" then
+      local sub = part.sub
+      local prefix = pos.."/"
+      if type(sub.net) == "table" and sub.net.v == 5 then
+        local net = sub.net
+        local inner = {}
+        for i, list in ipairs(net.ins) do
+          for _, w in ipairs(list) do inner[w] = {block = i} end
+        end
+        note(pos, part.subName or "sub-circuit", "built in", {tables = #net.tables})
+        for ti, t in ipairs(net.tables) do
+          local tbl = t.tbl or (self.subLibrary or {})[t.lib] or (sub.lib or {})[t.lib]
+          if type(tbl) ~= "table" then return nil, "A sub-circuit inside it is damaged." end
+          pending[#pending + 1] = {pos = pos, prefix = prefix, inner = inner, t = t, tbl = tbl}
+        end
+        for k, list in ipairs(net.outs) do
+          local wires = {}
+          for _, w in ipairs(list) do wires[#wires + 1] = inner[w] and {block = inner[w].block} or prefix..w end
+          alias[(part.outputPins or {})[k] or ""] = wires
+        end
+      elseif type(sub.rows) == "string" then
+        -- a block from before sub-components: one table over its inputs
+        note(pos, part.subName or "sub-circuit", "built in (one table)")
+        local wires = {}
+        for k = 1, #sub.outputs do wires[k] = prefix.."o"..k end
+        pending[#pending + 1] = {pos = pos, prefix = prefix, rows = sub, outs = wires}
+        for k, w in ipairs(wires) do alias[(part.outputPins or {})[k] or ""] = {w} end
+      else
+        return nil, "A sub-circuit inside it is from an older version: eject it again."
+      end
+    end
+  end
+  for _, job in ipairs(pending) do
+    local pos, prefix = job.pos, job.prefix
+    if job.rows then
+      local ins = {}
+      for i = 1, #job.rows.inputs do ins[i] = sources(pos, i) end
+      local sub = job.rows
+      addNode({ins = ins, outs = job.outs, eval = function(l) return subCircuitLookup(sub, l) end})
+    else
+      local t, tbl = job.t, job.tbl
+      local ins = {}
+      for i, w in ipairs(t.ins) do
+        ins[i] = job.inner[w] and sources(pos, job.inner[w].block) or {prefix..w}
+      end
+      local outs = {}
+      for k, w in ipairs(t.outs) do outs[k] = prefix..w end
+      addNode({ins = ins, outs = outs, eval = function(l) return subTableLookup(tbl, l) end})
+    end
+  end
+
+  for _, pos in ipairs(positions) do
+    local part = netlist[pos]
+    local name = part.name
+    local nIn = #(part.inputPins or {})
+    if name == "maininput" then
+      local pin = (part.outputPins or {})[1]
+      if pin then inputWire[pin] = inIndex[plan.keys[pos]] end
+    elseif name == "mainoutput" then
+      local list = outWires[outIndex[plan.keys[pos]]]
+      for _, s in ipairs(sources(pos, 1)) do list[#list + 1] = s end
+    elseif type(part.sub) == "table" then
+      -- flattened above
+    elseif IGNORED[name] or not gateFunction(name) and not FROZEN[name] then
+      -- drives nothing
+      note(pos, name, "left out (drives nothing)")
+    elseif name == "16x4memory" then
+      stage("Building the 16x4 Memory at "..pos)
+      note(pos, name, "recipe")
+      local outs = memoryRecipe(pos, function(i) return sources(pos, i) end, isWired(pos, 11), addNode)
+      for k, w in ipairs(outs) do alias[(part.outputPins or {})[k] or ""] = {w} end
+    elseif STATELESS[name] or FROZEN[name] then
+      note(pos, name, FROZEN[name] and "frozen" or "logic")
+      local ins = {}
+      for i = 1, nIn do ins[i] = sources(pos, i) end
+      addNode({ins = ins, outs = copyValue(part.outputPins or {}), eval = function(l)
+        if name == "switchbank" then
+          local out = {}
+          for k = 1, 4 do out[k] = (part.outputLevel or {})[k] or false end
+          return out
+        elseif FROZEN[name] then
+          local on = part.on == true or part.held == true
+          return {on and (not isWired(pos, 1) or l[1])}
+        end
+        return gateFunction(name)(pos, l, 0)
+      end})
+    else
+      -- a stateful part: its states explored, its stored bits wires
+      local wired = {}
+      for i = 1, nIn do wired[i] = isWired(pos, i) end
+      stage("Working out the "..partTitle(name).." at "..pos)
+      local ex = exploreState(pos, part, pins, wired, 512, rowsPerStep)
+      if not ex then
+        return nil, "Cannot eject as sub-circuit. Too complex: its "..partTitle(name).." has too many states."
+      end
+      note(pos, name, "states", {states = #ex.trans, bits = ex.bits, inputs = #ex.wiredList})
+      local stateWires = {}
+      for b = 1, ex.bits do stateWires[b] = pos.."#"..b end
+      local ins = {}
+      for j, i in ipairs(ex.wiredList) do ins[j] = sources(pos, i) end
+      for b, w in ipairs(stateWires) do ins[#ins + 1] = {w} end
+      local outs = copyValue(part.outputPins or {})
+      local nOut = #outs
+      for _, w in ipairs(stateWires) do outs[#outs + 1] = w end
+      local nWired = #ex.wiredList
+      addNode({ins = ins, outs = outs, eval = function(l)
+        local c, s = 0, 0
+        for j = 1, nWired do if l[j] then c = c + math.floor(2 ^ (j - 1)) end end
+        for b = 1, ex.bits do if l[nWired + b] then s = s + math.floor(2 ^ (b - 1)) end end
+        local tr = ex.trans[s + 1] and ex.trans[s + 1][c]
+        local out = {}
+        if not tr then
+          for k = 1, nOut + ex.bits do out[k] = false end
+          return out
+        end
+        for k = 1, nOut do out[k] = tr.out[k] end
+        local nxt = tr.nxt - 1
+        for b = 1, ex.bits do out[nOut + b] = math.floor(nxt / 2 ^ (b - 1)) % 2 == 1 end
+        return out
+      end})
+    end
+  end
+  -- wires that came from a Memory or a flattened block's outputs
+  for _, node in ipairs(nodes) do
+    for i, list in ipairs(node.ins) do
+      local out = {}
+      for _, w in ipairs(list) do
+        if alias[w] then for _, a in ipairs(alias[w]) do out[#out + 1] = a end else out[#out + 1] = w end
+      end
+      node.ins[i] = out
+    end
+  end
+  for i, list in ipairs(outWires) do
+    local out = {}
+    for _, w in ipairs(list) do
+      if alias[w] then for _, a in ipairs(alias[w]) do out[#out + 1] = a end else out[#out + 1] = w end
+    end
+    outWires[i] = out
+  end
+  local function isNodeWire(w) return producer[w] ~= nil end
+
+  -- REDUCTION 1: Main Inputs with the same node number are one signal, so
+  -- every part reads the same wire for them (fewer table inputs)
+  stage("Reducing")
+  local canon, isInput = {}, {}
+  for pin, i in pairs(inputWire) do
+    if i and (not canon[i] or pin < canon[i]) then canon[i] = pin end
+  end
+  local inputCanon = {}
+  for pin, i in pairs(inputWire) do
+    if i then inputCanon[pin] = canon[i]; isInput[canon[i]] = true end
+  end
+  report.mergedInputs = 0
+  for _ in pairs(inputCanon) do report.mergedInputs = report.mergedInputs + 1 end
+  for _ in pairs(isInput) do report.mergedInputs = report.mergedInputs - 1 end
+  local function canonList(list)
+    local out, seenW = {}, {}
+    for _, w in ipairs(list) do
+      local c = inputCanon[w] or w
+      if not seenW[c] then seenW[c] = true; out[#out + 1] = c end
+    end
+    table.sort(out)
+    return out
+  end
+  for _, node in ipairs(nodes) do
+    for i, list in ipairs(node.ins) do node.ins[i] = canonList(list) end
+  end
+  for i, list in ipairs(outWires) do outWires[i] = canonList(list) end
+
+  -- a node's input sources that are node outputs
+  local function feeders(node)
+    local list = {}
+    for _, srcs in ipairs(node.ins) do
+      for _, w in ipairs(srcs) do
+        if producer[w] then list[#list + 1] = producer[w] end
       end
     end
     return list
   end
-  local looped = false
-  local function visit(pos)
-    if state[pos] == "done" then return end
-    if state[pos] == "open" then looped = true return end
-    state[pos] = "open"
-    for _, src in ipairs(feeders(pos)) do
-      visit(src)
-      if looped then return end
+
+  -- every wire of a loop is cut (one evaluation per node round the loop)
+  local cut, index, low, onStack, stack, counter = {}, {}, {}, {}, {}, 0
+  local function strong(node)
+    counter = counter + 1
+    index[node], low[node] = counter, counter
+    stack[#stack + 1], onStack[node] = node, true
+    local selfLoop = false
+    for _, f in ipairs(feeders(node)) do
+      if f == node then selfLoop = true end
+      if not index[f] then
+        strong(f)
+        low[node] = math.min(low[node], low[f])
+      elseif onStack[f] then
+        low[node] = math.min(low[node], index[f])
+      end
     end
-    state[pos] = "done"
-    order[#order + 1] = pos
+    if low[node] == index[node] then
+      local members = {}
+      repeat
+        local m = table.remove(stack)
+        onStack[m] = nil
+        members[#members + 1] = m
+      until m == node
+      if #members > 1 or selfLoop then
+        for _, m in ipairs(members) do
+          for _, w in ipairs(m.outs) do cut[w] = true end
+        end
+      end
+    end
   end
-  local positions = {}
-  for pos in pairs(netlist) do positions[#positions + 1] = pos end
-  table.sort(positions)
-  for _, pos in ipairs(positions) do
-    visit(pos)
-    if looped then return nil, "Contains a loop (a signal feeds back into itself)." end
+  for _, node in ipairs(nodes) do
+    if not index[node] then strong(node) end
   end
 
-  if buffered > 0 then notes[#notes + 1] = "Delays and Countdown Timers act as plain buffers." end
-  if frozen > 0 then notes[#notes + 1] = "Switches and buttons are frozen as they are now." end
-  return {order = order, inputs = inputs, outputs = outputs, notes = notes, keys = keys}
-end
+  -- nodes in wiring order (cut wires count as outside)
+  local order, seen = {}, {}
+  local function visit(node)
+    if seen[node] then return end
+    seen[node] = true
+    for _, srcs in ipairs(node.ins) do
+      for _, w in ipairs(srcs) do
+        if producer[w] and not cut[w] then visit(producer[w]) end
+      end
+    end
+    order[#order + 1] = node
+  end
+  for _, node in ipairs(nodes) do visit(node) end
 
--- Works out the truth table for a plan from analyzeSubCircuit. Runs as a
--- coroutine body: yields every rowsPerStep rows so a big table (up to 4,096
--- rows) is spread over several frames. Returns the table description saved
--- on the Datastick: rows is a string of hex digits, width digits per row,
--- row r (counting from 0) holding the outputs for input bits r (input pin i
--- = bit i-1; output pin i = bit i-1 of the row's value).
-function buildSubCircuit(plan, netlist, pins, rowsPerStep)
-  local inputs, outputs = plan.inputs, plan.outputs
-  local inIndex, outIndex = {}, {}
-  for i, pin in ipairs(inputs) do inIndex[pin.key] = i end
-  for i, pin in ipairs(outputs) do outIndex[pin.key] = i end
-  local width = math.max(1, math.ceil(#outputs / 4))
-  local rowCount = 2 ^ #inputs
-  local rows = {}
-
-  for r = 0, rowCount - 1 do
-    local value, result = {}, 0
-    local function levelsOf(part)
+  -- evaluates wires for one assignment of leaf wires (inputs and cut
+  -- wires); a fixed wire is its constant, anything else unknown is low
+  local fixed = {}
+  local same = {}            -- a wire found equal to another (reduction 5)
+  -- (made once per wire and called once per row: assign is changed in
+  -- place between calls, and each call starts with nothing worked out)
+  local function evaluator(assign)
+    local done, wires, value = {}, {}, nil
+    local function run(node)
       local levels = {}
-      for i, pin in ipairs(part.inputPins or {}) do
+      for i, srcs in ipairs(node.ins) do
         local level = false
-        for src in pairs((pins[pin] and pins[pin].OC) or {}) do
-          if value[src] then level = true break end
+        for _, w in ipairs(srcs) do
+          if value(w) then level = true break end
         end
         levels[i] = level
       end
-      return levels
+      local out = node.eval(levels) or {}
+      for k, w in ipairs(node.outs) do wires[w] = out[k] == true end
+      done[node] = true
     end
-    for _, pos in ipairs(plan.order) do
-      local part = netlist[pos]
-      local name = part.name
-      local levels = levelsOf(part)
-      local out
-      if INPUTS[name] then
-        local i = inIndex[plan.keys[pos]]
-        out = {i and (math.floor(r / 2 ^ (i - 1)) % 2 == 1) or false}
-      elseif OUTPUTS[name] then
-        local i = outIndex[plan.keys[pos]]
-        if i and levels[1] then result = result | math.floor(2 ^ (i - 1)) end
-      elseif BUFFERED[name] then
-        out = {levels[1]}
-      elseif name == "switchbank" then
-        out = {}
-        for i = 1, 4 do out[i] = (part.outputLevel or {})[i] or false end
-      elseif FROZEN[name] then
-        local on = part.on == true or part.held == true
-        local wired = part.inputPins and part.inputPins[1] and pins[part.inputPins[1]]
-          and next(pins[part.inputPins[1]].connections.from)
-        out = {on and (not wired or levels[1])}
-      elseif STATELESS[name] or (component[name] and component[name].sub) then
-        out = gateFunction(name)(pos, levels, 0)
-      end
-      if out then
-        for i, pin in ipairs(part.outputPins or {}) do value[pin] = out[i] == true end
-      end
+    function value(w)
+      if same[w] then return value(same[w]) end
+      local a = assign[w]
+      if a ~= nil then return a end
+      if fixed[w] ~= nil then return fixed[w] end
+      local node = producer[w]
+      if not node or cut[w] then return false end
+      if not done[node] then run(node) end
+      return wires[w] == true
     end
-    rows[r + 1] = string.format("%0"..width.."x", result)
-    if rowsPerStep and (r + 1) % rowsPerStep == 0 then coroutine.yield((r + 1) / rowCount) end
+    return function(w)  -- a target wire: its own node, run for this assignment
+      done, wires = {}, {}
+      local node = producer[w]
+      if fixed[w] ~= nil then return fixed[w] end
+      if not node then return value(w) end
+      run(node)
+      return wires[w] == true
+    end
+  end
+  -- the truth vector of a target wire over its live leaves (nil if too wide)
+  local steps = 0
+  -- counts work and pauses the build every so often, so no single frame
+  -- runs long (Starbound stops a script that runs too long in one go)
+  local function work(n)
+    steps = steps + (n or 1)
+    if rowsPerStep and steps >= rowsPerStep then steps = 0; coroutine.yield() end
+  end
+  local function truth(w, leaves)
+    local n = #leaves
+    -- (a wire this wide almost always depends on all of them, and working
+    -- it out row by row would cost far more than it could save)
+    if n > SUB_ANALYSE_BITS then return nil end
+    local vec, assign = {}, {}
+    local at = evaluator(assign)
+    for r = 0, (1 << n) - 1 do
+      for i, x in ipairs(leaves) do assign[x] = (r >> (i - 1)) & 1 == 1 end
+      vec[r] = at(w)
+      work()
+    end
+    return vec
   end
 
-  local function labels(set)
+  -- every wire's leaves: the inputs and cut wires it is worked out from
+  local raw = {}
+  local function rawOf(w)
+    if not producer[w] or cut[w] then return {[w] = true} end
+    return raw[w] or {}
+  end
+  for _, node in ipairs(order) do
+    local set = {}
+    for _, srcs in ipairs(node.ins) do
+      for _, w in ipairs(srcs) do
+        for x in pairs(rawOf(w)) do set[x] = true end
+      end
+    end
+    for _, w in ipairs(node.outs) do raw[w] = set end
+  end
+
+  -- REDUCTION 2: stored bits that can never be set. Every loop wire starts
+  -- low (as the block does); a loop wire stays "never set" until some
+  -- combination of inputs and already-settable loop wires can raise it
+  local loops = {}
+  for w in pairs(cut) do if producer[w] then loops[#loops + 1] = w end end
+  table.sort(loops)
+  local varies = {}
+  local function live(x) return isInput[x] or (cut[x] and varies[x]) end
+  local function liveLeaves(set)
     local list = {}
-    for i, pin in ipairs(set) do list[i] = {label = pin.label, key = pin.key, remote = pin.remote} end
+    for x in pairs(set) do if live(x) then list[#list + 1] = x end end
+    table.sort(list)
     return list
   end
-  return {inputs = labels(inputs), outputs = labels(outputs), width = width, rows = table.concat(rows)}
+  local changed = true
+  while changed do
+    changed = false
+    for li, w in ipairs(loops) do
+      if not varies[w] then
+        local vec = truth(w, liveLeaves(raw[w] or {}))
+        local can = vec == nil
+        if vec then for _, v in pairs(vec) do if v then can = true break end end end
+        if can then varies[w], changed = true, true end
+      end
+      progress(0.5 * li / math.max(1, #loops))
+    end
+  end
+  report.constants = 0
+  for _, w in ipairs(loops) do
+    if not varies[w] then fixed[w] = false; report.constants = report.constants + 1 end
+  end
+
+  -- each node's support: the outside wires its outputs depend on
+  local support = {}
+  local function supportOf(w)
+    if fixed[w] ~= nil then return {} end
+    if not producer[w] or cut[w] then return {[w] = true} end
+    return support[w] or {}
+  end
+  local function gather(node)
+    local set, n = {}, 0
+    for _, srcs in ipairs(node.ins) do
+      for _, w in ipairs(srcs) do
+        for x in pairs(supportOf(w)) do
+          if not set[x] then set[x], n = true, n + 1 end
+        end
+      end
+    end
+    return set, n
+  end
+  -- the most inputs a table may have: the cap, and never more than a table
+  -- that could fit in the storage limit on its own (a table doubles with
+  -- each input, so one that can never fit is not planned, then thrown away)
+  local fitBits = 0
+  local budgetBytesPlan = (plan.budget or 64) * 1024
+  while fitBits < SUBCIRCUIT_TABLE_MAX
+    and 2 ^ (fitBits + 1) + 6 * (fitBits + 2) + 60 <= budgetBytesPlan do fitBits = fitBits + 1 end
+  local limit = math.max(math.min(N, fitBits), 1)
+  report.limitBits = limit
+  for _, node in ipairs(order) do
+    local set, n = gather(node)
+    if n > limit then
+      report.splits = report.splits + 1
+      for _, srcs in ipairs(node.ins) do
+        for _, w in ipairs(srcs) do if producer[w] then cut[w] = true end end
+      end
+      set, n = gather(node)
+      if n > SUBCIRCUIT_TABLE_MAX then
+        return nil, "Cannot eject as sub-circuit. Too complex: one of its parts needs more than "
+          ..SUBCIRCUIT_TABLE_MAX.." inputs."
+      end
+    end
+    for _, w in ipairs(node.outs) do support[w] = set end
+  end
+
+  -- REDUCTION 3: wires that are constant, and leaves a wire does not
+  -- really depend on. A wire worked out the same way for every live
+  -- combination is a constant (a loop wire only ever as "never set": it
+  -- starts low); a leaf whose value never changes the result is dropped
+  local function isLive(x) return isInput[x] or (cut[x] and producer[x] and fixed[x] == nil) end
+  local function leavesFor(w)
+    local list = {}
+    for x in pairs(support[w] or {}) do if isLive(x) then list[#list + 1] = x end end
+    table.sort(list)
+    return list
+  end
+  -- ANALYSIS of one wire over its leaves: wide (not worked out), constant,
+  -- or the leaves that really matter and its logic over them (its shape,
+  -- without names: wires alike make the same table). Kept per wire: every
+  -- reduction keeps a wire's logic as it is, so while its leaves stay the
+  -- same (or shrink to exactly the ones that matter) the answer stands
+  -- (shared by every attempt at one stick: a wire's logic over the same
+  -- leaves is the same whatever table size an attempt uses)
+  plan.analysis = plan.analysis or {}
+  local memo = plan.analysis
+  local function analyse(w, leaves)
+    local key = table.concat(leaves, ",")
+    local m = memo[w]
+    if m and m.keys[key] then return m end
+    local vec = truth(w, leaves)
+    if not vec then
+      m = {wide = true, keys = {[key] = true}}
+      memo[w] = m
+      return m
+    end
+    local first, constant = vec[0], true
+    for r = 1, #vec do
+      if vec[r] ~= first then constant = false break end
+      if r % 64 == 0 then work() end
+    end
+    local set, list = {}, {}
+    if not constant then
+      for i, x in ipairs(leaves) do
+        local bit = math.floor(2 ^ (i - 1))
+        for r = 0, #vec do
+          if r & bit == 0 and vec[r] ~= vec[r | bit] then set[x] = true; list[#list + 1] = x break end
+          if r % 64 == 0 then work() end
+        end
+      end
+    end
+    local sub = {}
+    for k, x in ipairs(leaves) do if set[x] then sub[#sub + 1] = k end end
+    local bits = {}
+    for r = 0, 2 ^ #sub - 1 do
+      local full = 0
+      for j, k in ipairs(sub) do
+        if (r >> (j - 1)) & 1 == 1 then full = full | (1 << (k - 1)) end
+      end
+      bits[r + 1] = vec[full] and "1" or "0"
+      if r % 64 == 0 then work() end
+    end
+    m = {set = set, bits = table.concat(bits),
+      keys = {[key] = true, [table.concat(list, ",")] = true}}
+    if constant then m.constant = first == true end
+    m.shape = #sub..":"..m.bits
+    memo[w] = m
+    return m
+  end
+  local candidates = {}
+  for w in pairs(cut) do if producer[w] then candidates[#candidates + 1] = w end end
+  for _, list in ipairs(outWires) do
+    for _, w in ipairs(list) do if producer[w] and not cut[w] then candidates[#candidates + 1] = w end end
+  end
+  table.sort(candidates)
+  local rel = {}
+  for pass = 1, 4 do
+    local newFixed = false
+    for ci, w in ipairs(candidates) do
+      if fixed[w] == nil then
+        local m = analyse(w, leavesFor(w))
+        if m.wide then
+          rel[w] = support[w]
+        -- a loop wire starts low, so it can only be fixed low ("never
+        -- set"); any other wire is fixed at whatever it always is
+        elseif m.constant ~= nil and (not varies[w] or m.constant == false) then
+          fixed[w] = m.constant
+          newFixed = true
+          report.constants = report.constants + 1
+        else
+          local set = {}
+          for x in pairs(m.set) do set[x] = true end
+          rel[w] = set
+        end
+      end
+      progress(0.5 + 0.5 * ci / math.max(1, #candidates))
+    end
+    if not newFixed then break end
+  end
+
+  -- REDUCTION 4: only what reaches an output. Starting from the block's
+  -- outputs, follow each needed wire's real leaves back through the cut
+  -- wires; anything never reached (unused bit lanes and their cells) is
+  -- left out
+  local needed = {}
+  local queue = {}
+  for _, list in ipairs(outWires) do
+    for _, w in ipairs(list) do
+      if producer[w] and fixed[w] == nil and not needed[w] then needed[w] = true; queue[#queue + 1] = w end
+    end
+  end
+  while #queue > 0 do
+    local w = table.remove(queue)
+    for x in pairs(rel[w] or support[w] or {}) do
+      if cut[x] and producer[x] and fixed[x] == nil and not needed[x] then
+        needed[x] = true
+        queue[#queue + 1] = x
+      end
+    end
+  end
+  report.loopWires = 0
+  for w in pairs(needed) do if cut[w] then report.loopWires = report.loopWires + 1 end end
+  report.unused = 0
+  for w in pairs(cut) do if producer[w] and fixed[w] == nil and not needed[w] then report.unused = report.unused + 1 end end
+  for w in pairs(needed) do
+    if rel[w] then support[w] = rel[w] end
+  end
+
+  -- REDUCTION 5: between the wires tables will produce, repeated until a
+  -- pass changes nothing: a wire that just repeats another is replaced by
+  -- it; two wires worked out the same way from the same leaves become one;
+  -- and a wire cut only to keep a table small is folded back into the
+  -- wires that read it, wherever they still fit. Every change is followed
+  -- by another look at the wires it touched.
+  local isLoop, isOutput = {}, {}
+  for _, w in ipairs(loops) do isLoop[w] = true end
+  for _, list in ipairs(outWires) do for _, w in ipairs(list) do isOutput[w] = true end end
+  local function resolve(w)
+    local n = 0
+    while same[w] and n < 64 do w, n = same[w], n + 1 end
+    return w
+  end
+  local function setSize(s) local n = 0 for _ in pairs(s) do n = n + 1 end return n end
+  -- works a wire out again over its live leaves: constant, or only the
+  -- leaves that matter
+  local shapeOf = {}
+  local function refine(w)
+    local leaves = leavesFor(w)
+    local m = analyse(w, leaves)
+    if m.wide then return "wide" end
+    if m.constant ~= nil and (not isLoop[w] or m.constant == false) then
+      fixed[w] = m.constant
+      needed[w] = nil
+      report.constants = report.constants + 1
+      return "constant"
+    end
+    local set = {}
+    for x in pairs(m.set) do set[x] = true end
+    support[w] = set
+    shapeOf[w] = m.shape
+    return m, leaves
+  end
+  local function readers(w)
+    local list = {}
+    for x in pairs(needed) do if support[x] and support[x][w] then list[#list + 1] = x end end
+    table.sort(list)
+    return list
+  end
+  local function replaceLeaf(w, by)
+    for _, x in ipairs(readers(w)) do
+      support[x][w] = nil
+      if by then
+        for y in pairs(type(by) == "table" and by or {[by] = true}) do support[x][y] = true end
+      end
+    end
+  end
+  report.folded, report.repeats = 0, 0
+  local pass = 0
+  repeat
+    pass = pass + 1
+    local changed = false
+    local keys = {}
+    for _, w in ipairs(sortedKeys(needed)) do
+      if needed[w] and fixed[w] == nil then
+        local vec, leaves = refine(w)
+        if vec == "constant" then
+          changed = true
+        elseif type(vec) == "table" and not isLoop[w] then
+          local list = sortedKeys(support[w])
+          -- a repeat of one leaf: read that leaf instead
+          if #list == 1 and vec.bits == "01" then
+            same[w] = list[1]
+            needed[w] = nil
+            replaceLeaf(w, list[1])
+            report.repeats = report.repeats + 1
+            changed = true
+          end
+          -- the same function of the same leaves as a wire already seen
+          if needed[w] then
+            local key = table.concat(list, ",").."="..vec.bits
+            if keys[key] and keys[key] ~= w then
+              same[w] = keys[key]
+              needed[w] = nil
+              replaceLeaf(w, keys[key])
+              report.repeats = report.repeats + 1
+              changed = true
+            else
+              keys[key] = w
+            end
+          end
+        end
+      end
+      progress(0.9)
+    end
+    -- fold back wires cut only for size (never loop wires or block outputs)
+    for _, w in ipairs(sortedKeys(needed)) do
+      if needed[w] and cut[w] and not isLoop[w] and not isOutput[w] and fixed[w] == nil then
+        local fits = true
+        local list = readers(w)
+        for _, x in ipairs(list) do
+          local merged = {}
+          for y in pairs(support[x]) do if y ~= w then merged[y] = true end end
+          for y in pairs(support[w]) do merged[y] = true end
+          if setSize(merged) > limit then fits = false break end
+        end
+        if fits and #list > 0 then
+          replaceLeaf(w, support[w])
+          cut[w] = nil
+          needed[w] = nil
+          report.folded = report.folded + 1
+          changed = true
+        end
+      end
+    end
+  -- (every change takes a wire off the list, so this always ends; the
+  -- bound below can never be reached)
+  until not changed or pass > #candidates + 64
+  report.passes = pass
+  report.loopWires = 0
+  for w in pairs(needed) do if isLoop[w] then report.loopWires = report.loopWires + 1 end end
+  -- GROUPING: the fewest Lua operations per evaluation, within the storage
+  -- limit. Every needed wire starts in a table of its own; then the merge
+  -- that saves the most time per evaluation is made, again and again, while
+  -- the stick still fits, no table passes the input cap, the merge does not
+  -- tangle the order tables must run in, and the time saved is worth the
+  -- storage it costs (SUB_BYTES_PER_NS)
+  stage("Grouping tables")
+  local cost = SUB_COST_WEIGHTS
+  local budgetBytes = (plan.budget or 64) * 1024
+  local function tblBytes(k, m) return 2 ^ k * math.max(1, math.ceil(m / 4)) + 6 * (k + m) + 60 end
+  local function tblCost(k, m) return cost.a + cost.b * k + cost.c + cost.d * m end
+  -- (grouping is greedy, so it is run twice: once counting tables alike as
+  -- stored once, once counting every table; the one with fewer operations
+  -- is kept)
+  local function groupAll(useShapes)
+  local groups, groupOf = {}, {}
+  for _, w in ipairs(sortedKeys(needed)) do
+    local g = {inputs = {}, outputs = {w}, n = 0}
+    for x in pairs(support[w] or {}) do g.inputs[x] = true; g.n = g.n + 1 end
+    groups[#groups + 1] = g
+    groupOf[w] = g
+  end
+  -- storage so far: tables alike (same logic, same size) are stored once,
+  -- so each kind counts once however many groups have it
+  local shapeCount = {}
+  for _, g in ipairs(groups) do
+    local s = useShapes and shapeOf[g.outputs[1]]
+    if s then g.shape = s; shapeCount[s] = (shapeCount[s] or 0) + 1 end
+  end
+  local totalBytes = 0
+  for _, g in ipairs(groups) do
+    if not g.shape then totalBytes = totalBytes + tblBytes(g.n, #g.outputs)
+    elseif shapeCount[g.shape] > 0 and not g.counted then
+      totalBytes = totalBytes + 2 ^ g.n * math.max(1, math.ceil(#g.outputs / 4))
+      for _, o in ipairs(groups) do if o.shape == g.shape then o.counted = true end end
+    end
+    -- (each table still has its own entry in the network)
+    if g.shape then totalBytes = totalBytes + 6 * (g.n + #g.outputs) + 60 end
+  end
+  -- the storage a merge frees: a group's table goes only if no other
+  -- group shares it
+  local function freed(g, other)
+    if not g.shape then return tblBytes(g.n, #g.outputs) end
+    local left = shapeCount[g.shape] - 1 - ((other and other.shape == g.shape) and 1 or 0)
+    local rows = left <= 0 and 2 ^ g.n * math.max(1, math.ceil(#g.outputs / 4)) or 0
+    if other and other.shape == g.shape and left <= 0 then rows = rows / 2 end
+    return rows + 6 * (g.n + #g.outputs) + 60
+  end
+  -- which groups each group needs first (the wires it reads that another
+  -- group works out this same evaluation; loop wires are read as they were,
+  -- so they set no order)
+  local function closure()
+    local deps = {}
+    for _, g in ipairs(groups) do
+      local set = {}
+      for x in pairs(g.inputs) do
+        local h = groupOf[x]
+        if h and h ~= g and not isLoop[x] then set[h] = true end
+      end
+      deps[g] = set
+    end
+    local all, busy = {}, {}
+    local function visit(g)
+      if all[g] then return all[g] end
+      if busy[g] then return {} end
+      busy[g] = true
+      local set = {}
+      for h in pairs(deps[g]) do
+        set[h] = true
+        for x in pairs(visit(h)) do set[x] = true end
+      end
+      all[g] = set
+      return set
+    end
+    for _, g in ipairs(groups) do visit(g) end
+    return all, deps
+  end
+  -- every pair that could ever be worth merging, scored once: a pair is
+  -- scored again only when a merge replaces one of its groups
+  local cand = {}
+  local function consider(g, h)
+    local n = g.n
+    for x in pairs(h.inputs) do if not g.inputs[x] then n = n + 1 end end
+    if n > limit then return end
+    local m = #g.outputs + #h.outputs
+    local saved = tblCost(g.n, #g.outputs) + tblCost(h.n, #h.outputs) - tblCost(n, m)
+    if saved <= 0 then return end
+    local bytes = tblBytes(n, m)
+    -- (even freeing both tables whole, this merge would cost more storage
+    -- than it is worth: it never will be)
+    local least = bytes - tblBytes(g.n, #g.outputs) - tblBytes(h.n, #h.outputs)
+    if least > 0 and least > saved * SUB_BYTES_PER_NS then return end
+    cand[#cand + 1] = {g = g, h = h, n = n, m = m, saved = saved, bytes = bytes}
+  end
+  for i = 1, #groups do
+    for j = i + 1, #groups do consider(groups[i], groups[j]) end
+    work(math.ceil(#groups / 8))
+  end
+  local merges, dead = 0, 0
+  while true do
+    local after = closure()
+    local best
+    local over = totalBytes > budgetBytes
+    for ci, e in ipairs(cand) do
+      local g, h = e.g, e.h
+      if not g.dead and not h.dead and not after[g][h] and not after[h][g] then
+        local extra = e.bytes - freed(g, h) - freed(h, g)
+        -- a merge that frees storage is always welcome; one that costs
+        -- storage only while the stick still fits, and only if worth it.
+        -- While over the limit, the merge freeing the most storage goes
+        -- first (fitting comes before speed)
+        if extra <= 0 or (totalBytes + extra <= budgetBytes and extra <= e.saved * SUB_BYTES_PER_NS) then
+          local better
+          if not best then better = true
+          elseif over then better = extra < best.extra or (extra == best.extra and e.saved > best.e.saved)
+          else better = e.saved > best.e.saved or (e.saved == best.e.saved and extra < best.extra) end
+          if better then best = {e = e, extra = extra} end
+        end
+      end
+      if ci % 256 == 0 then work() end
+    end
+    if not best then break end
+    local g, h = best.e.g, best.e.h
+    if g.shape then shapeCount[g.shape] = shapeCount[g.shape] - 1 end
+    if h.shape then shapeCount[h.shape] = shapeCount[h.shape] - 1 end
+    -- the merged group replaces both
+    local ng = {inputs = {}, outputs = {}, n = best.e.n}
+    for x in pairs(g.inputs) do ng.inputs[x] = true end
+    for x in pairs(h.inputs) do ng.inputs[x] = true end
+    for _, w in ipairs(g.outputs) do ng.outputs[#ng.outputs + 1] = w; groupOf[w] = ng end
+    for _, w in ipairs(h.outputs) do ng.outputs[#ng.outputs + 1] = w; groupOf[w] = ng end
+    g.dead, h.dead = true, true
+    local kept = {}
+    for _, o in ipairs(groups) do
+      if o == g then kept[#kept + 1] = ng elseif o ~= h then kept[#kept + 1] = o end
+    end
+    groups = kept
+    totalBytes = totalBytes + best.extra
+    merges = merges + 1
+    for _, o in ipairs(groups) do if o ~= ng then consider(ng, o) end end
+    -- now and then, drop the pairs of groups that are gone
+    dead = dead + #groups
+    if dead > #cand then
+      local live = {}
+      for _, e in ipairs(cand) do if not e.g.dead and not e.h.dead then live[#live + 1] = e end end
+      cand, dead = live, 0
+    end
+    progress(math.min(0.95, merges / math.max(1, merges + #groups)))
+  end
+  return groups, groupOf, merges, closure, totalBytes
+  end
+  local groups, groupOf, merges, closure, est = groupAll(true)
+  local groups2, groupOf2, merges2, closure2, est2 = groupAll(false)
+  if #groups2 < #groups or (#groups2 == #groups and est2 < est) then
+    groups, groupOf, merges, closure = groups2, groupOf2, merges2, closure2
+  end
+  report.merges = merges
+  -- run order: every table after the tables it needs first
+  local _, deps = closure()
+  local tables, placedG = {}, {}
+  local function place(g)
+    if placedG[g] then return end
+    placedG[g] = true
+    for h in pairs(deps[g]) do place(h) end
+    tables[#tables + 1] = g
+  end
+  for _, g in ipairs(groups) do table.sort(g.outputs) end
+  table.sort(groups, function(x, y) return x.outputs[1] < y.outputs[1] end)
+  for _, g in ipairs(groups) do place(g) end
+
+  -- each table's rows: every combination of its inputs, through its nodes
+  stage("Building "..#tables.." truth table"..(#tables == 1 and "" or "s"), 2)
+  local done, total = 0, 0
+  for _, t in ipairs(tables) do total = total + 2 ^ t.n end
+  for _, t in ipairs(tables) do
+    t.list = sortedKeys(t.inputs)
+    local idx = {}
+    for i, w in ipairs(t.list) do idx[w] = i end
+    local width = math.max(1, math.ceil(#t.outputs / 4))
+    local rows = {}
+    local fmt = "%0"..width.."x"
+    local r, done_, wires = 0, {}, {}
+    local value
+    local function run(node)
+      local levels = {}
+      for i, srcs in ipairs(node.ins) do
+        local level = false
+        for _, w in ipairs(srcs) do
+          if value(w) then level = true break end
+        end
+        levels[i] = level
+      end
+      local out = node.eval(levels) or {}
+      for k, w in ipairs(node.outs) do wires[w] = out[k] == true end
+      done_[node] = true
+    end
+    function value(w)
+      if same[w] and not idx[w] then return value(same[w]) end
+      local i = idx[w]
+      if i then return (r >> (i - 1)) & 1 == 1 end
+      if fixed[w] ~= nil then return fixed[w] end
+      local node = producer[w]
+      -- a leaf the table does not read made no difference (reduction 3)
+      if not node or cut[w] then return false end
+      if not done_[node] then run(node) end
+      return wires[w] == true
+    end
+    for row = 0, (1 << t.n) - 1 do
+      r, done_, wires = row, {}, {}
+      local word = 0
+      for k, w in ipairs(t.outputs) do
+        local node = producer[w]
+        if not done_[node] then run(node) end
+        if wires[w] == true then word = word | (1 << (k - 1)) end
+      end
+      rows[row + 1] = string.format(fmt, word)
+      done = done + 1
+      if rowsPerStep and done % rowsPerStep == 0 then
+        progress(done / total)
+        coroutine.yield(done / total)
+      end
+    end
+    t.tbl = {k = t.n, m = #t.outputs, width = width, rows = table.concat(rows)}
+  end
+
+  -- wire names on the stick: short, numbered
+  local names, count = {}, 0
+  local function name(w)
+    if not names[w] then count = count + 1; names[w] = "w"..count end
+    return names[w]
+  end
+  local net = {v = 5, ins = {}, outs = {}, tables = {}}
+  for i = 1, #plan.inputs do net.ins[i] = {} end
+  for pin, i in pairs(inputWire) do
+    if i then net.ins[i][#net.ins[i] + 1] = name(pin) end
+  end
+  for i = 1, #plan.inputs do table.sort(net.ins[i]) end
+  local tableOf = {}
+  for ti, t in ipairs(tables) do
+    local entry = {tbl = t.tbl, ins = {}, outs = {}}
+    for i, w in ipairs(t.list) do entry.ins[i] = name(w) end
+    for k, w in ipairs(t.outputs) do entry.outs[k] = name(w); tableOf[w] = ti end
+    net.tables[ti] = entry
+  end
+  local trueWire
+  for i, list in ipairs(outWires) do
+    local out, seenW = {}, {}
+    for _, w0 in ipairs(list) do
+      local w = resolve(w0)
+      if fixed[w] == true then
+        -- an output that is always on: one table with no inputs
+        if not trueWire then
+          trueWire = name("#on")
+          net.tables[#net.tables + 1] = {tbl = {k = 0, m = 1, width = 1, rows = "1"}, ins = {}, outs = {trueWire}}
+        end
+        if not seenW["#on"] then seenW["#on"] = true; out[#out + 1] = trueWire end
+      elseif fixed[w] == false then
+        -- always off: nothing drives it
+      elseif (producer[w] or inputWire[w]) and not seenW[w] then
+        seenW[w] = true
+        out[#out + 1] = name(w)
+      end
+    end
+    net.outs[i] = out
+  end
+
+  -- the wires that close a loop: always read as they were before this
+  -- evaluation; every other wire as it is now (tables run in order)
+  net.hold = {}
+  for w in pairs(needed) do if isLoop[w] then net.hold[#net.hold + 1] = name(w) end end
+  table.sort(net.hold)
+  -- the estimated time of one evaluation with every table looked up
+  local function labels(set)
+    local list = {}
+    for i, pin in ipairs(set) do list[i] = {label = pin.label, key = pin.key} end
+    return list
+  end
+  report.operations = math.max(1, #net.tables)
+  return {inputs = labels(plan.inputs), outputs = labels(plan.outputs), net = net,
+    operations = #net.tables}, nil, report
+end
+
+-- The largest table any eject builds, whatever the setting (a part that
+-- cannot be split may go up to this).
+SUBCIRCUIT_TABLE_MAX = 16
+
+-- How much storage a nanosecond saved per evaluation is worth, in bytes,
+-- when deciding whether to merge two tables (merging always saves time,
+-- but a merged table can be far bigger than the two it replaces).
+SUB_BYTES_PER_NS = 128
+
+-- The most leaves a wire is analysed over (constant, or which leaves really
+-- matter) while reducing. Wider wires are assumed to need them all.
+SUB_ANALYSE_BITS = 14
+
+-- How much Lua work one table is per evaluation, in rough nanoseconds: a
+-- (fixed) + b per input to check it, and when its inputs changed, c (the
+-- lookup) + d per output written. Only the proportions matter: they decide
+-- which merges are worth making. (Typical figures from desktop Lua; the real
+-- time also depends on the machine and the world, so no time is shown.)
+SUB_COST_WEIGHTS = {a = 90, b = 28, c = 240, d = 55}
+
+-- What a block costs to run, as text: "44 operations".
+function subCostLine(sub)
+  local ops = subOperationsText(sub)
+  return ops..(ops == "1" and " operation" or " operations")
+end
+
+-- The size of a value saved as text, in bytes (the stick's storage).
+function subStorageBytes(value)
+  if sb and sb.printJson then
+    local ok, text = pcall(sb.printJson, value)
+    if ok and type(text) == "string" then return #text end
+  end
+  local function size(v)
+    if type(v) == "table" then
+      local n = 2
+      for k, x in pairs(v) do n = n + #tostring(k) + 4 + size(x) end
+      return n
+    elseif type(v) == "string" then return #v + 2 end
+    return #tostring(v)
+  end
+  return size(value)
+end
+
+-- A short fingerprint of a sub-circuit's logic (to tell sticks apart).
+function subLogicKey(sub)
+  if type(sub.rows) == "string" then return sub.rows end
+  local net = sub.net or {}
+  local parts = {}
+  for i, t in ipairs(net.tables or {}) do
+    parts[#parts + 1] = (t.lib or (t.tbl and subTableId(t.tbl)) or "")..":"
+      ..table.concat(t.ins or {}, ",")..">"..table.concat(t.outs or {}, ",")
+  end
+  for i, list in ipairs(net.ins or {}) do parts[#parts + 1] = "i"..i.."="..table.concat(list, ",") end
+  for i, list in ipairs(net.outs or {}) do parts[#parts + 1] = "o"..i.."="..table.concat(list, ",") end
+  local text = table.concat(parts, ";")..";h"..table.concat(net.hold or {}, ",")
+  local h = 2166136261
+  for i = 1, #text do h = ((h ~ text:byte(i)) * 16777619) & 0xFFFFFFFF end
+  return string.format("%08x", h)
 end
 
 -- The outputs of a built table for a list of input levels (for the block,
@@ -245,6 +1443,24 @@ function validSubCircuit(sub)
   if type(sub) ~= "table" or type(sub.inputs) ~= "table" or type(sub.outputs) ~= "table" then return false end
   local inputs, outputs = #sub.inputs, #sub.outputs
   if inputs > SUBCIRCUIT_MAX_PINS or outputs < 1 or outputs > SUBCIRCUIT_MAX_PINS then return false end
+  if sub.net ~= nil then
+    -- a network of truth tables
+    local net = sub.net
+    if type(net) ~= "table" or net.v ~= 5 or type(net.tables) ~= "table"
+      or type(net.ins) ~= "table" or type(net.outs) ~= "table" or #net.ins ~= inputs or #net.outs ~= outputs then
+      return false
+    end
+    for _, entry in ipairs(net.tables) do
+      local tbl = type(entry) == "table" and (entry.tbl or (type(sub.lib) == "table" and sub.lib[entry.lib]))
+      if not (type(tbl) == "table" and type(tbl.rows) == "string" and type(tbl.k) == "number"
+        and tbl.k <= SUBCIRCUIT_TABLE_MAX and type(entry.ins) == "table" and #entry.ins == tbl.k
+        and type(entry.outs) == "table" and #entry.outs == tbl.m
+        and #tbl.rows == math.floor(2 ^ tbl.k) * (tbl.width or 0) and not tbl.rows:find("[^0-9a-f]")) then
+        return false
+      end
+    end
+    return true
+  end
   if sub.width ~= math.max(1, math.ceil(outputs / 4)) then return false end
   if type(sub.rows) ~= "string" or #sub.rows ~= math.floor(2 ^ inputs) * sub.width then return false end
   if sub.rows:find("[^0-9a-f]") then return false end
@@ -1007,19 +2223,312 @@ function registerSubCircuitParts(netlist)
   end
 end
 
--- A placed block's gate: its truth table.
-function subCircuitGate(pos, levels)
+-- SHARED LIBRARY
+-- Each truth table is stored once per Macrochip (storage.subLibrary), per
+-- open editor (self.subLibrary), per Circuit Datastick (savedData.subLibrary)
+-- and per Sub-Circuit Datastick (sub.lib), keyed by its logic alone: two
+-- tables with the same inputs, outputs and rows are one entry, whatever the
+-- blocks holding them are called or how they are laid out. A table in a
+-- network names its entry (lib); one just built holds its table itself (tbl)
+-- until it is stored.
+
+-- A table's library key, from its logic.
+function subTableId(tbl)
+  local text = tbl.k.."|"..tbl.m.."|"..tbl.rows
+  local h1, h2 = 2166136261, 5381
+  -- (a big table is long: inside a build, pause now and then)
+  local pausing = coroutine.isyieldable and coroutine.isyieldable()
+  for i = 1, #text do
+    local b = text:byte(i)
+    h1 = ((h1 ~ b) * 16777619) & 0xFFFFFFFF
+    h2 = ((h2 * 33) + b) & 0xFFFFFFFF
+    if pausing and i % 8192 == 0 then coroutine.yield() end
+  end
+  return string.format("%08x%08x", h1, h2)
+end
+
+-- Every library key a netlist's blocks use.
+function subLibraryUses(netlist, used)
+  used = used or {}
+  for _, part in pairs(netlist or {}) do
+    local net = type(part.sub) == "table" and part.sub.net
+    if type(net) == "table" and type(net.tables) == "table" then
+      for _, t in ipairs(net.tables) do if t.lib then used[t.lib] = true end end
+    end
+  end
+  return used
+end
+
+-- Moves a network's tables into lib (each stored once).
+function subStoreTables(net, lib)
+  for _, t in ipairs(net.tables or {}) do
+    if type(t.tbl) == "table" then
+      local id = subTableId(t.tbl)
+      lib[id] = lib[id] or t.tbl
+      t.lib, t.tbl = id, nil
+    end
+  end
+  return lib
+end
+
+-- The entries of lib a netlist still uses (nil when none).
+function subPruneLibrary(netlist, lib)
+  if type(lib) ~= "table" then return nil end
+  local kept, any = {}, false
+  for id in pairs(subLibraryUses(netlist)) do
+    if lib[id] then kept[id], any = lib[id], true end
+  end
+  local removed = {}
+  for id in pairs(lib) do if not kept[id] then removed[#removed + 1] = id end end
+  if #removed > 0 then
+    table.sort(removed)
+    subLog("sublibrary", {action = "prune", removed = removed, kept = #sortedKeys(kept)})
+  end
+  return any and kept or nil
+end
+
+-- A table's outputs for a list of input levels.
+function subTableLookup(t, levels)
+  local r = 0
+  for i = 1, t.k do
+    if levels[i] then r = r + (1 << (i - 1)) end
+  end
+  local w = t.width
+  local value = tonumber(t.rows:sub(r * w + 1, r * w + w), 16) or 0
+  local out = {}
+  for i = 1, t.m do out[i] = (value >> (i - 1)) & 1 == 1 end
+  return out
+end
+
+-- A network back to how it starts (on a cold start, and when first placed).
+function subResetNet(net)
+  net.levels, net.last = {}, {}
+end
+
+-- One evaluation of a network. Its input wires take the block's input
+-- levels, then the tables run in order (a table whose inputs did not change
+-- since it last ran is skipped: its outputs still stand). The block's
+-- outputs show at once: each is high when any wire driving it is.
+-- Returns the outputs, and whether anything changed inside.
+local holdSets = setmetatable({}, {__mode = "k"})
+local function runNetwork(net, levels, lib, stat)
+  if type(net.levels) ~= "table" then subResetNet(net) end
+  local L, last = net.levels, net.last
+  for i, list in ipairs(net.ins) do
+    for _, w in ipairs(list) do L[w] = levels[i] == true end
+  end
+  -- one evaluation runs the tables in order: a wire from an earlier table is
+  -- read as it is now, a wire that closes a loop as it was before this
+  -- evaluation (so a part never sees half of a change, the way a stored bit
+  -- would latch a passing glitch)
+  local before, changed = {}, false
+  local hold = holdSets[net]
+  if hold == nil then
+    hold = {}
+    for _, w in ipairs(net.hold or {}) do hold[w] = true end
+    holdSets[net] = hold
+  end
+  local lookupsBefore = stat and stat.lookups
+  if stat then stat.evals = stat.evals + 1 end
+  for ti, t in ipairs(net.tables) do
+    local r = 0
+    for i, w in ipairs(t.ins) do
+      local v = L[w]
+      -- a loop wire: as it was before this evaluation
+      if hold[w] and before[w] ~= nil then v = before[w] end
+      if v then r = r + (1 << (i - 1)) end
+    end
+    if last[ti] ~= r then
+      last[ti] = r
+      if stat then stat.lookups, stat.ran[ti] = stat.lookups + 1, true end
+      local tbl = t.tbl or (type(lib) == "table" and lib[t.lib])
+      if stat and type(tbl) ~= "table" then stat.missing[ti] = t.lib or "?" end
+      if type(tbl) == "table" then
+        local width = tbl.width
+        local value = tonumber(tbl.rows:sub(r * width + 1, r * width + width), 16) or 0
+        for k, w in ipairs(t.outs) do
+          local v = (value >> (k - 1)) & 1 == 1
+          if (L[w] == true) ~= v then
+            if before[w] == nil then before[w] = L[w] == true end
+            L[w], changed = v, true
+          end
+        end
+      end
+    end
+  end
+  local now = {}
+  for i, list in ipairs(net.outs) do
+    local level = false
+    for _, w in ipairs(list) do
+      if L[w] then level = true break end
+    end
+    now[i] = level
+  end
+  if stat then stat.skipped = stat.skipped + #net.tables - (stat.lookups - lookupsBefore) end
+  return now, changed
+end
+
+-- blocks' counts for subcircuitTraceLog (kept beside each network, never
+-- saved with it)
+local traceStats = setmetatable({}, {__mode = "k"})
+
+-- A placed block's gate: its network (or, on a stick from before
+-- sub-components, its single truth table).
+function subCircuitGate(pos, levels, dt)
   local part = self.netlist[pos]
   if not (part and type(part.sub) == "table") then return {} end
-  -- Enable (the input after the table's): wired and low turns every output off
+  -- Enable (the input after the table's): wired and low turns every output
+  -- off, and the network holds still until it is enabled again
   local e = #part.sub.inputs + 1
   if part.inputPins and part.inputPins[e] and not isEnabled(pos, levels, e) then
     local out = {}
     for i = 1, #part.sub.outputs do out[i] = false end
     return out
   end
+  if type(part.sub.net) == "table" and part.sub.net.v == 5 then
+    if not subTraceOn() then
+      return runNetwork(part.sub.net, levels, self.subLibrary or part.sub.lib)
+    end
+    local net = part.sub.net
+    local stat = traceStats[net]
+    if not stat then
+      stat = {evals = 0, lookups = 0, skipped = 0, ran = {}, missing = {}, shown = "", since = world.time(),
+        total = {evals = 0, lookups = 0, skipped = 0}}
+      traceStats[net] = stat
+    end
+    local started = os.clock()
+    local out, changed = runNetwork(net, levels, self.subLibrary or part.sub.lib, stat)
+    -- the real time spent (the clock is coarse, but its average over many
+    -- evaluations is true)
+    stat.time = (stat.time or 0) + (os.clock() - started)
+    stat.timeEvals = (stat.timeEvals or 0) + 1
+    local nIn, nOut = #part.sub.inputs, #part.sub.outputs
+    local shown = subLevelText(out, nOut)
+    if next(stat.missing) then
+      local list = {}
+      for ti, id in pairs(stat.missing) do list[#list + 1] = ti..":"..tostring(id) end
+      table.sort(list)
+      subTrace("submissing", {block = pos, name = part.subName, tables = list})
+      stat.missing = {}
+    end
+    if shown ~= stat.shown then
+      local ran = sortedKeys(stat.ran)
+      subTrace("subpublish", {block = pos, name = part.subName, ins = subLevelText(levels, nIn),
+        outs = shown, was = stat.shown, ran = ran, evals = stat.evals, lookups = stat.lookups,
+        skipped = stat.skipped, operations = #net.tables})
+      stat.shown, stat.ran = shown, {}
+      for _, k in ipairs({"evals", "lookups", "skipped"}) do
+        stat.total[k], stat[k] = stat.total[k] + stat[k], 0
+      end
+    end
+    if world.time() - stat.since >= 5 then
+      local e = stat.total.evals + stat.evals
+      -- only blocks that actually worked something out (idle evaluations
+      -- that skip every table are not worth a line)
+      if stat.total.lookups + stat.lookups > 0 then
+        subTrace("subbusy", {block = pos, name = part.subName, evals = e,
+          lookups = stat.total.lookups + stat.lookups, skipped = stat.total.skipped + stat.skipped,
+          seconds = math.floor((world.time() - stat.since) * 10 + 0.5) / 10,
+          avgUs = stat.timeEvals and stat.timeEvals > 0
+            and math.floor(stat.time / stat.timeEvals * 1e7 + 0.5) / 10 or nil})
+      end
+      stat.since, stat.total = world.time(), {evals = 0, lookups = 0, skipped = 0}
+    end
+    return out, changed
+  end
   return subCircuitLookup(part.sub, levels)
 end
+
+-- Builds a sub-circuit within the server's storage budget: at the table
+-- size set, then smaller, until it fits. Returns the stick's sub-circuit
+-- data (its tables in sub.lib, its storage and budget noted), or nil and
+-- the reason. Runs as a coroutine body, like buildSubCircuit.
+function subBuildWithinBudget(plan, netlist, pins, rowsPerStep)
+  local budget = (plan.budget or 64) * 1024
+  local need, first = nil, true
+  -- each retry caps tables below the widest one the last try made (a lower
+  -- cap that every table already meets would build the same stick again)
+  local bits = plan.bits or 12
+  -- the first try fills most of the bar; each retry fills most of what is left
+  local tries = 0
+  self.subProgressSpan = {0, 0.9}
+  while bits >= 4 do
+    if not first then
+      tries = tries + 1
+      local at = self.subProgress and self.subProgress.fraction or 0.9
+      self.subProgressSpan = {at, at + (1 - at) * 0.9}
+      subProgressSet("Too big for "..(plan.budget or 64).." KB: try "..(tries + 1)..", smaller tables ("..bits.." inputs)", 0)
+      coroutine.yield()
+    end
+    local sub, why, report = buildSubCircuit(plan, netlist, pins, rowsPerStep, bits)
+    if not sub then
+      subLog("subbuild", {result = "refused", reason = why, bits = bits})
+      return nil, why
+    end
+    if first then
+      -- what went in, and how each part became logic (once: the parts are
+      -- the same at every table size)
+      subLog("subparts", {inputs = #plan.inputs, outputs = #plan.outputs, parts = report.parts})
+      first = false
+    end
+    -- table sizes, alike ones counted together
+    local sizes, order = {}, {}
+    for _, t in ipairs(sub.net.tables) do
+      local key = t.tbl.k.." in, "..t.tbl.m.." out, "..#t.tbl.rows.." B"
+      if not sizes[key] then sizes[key] = 0; order[#order + 1] = key end
+      sizes[key] = sizes[key] + 1
+    end
+    for i, key in ipairs(order) do order[i] = sizes[key].." of "..key end
+    sizes = order
+    subProgressSet("Checking storage", 1)
+    sub.lib = subStoreTables(sub.net, {})
+    local bytes = subStorageBytes(sub)
+    local fits = bytes <= budget
+    subLog("subbuild", {bits = bits, tables = #sub.net.tables, stored = #sortedKeys(sub.lib),
+      sizes = sizes, loopWires = report.loopWires, splits = report.splits,
+      operations = report.operations, merges = report.merges,
+      mergedInputs = report.mergedInputs, constants = report.constants, unused = report.unused,
+      repeats = report.repeats, folded = report.folded, passes = report.passes,
+      storageKB = math.floor(bytes / 102.4 + 0.5) / 10, budgetKB = plan.budget or 64,
+      result = fits and "fits" or "over budget, trying smaller tables"})
+    if fits then
+      self.subProgressSpan = nil
+      subProgressSet("Done", 1)
+      sub.storage, sub.budget = bytes, plan.budget or 64
+      -- each stored table, and how many of the network's tables use it
+      local uses = {}
+      for _, t in ipairs(sub.net.tables) do uses[t.lib] = (uses[t.lib] or 0) + 1 end
+      subLog("sublibrary", {action = "stick", tables = #sub.net.tables, stored = uses})
+      return sub
+    end
+    need = need and math.min(need, bytes) or bytes
+    local widest = 0
+    for _, entry in ipairs(sub.net.tables) do
+      local tbl = entry.tbl or sub.lib[entry.lib]
+      if tbl then widest = math.max(widest, tbl.k) end
+    end
+    bits = math.min(bits, report.limitBits or bits, widest) - 1
+  end
+  self.subProgressSpan = nil
+  local reason = string.format("Cannot eject as sub-circuit. Too complex. Requires %.1f KB while this server allows a hard limit of %s KB.",
+    need / 1024, tostring(plan.budget or 64))
+  subLog("subbuild", {result = "refused", reason = reason})
+  return nil, reason
+end
+
+-- "12.4 KB of 64 KB", and "3", for tooltips and screens.
+function subStorageText(sub)
+  if type(sub) ~= "table" or not sub.storage then return "-" end
+  return string.format("%.1f KB of %s KB", sub.storage / 1024, tostring(sub.budget or 64))
+end
+-- (a block with no tables still has one operation, as a Buffer does:
+-- its own step, taking its inputs in and putting its outputs out)
+function subOperationsText(sub)
+  local n = type(sub) == "table" and (sub.operations or (type(sub.net) == "table" and type(sub.net.tables) == "table"
+    and #sub.net.tables)) or nil
+  return n and tostring(math.max(1, n)) or "-"
+end
+
 
 -- LAYOUT EDITING (the MCE Pilec Assembly)
 -- A stored shape can be edited: resized, and its pins (E included) moved

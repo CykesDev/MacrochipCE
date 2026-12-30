@@ -3,17 +3,7 @@ keyboard = {
   keyTimes = {},
   repeatDelay = 0.5,
   repeatInterval = 0.05,
-  keyMap = {
-    [5] = " ", [8] = "#",  [11] = "'", [16] = ",", [17] = "-", [18] = ".", [19] = "/",
-    [20] = "0", [21] = "1", [22] = "2", [23] = "3", [24] = "4", [25] = "5", [26] = "6", [27] = "7", [28] = "8", [29] = "9",
-    [33] = "="
-    --[43] to [68] = "a" to "z"
-  },
-  shiftKeyMap = {
-    [8] = "~", [11] = "@", [16] = "<", [17] = "_", [18] = ">", [19] = "?",
-    [20] = ")", [21] = "!", [24] = "$", [25] = "%", [26] = "^", [27] = "&", [28] = "*", [29] = "(",
-    [31] = ":", [33] = "+", [37] = "{", [38] = "|", [39] = "}"
-  },
+  -- keyMap and shiftKeyMap are set from layouts (see keyboard.setLayout)
   specialKeyMap = {
     [0] = "backspace", [1] = "tab", [3] = "return", [31] = ";",
     [69] = "delete",
@@ -26,6 +16,43 @@ keyboard = {
     [112] = "capslock", [115] = "rshift", [114] = "lshift", [116] = "rctrl", [117] = "lctrl", [118] = "ralt", [119] = "lalt"
   }
 }
+
+-- Keyboard layouts. Starbound reports which key was pressed, not the character
+-- it types, so the punctuation keys depend on the player's layout (chosen in
+-- the editor's Options). Keys that type no ASCII character map to "none".
+local function layout(keys, shiftKeys)
+  local keyMap = {
+    [5] = " ", [11] = "'", [16] = ",", [17] = "-", [18] = ".", [19] = "/",
+    [20] = "0", [21] = "1", [22] = "2", [23] = "3", [24] = "4", [25] = "5", [26] = "6", [27] = "7", [28] = "8", [29] = "9",
+    [31] = ";", [33] = "=", [37] = "[", [38] = "\\", [39] = "]", [42] = "`",
+    -- keys some layouts have for these characters on their own
+    [6] = "!", [7] = "\"", [9] = "$", [10] = "&", [12] = "(", [13] = ")", [14] = "*", [15] = "+",
+    [30] = ":", [32] = "<", [34] = ">", [35] = "?", [36] = "@", [40] = "^", [41] = "_"
+    --[43] to [68] = "a" to "z"
+  }
+  for key, char in pairs(keys) do keyMap[key] = char end
+  local shiftKeyMap = {
+    [16] = "<", [17] = "_", [18] = ">", [19] = "?",
+    [20] = ")", [21] = "!", [24] = "$", [25] = "%", [26] = "^", [27] = "&", [28] = "*", [29] = "(",
+    [31] = ":", [33] = "+", [37] = "{", [38] = "|", [39] = "}"
+  }
+  for key, char in pairs(shiftKeys) do shiftKeyMap[key] = char end
+  return {keyMap = keyMap, shiftKeyMap = shiftKeyMap}
+end
+
+keyboard.layouts = {
+  us = layout({}, {[11] = "\"", [22] = "@", [23] = "#", [42] = "~"}),
+  uk = layout({[8] = "#"}, {[8] = "~", [11] = "@", [22] = "\"", [23] = "none", [42] = "none"})
+}
+
+-- Picks the layout by name ("us" or "uk"; anything else is "us").
+function keyboard.setLayout(name)
+  if not keyboard.layouts[name] then name = "us" end
+  local chosen = keyboard.layouts[name]
+  keyboard.layout, keyboard.keyMap, keyboard.shiftKeyMap = name, chosen.keyMap, chosen.shiftKeyMap
+end
+
+keyboard.setLayout("us")
 
 keyboardEvent = {}
 

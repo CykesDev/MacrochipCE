@@ -152,6 +152,8 @@ local _GATES = {
     local S,R = levels[1],levels[3]
     local edge = levels[2] and not part.clk
     if edge and S and R then
+      local tamed = self.tameLatches and TAMED_LATCHES and TAMED_LATCHES.srflipflop
+      if tamed then return {tamed[1], tamed[2]}, levels[2], true end
       local q,meta = raceRoll()
       return {q,not q}, levels[2], false, meta
     end
@@ -816,10 +818,23 @@ end
 -- an input actively drove it (which ends a ring at once, as a driven input
 -- overpowers the balanced loop). Returns the outputs, both and meta.
 function latchCore(part, S, R, bothLevel, drive)
-  if S and R then return {bothLevel,bothLevel}, true end
+  -- inside a sub-circuit (while its tables are built) races are tamed: both
+  -- overrides on gives the family's fixed state (TAMED_LATCHES in
+  -- subcircuit.lua), kept until a clean input changes it
+  local tamed = self.tameLatches and TAMED_LATCHES and TAMED_LATCHES[part.name]
+  if S and R then
+    if tamed then return {tamed[1], tamed[2]}, true end
+    return {bothLevel,bothLevel}, true
+  end
   if S or R then return {S,not S}, false end
   local Q = part.outputLevel[1] or false
   local nextQ, driven = drive(Q)
+  if tamed then
+    if part.both and not driven then
+      return {part.outputLevel[1] == true, part.outputLevel[2] == true}, true
+    end
+    return {nextQ,not nextQ}, false
+  end
   if not (driven and part.meta) then
     local q,meta = latchRelease(part)
     if q ~= nil then return {q,not q}, false, meta end
@@ -956,14 +971,16 @@ function netlistCalculation(dt, changes)
     local name = self.netlist[pos].name
     local gate = _GATES[name] or (component[name] and component[name].sub and subCircuitGate)
     if gate then
-      computed[pos] = {gate(pos,getInputLevels(pos),dt)}
+      -- (packed with its count: a part may return nil before a later value,
+      -- as the Memory's Master Reset does, and {...} would lose what follows)
+      computed[pos] = table.pack(gate(pos,getInputLevels(pos),dt))
     end
   end
 
   for pos in pairs(computed) do
     local part = self.netlist[pos]
     local name = part.name
-    local newOutputLevels,v1,v2,v3,v4 = table.unpack(computed[pos])
+    local newOutputLevels,v1,v2,v3,v4 = table.unpack(computed[pos], 1, computed[pos].n)
 
     local clockFields = CLOCK_FIELDS[name]
     local function set(field, value)
@@ -976,6 +993,14 @@ function netlistCalculation(dt, changes)
     end
 
     set("outputLevel", newOutputLevels)
+
+    -- a sub-circuit block whose inside changed (a stored bit, a wire on its
+    -- way to the rest) is not settled yet, even if its outputs held still:
+    -- the chip keeps evaluating until the block's state stops changing too
+    if v1 == true and component[name].sub then
+      changed, real = true, true
+      if changes then changes[#changes + 1] = {p = pos, c = name, f = "inside", o = false, v = true} end
+    end
 
     local outputPins = part.outputPins
     for pin in ipairs(outputPins) do
@@ -1024,7 +1049,9 @@ function netlistCalculation(dt, changes)
           end
         end
         if v1 then
-          if part.memory[v1] ~= v2 then
+          local old = part.memory[v1]
+          -- (a change is a different bit, not a different table)
+          if not old or old[1] ~= v2[1] or old[2] ~= v2[2] or old[3] ~= v2[3] or old[4] ~= v2[4] then
             changed, real = true, true
             if changes then changes[#changes + 1] = {p = pos, c = name, f = "memory" .. v1, o = part.memory[v1], v = v2} end
           end
@@ -1040,6 +1067,12 @@ function netlistCalculation(dt, changes)
         set("func", v1)
       elseif name == "buttonedge" then
         set("on", v1); set("held", v2)
+      end
+    elseif component[name].sub then
+      -- a sub-circuit block: anything changing inside keeps the chip awake
+      if v1 then
+        changed, real = true, true
+        if changes then changes[#changes + 1] = {p = pos, c = "subcircuit", f = "inside", v = true} end
       end
     elseif name == "earleflipflop" then
       set("clk", v1); set("clk2", v2)
@@ -1431,6 +1464,10 @@ end
 function coldStart(netlist, pins)
   for _, part in pairs(netlist or {}) do
     local info = component[part.name]
+    if type(part.sub) == "table" and type(part.sub.net) == "table" then
+      -- a sub-circuit block's network starts cold too
+      subResetNet(part.sub.net)
+    end
     if info and not COLD_KEEP[part.name] then
       local defaults = info.data or {}
       for _, field in ipairs(COLD_FIELDS) do

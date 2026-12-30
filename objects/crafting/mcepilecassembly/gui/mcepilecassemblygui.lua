@@ -788,10 +788,10 @@ function stickInfo()
     lines[3] = "Main: "..pair("main").." / Remote: "..pair("remote").." / Multi: "..pair("multi")
   end
   -- a sub-circuit runs at the pace of the chip it is placed in, so in place
-  -- of timing it shows its block: its size and orientation as placed
+  -- of timing it shows what it costs to carry and to run
   if self.kind == "sc" then
-    lines[#lines + 1] = "Orientation: ^cyan;"..subOrientText(data.orient).."^white;"
-    lines[#lines + 1] = "Dimensions: ^cyan;"..subDimensionsText(data.shape, data.orient).."^white;"
+    lines[#lines + 1] = "Storage: ^cyan;"..subStorageText(data.sub).."^white;"
+    lines[#lines + 1] = "Cost: ^cyan;"..subCostLine(data.sub).."^white;"
   else
     local delta, rest = timingValues(data.updateDelta, data.restInterval)
     lines[#lines + 1] = "Update Delta: "..delta

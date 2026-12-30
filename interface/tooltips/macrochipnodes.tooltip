@@ -1,8 +1,8 @@
 {
   // Item tooltip for Datasticks with named nodes: the usual Macrochip
   // tooltip (macrochip.tooltip) with a side panel on the right listing the
-  // named Main Inputs and Outputs, one per line, inputs first. Room is
-  // needed for a heading and 32 nodes (16 in, 16 out, Gigamacrochip).
+  // Main Inputs and Outputs in two columns, one per line, when any of them
+  // is named. Room is needed for 16 lines (Gigamacrochip).
   // datastickItem (circuitinfo.lua) picks this tooltip and fills
   // nodesLabel through the item's tooltipFields.
   // Positions are measured from the bottom-left corner.
@@ -25,7 +25,7 @@
   },
   "descriptionLabel" : {
     "type" : "label",
-    "position" : [11, 140],
+    "position" : [11, 152],
     "hAnchor" : "left",
     "vAnchor" : "top",
     "wrapWidth" : 118
@@ -39,27 +39,26 @@
   },
   "objectImage" : {
     "type" : "image",
-    "position" : [72, 175],
+    "position" : [72, 187],
     "file" : "",
     "centered" : true,
     "maxSize" : [70, 45],
     "minSize" : [70, 45]
   },
-  // the named nodes: placeholder spot to the right of the usual panel, to
-  // be moved to fit the art
+  // the nodes, to the right of the usual panel: up to 16 lines each (the
+  // body art is 12 px taller so a full Gigamacrochip list clears the wire
+  // decal at the bottom right)
   "inputNodesLabel" : {
     "type" : "label",
-    "position" : [150, 200],
+    "position" : [150, 218],
     "hAnchor" : "left",
     "vAnchor" : "top",
     "wrapWidth" : 100,
     "value" : ""
   },
-  // the named nodes: placeholder spot to the right of the usual panel, to
-  // be moved to fit the art
   "outputNodesLabel" : {
     "type" : "label",
-    "position" : [200, 200],
+    "position" : [200, 218],
     "hAnchor" : "left",
     "vAnchor" : "top",
     "wrapWidth" : 100,

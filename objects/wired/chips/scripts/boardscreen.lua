@@ -161,6 +161,26 @@ function initBoard()
       draggable = {7,10,self.pane.width-29,self.pane.height-button.y},offset = {self.pane.width-29,self.pane.height-button.y}
     })
   end
+  -- EJECT BUTTONS (below the power buttons): Circuit Datastick (as E) and
+  -- Sub-Circuit Datastick (as Shift+E). Shown pressed while held.
+  local ejectButtons = {
+    {name = "eject_vc", image = "ejectvcicon.png", y = 115},
+    {name = "eject_sc", image = "ejectscicon.png", y = 137}
+  }
+  for _, button in ipairs(ejectButtons) do
+    SUI.addElement(button.name,{
+      zLevel = 1,pos = {0,0},
+      images = {
+                 { png = self.dir.."board/"..button.image,
+                   frames = { hover = true,selected = true },
+                   offset = {0,0},zLevel = 2 },
+                 { png = self.dir.."board/iconshadowsmall.png",offset = {2,-2},zLevel = 1 }
+               },
+      mouseOver = {0,0,18,18},
+      sounds = { hover = "/sfx/interface/hoverover_bumb.ogg" },
+      draggable = {7,10,self.pane.width-29,self.pane.height-button.y},offset = {self.pane.width-29,self.pane.height-button.y}
+    })
+  end
   -- OPTIONS WINDOW
   SUI.addElement("optionswindow",{
     zLevel = 5,pos = {0,0},selection = "options",
@@ -198,6 +218,12 @@ function initBoard()
               { text = "Medium",pos = {88,53},hAnchor = "left",vAnchor = "bottom",
                 size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
               { text = "Small",pos = {88,43},hAnchor = "left",vAnchor = "bottom",
+                size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
+              { text = "Keys",pos = {124,63},hAnchor = "left",vAnchor = "bottom",
+                size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
+              { text = "US",pos = {138,53},hAnchor = "left",vAnchor = "bottom",
+                size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 },
+              { text = "UK",pos = {138,43},hAnchor = "left",vAnchor = "bottom",
                 size = 8,color = "gray",shadow = "black",shadowOffset = {0,-1},zLevel = 4 }
             },
     mouseOver = {0,0,162,242},visible = false,
@@ -442,6 +468,21 @@ function initBoard()
     mouseOver = {0,0,9,9},visible = false,
     sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" }
   })
+  -- keyboard layout for typing in the editor (see keyboard.layouts)
+  for _, layout in ipairs({{"us", 53}, {"uk", 43}}) do
+    SUI.addElement("options_keys_"..layout[1],{
+      selected = (keyboard.layout or "us") == layout[1],
+      parent = "optionswindow",zLevel = 6,pos = {124,layout[2]},
+      images = {
+                 { png = self.dir.."options/radiobutton.png",
+                   frames = { hover = true,selected = true,selectedHover = true },
+                   zLevel = 1 }
+               },
+      selectPeers = { layout[1] == "us" and "options_keys_uk" or "options_keys_us" },
+      mouseOver = {0,0,9,9},visible = false,
+      sounds = { hover = "/sfx/interface/hoverover_bumb.ogg",select = "/sfx/interface/clickon_success.ogg" }
+    })
+  end
   SUI.addElement("options_accept",{
     parent = "optionswindow",zLevel = 6,pos = {7,19},
     images = {
@@ -481,9 +522,13 @@ end
 -- name; the others are single images, or already name their own frame.
 function componentMenuImage(i)
   local item = self.compMenuItems[i]
-  local image = "/objects/wired/chips/console/components/"..item.image
   local comp = component[item.name]
   local style = self.defaults.iconstyle or (self.defaults.iec and 1 or 0)
+  if item.tooltipArt then
+    return "/objects/wired/chips/console/tooltips/"..item.image..":"
+      ..(style == 2 and "printed" or style == 1 and "iec" or "default")
+  end
+  local image = "/objects/wired/chips/console/components/"..item.image
   local variant
   if style == 2 and comp.printed then
     variant = "printed"
@@ -495,8 +540,7 @@ function componentMenuImage(i)
   if variant then
     image = image..":"..variant.."."..(item.menuFrame or (item.rtr and "1" or "0"))
   end
-  -- the Main Input and Output's line (drawn by code on the board)
-  return image..mainWireDirective(item.name)
+  return image
 end
 
 -- Swap the menu icons to the current icon style without rebuilding the menu.
@@ -505,7 +549,7 @@ end
 -- timing and window size only show in the panel. Nothing is saved until
 -- Accept. Cancel, or closing the panel any other way, puts every setting back
 -- as it was when the panel opened.
-OPTION_DEFAULTS = {"iconstyle", "greynodes", "wizard"}
+OPTION_DEFAULTS = {"iconstyle", "greynodes", "wizard", "keyboard"}
 
 function copyDefaults(from)
   local copy = {}
@@ -633,6 +677,9 @@ function cancelOptions()
     refreshComponentMenu()
   end
   self.defaults.greynodes, self.defaults.wizard = snapshot.greynodes, snapshot.wizard
+  self.defaults.keyboard = snapshot.keyboard
+  keyboard.setLayout(self.defaults.keyboard)
+  SUI.selectElement("options_keys_"..keyboard.layout)
   element.options_greynodes.selected = self.defaults.greynodes or false
   element.options_wizard.selected = self.defaults.wizard or false
   closeOptions()
@@ -665,16 +712,15 @@ function initComponentMenu()
     -- Positions come from the menu testbed (components/compmenu_testbed.png, the
     -- menu at twice size): offset = frame left / 2 - 1, (454 - frame bottom) / 2 - 11.
     -- Inputs / Outputs
-    -- (imageOffset: the art sits at the top of a taller frame than the old
-    -- single images, so the icon moves down to stay where it was;
-    -- menuFrame: the remote nodes show their signal frame, as they always have;
-    -- count: text on a Multi-Remote's circle, at the menu's half size)
-    { name = "maininput",text = "Main Input",image = "maininput.png",offset = {2.5,182},imageOffset = {0,-12.5} },
-    { name = "remoteinput",text = "Remote Input",image = "remoteinput.png",offset = {30,182},imageOffset = {0,-12.5},menuFrame = 4 },
-    { name = "multiremoteinput",text = "Multi-Remote Input",image = "multiremoteinput.png",offset = {57.5,182},imageOffset = {0,-12.5},menuFrame = 4,count = {6.75,6} },
-    { name = "mainoutput",text = "Main Output",image = "mainoutput.png",offset = {85,182},imageOffset = {0,-12.5} },
-    { name = "remoteoutput",text = "Remote Output",image = "remoteoutput.png",offset = {112.5,182},imageOffset = {0,-12.5},menuFrame = 4 },
-    { name = "multiremoteoutput",text = "Multi-Remote Output",image = "multiremoteoutput.png",offset = {140,182},imageOffset = {0,-12.5},menuFrame = 4,count = {19.25,6} },
+    -- (tooltipArt: the Main, Remote and Multi-Remote nodes show their tooltip
+    -- pictures, one row per icon style, drawn with the line and signal as
+    -- they appear in the menu)
+    { name = "maininput",text = "Main Input",image = "maininput.png",offset = {2.5,182},tooltipArt = true },
+    { name = "remoteinput",text = "Remote Input",image = "remoteinput.png",offset = {30,182},tooltipArt = true },
+    { name = "multiremoteinput",text = "Multi-Remote Input",image = "multiremoteinput.png",offset = {57.5,182},tooltipArt = true },
+    { name = "mainoutput",text = "Main Output",image = "mainoutput.png",offset = {85,182},tooltipArt = true },
+    { name = "remoteoutput",text = "Remote Output",image = "remoteoutput.png",offset = {112.5,182},tooltipArt = true },
+    { name = "multiremoteoutput",text = "Multi-Remote Output",image = "multiremoteoutput.png",offset = {140,182},tooltipArt = true },
     -- Buttons / Switches / Indicator
     { name = "button",text = "Button",image = "button.png",offset = {167.5,179.5},imageOffset = {0,-2.5} },
     { name = "buttonedge",text = "Edge Button",image = "buttonpulse.png",offset = {190,179.5},imageOffset = {0,-2.5} },
@@ -1092,6 +1138,30 @@ function drawBoard()
 
   -- the node pop-up, over everything (see nodepopup.lua)
   drawNodePopup()
+  drawSubProgress()
+end
+
+-- The progress overlay while a sub-circuit is worked out: the board dimmed,
+-- a yellow-outlined bar filling from 0 to 100%, and what is being done.
+function drawSubProgress()
+  local p = self.subJob and self.subProgress
+  if not p then return end
+  local w, h = self.pane.width, self.pane.height
+  self.canvas:drawRect({0, 0, w, h}, {0, 0, 0, 170})
+  local barW, barH = 240, 12
+  local x, y = math.floor((w - barW) / 2), math.floor(h / 2 - barH / 2)
+  local yellow = {255, 214, 0, 255}
+  -- outline
+  self.canvas:drawRect({x - 2, y - 2, x + barW + 2, y}, yellow)
+  self.canvas:drawRect({x - 2, y + barH, x + barW + 2, y + barH + 2}, yellow)
+  self.canvas:drawRect({x - 2, y, x, y + barH}, yellow)
+  self.canvas:drawRect({x + barW, y, x + barW + 2, y + barH}, yellow)
+  -- fill
+  local fill = math.floor(barW * p.fraction + 0.5)
+  if fill > 0 then self.canvas:drawRect({x, y, x + fill, y + barH}, yellow) end
+  hobo.drawText("^shadow;Building sub-circuit: "..math.floor(p.fraction * 100 + 0.5).."%", w / 2, y + barH + 16, "mid", "mid", 8, "white")
+  hobo.drawText("^shadow;"..tostring(p.stage), w / 2, y - 12, "mid", "mid", 8, "white")
+  hobo.drawText("^shadow;Backspace to cancel", w / 2, y - 30, "mid", "mid", 6, {200, 200, 200})
 end
 
 -- A part's art for one frame of its sheet, in the current icon style (the
@@ -1490,6 +1560,11 @@ end
 
 function keyboardEvent.board(key,shift,caps,alt)
   if not self.boardLoaded then return end
+  -- while a sub-circuit is worked out, the only key is Backspace (cancel)
+  if self.subJob then
+    if key == "backspace" then cancelSubJob() end
+    return
+  end
   -- the node pop-up takes every key while it is open
   if self.nodePopup then
     nodePopupKey(key)
@@ -1580,8 +1655,9 @@ function keyboardEvent.board(key,shift,caps,alt)
   elseif key == "o" then
     toggleOptions()
     return
-  elseif key == "e" and next(self.netlist) then
-    vcdataEject(alt)
+  elseif (key == "e" or key == "E") and next(self.netlist) then
+    -- E: a Circuit Datastick; Shift+E: a Sub-Circuit Datastick
+    vcdataEject(shift)
     return
   elseif key == "h" then
     -- a shortcut, saved at once even while the Options panel is open
@@ -1868,6 +1944,9 @@ function mouse.clickEvent.board(position,button,buttonDown)
         action("delete")
       elseif SUI.focus == "options" then
         toggleOptions()
+      elseif SUI.focus == "eject_vc" or SUI.focus == "eject_sc" then
+        SUI.screen["board"].element[SUI.focus].selected = true
+        vcdataEject(SUI.focus == "eject_sc")
       elseif SUI.focus:sub(1,6) == "power_" then
         local power = ({power_on = "on", power_pause = "pause", power_off = "off"})[SUI.focus]
         if power and power ~= (self.power or "on") then
@@ -1933,6 +2012,11 @@ function mouse.clickEvent.board(position,button,buttonDown)
   -- left mouse button released
 
   elseif button == 0 and not buttonDown then
+    -- the eject buttons spring back when released
+    for _, name in ipairs({"eject_vc", "eject_sc"}) do
+      local element = SUI.screen["board"].element[name]
+      if element then element.selected = false end
+    end
     if self.action == "drag" then
       self.dragging = nil
       action(self.endDrag)
@@ -1969,6 +2053,10 @@ function mouse.clickEvent.board(position,button,buttonDown)
         self.defaults.greynodes = SUI.toggleElement("options_greynodes")
       elseif SUI.focus == "options_wizard" then
         self.defaults.wizard = SUI.toggleElement("options_wizard")
+      elseif SUI.focus == "options_keys_us" or SUI.focus == "options_keys_uk" then
+        self.defaults.keyboard = SUI.focus:sub(-2)
+        keyboard.setLayout(self.defaults.keyboard)
+        SUI.selectElement(SUI.focus)
       end
       -- textfield
       if SUI.screen.board.element[SUI.focus].entry then
@@ -2379,7 +2467,19 @@ function placeComponent(x,y)
   if name == "edgeswitch" then self.netlist[pos].falling = self.edgeFalling == true end
   if comp.sub and self.selectedSub then
     -- the block keeps its own copy of the table, so it works without the stick
-    self.netlist[pos].sub = SUI.table.deepcopy(self.selectedSub.sub)
+    -- the stick's tables join the circuit's library; the block names them
+    local sub = SUI.table.deepcopy(self.selectedSub.sub)
+    self.subLibrary = self.subLibrary or {}
+    local added, shared = {}, {}
+    for id, tbl in pairs(sub.lib or {}) do
+      if self.subLibrary[id] then shared[#shared + 1] = id else added[#added + 1] = id end
+      self.subLibrary[id] = self.subLibrary[id] or tbl
+    end
+    table.sort(added); table.sort(shared)
+    editorLog("sublibrary", {action = "place", block = pos, name = self.selectedSub.name,
+      added = added, shared = shared})
+    sub.lib = nil
+    self.netlist[pos].sub = sub
     self.netlist[pos].subName = self.selectedSub.name
     self.netlist[pos].shape = SUI.table.deepcopy(comp.shape)
     editorLog("subcircuit", {result = "placed", name = self.selectedSub.name, pos = pos, ori = self.ori})

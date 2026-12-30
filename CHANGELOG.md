@@ -5,6 +5,11 @@
 Baseline: Macrochip v4.11 by Storm_UK.
 
 Fixes:
+- The 16x4 Memory's Master Reset never wiped its words (its "wipe" was lost
+  on the way back from the part), and a chip writing to a Memory never
+  settled while Read/Write stayed high. Both are fixed.
+- The node list on Datastick tooltips ran past the frame with 16 named
+  pins; it now fits.
 - Removing a Remote Output that a Multi-Remote Output was driving stopped
   the chip's script with an error, freezing its outputs (lights stayed on).
   Removing a Remote Input or Output now clears every Multi-Remote's list of
@@ -400,6 +405,86 @@ Interface:
   in the editor (they showed numbers).
 - Node names may use every printable character except ^ (which starts a
   colour code); they were limited to letters, digits and a few marks.
+- Sub-circuits 2.0. A circuit is the full, editable design; a sub-circuit
+  is a sealed, predictable block of logic:
+  - E always ejects a Circuit Datastick; Shift+E ejects a Sub-Circuit
+    Datastick, or says why it can't (nothing is ejected then, and you can
+    eject again at once). Two new buttons below the power buttons do the
+    same: Eject Circuit Datastick and Eject Sub-Circuit Datastick.
+  - Logic only: Delays, Countdown Timers, the Timer and the Randomizer keep
+    a circuit from becoming a sub-circuit, as Remote nodes do. Gates,
+    switches and buttons (frozen as they are), flip-flops, latches, the
+    edge detector, Edge Switch, shift registers, counters and the 16x4
+    Memory all work inside one, and so do sub-circuits (always built in).
+  - Races are tamed inside a block: Set and Reset together give a fixed
+    result instead of a random one, kept until a clean input changes it.
+    SR flip-flops and latches turn both outputs off; JK parts turn both on;
+    D parts let Reset win; T parts let Set win.
+  - A block works out its whole circuit in one evaluation, and its outputs
+    all change together, at once. Stored bits (latches, flip-flops,
+    memory) step once per evaluation, reading their own state as it was.
+    Put Delays around a block for slower timing.
+  - A block is built from as few truth tables as it can be, for the least
+    Lua work per evaluation, while staying within the storage limit; only
+    then is storage kept small. Its Operations (the tables looked up per
+    evaluation, at least one) show on the stick as its Cost, e.g.
+    "Cost: 44 operations".
+  - A block that isn't changing lets its chip sleep, and parts of it whose
+    inputs are unchanged are not worked out again. A block still changing
+    inside (a stored bit settling) keeps its chip awake until it stops, even
+    while its outputs hold still.
+  - Blocks are reduced before they are stored: Main Inputs with the same
+    node number count once, pins that are never powered and stored bits
+    that can never be set are treated as fixed, and anything that never
+    reaches an output is left out. A 16x4 Memory with Chip Select unwired,
+    or with Master Reset tied to Chip Select, now stores nothing at all.
+    Then, as long as anything still changes: a part that only repeats an input
+    (an OR with one input wired) is replaced by that input, two identical
+    pieces of logic become one, and logic split only to keep tables small
+    is joined back wherever it still fits.
+  - "subcircuitTableBits" is now only a cap on any one table's inputs
+    (default 16, was 12). No table is planned bigger than the storage
+    limit could hold on its own, so a stick is not built twice.
+  - Building a big sub-circuit pauses often, so the editor stays
+    responsive (a 16-input AND used to stop the editor).
+  - Grouping counts tables alike (stored once) as one, so a block built of
+    many identical parts, like a wide memory, gets far fewer operations.
+    Merges that save storage are always made, so a stick over its limit
+    shrinks before it is refused, and a retry only lowers the table cap
+    below the widest table the last try made.
+  - The board stays locked while a sub-circuit is built (clicks could still
+    move parts, which the stick then missed).
+  - While a sub-circuit is worked out, the editor shows a progress bar with
+    each step (one per stateful part), stays responsive, and locks the
+    board; Backspace cancels.
+  - Each Sub-Circuit Datastick has a storage size, limited by
+    "subcircuitStorageKB" (new in macrochipce.config, default 64). A
+    circuit that needs more is retried smaller, then refused with how much
+    it needed. Storage and Cost replace Dimensions and Orientation in the
+    stick's tooltip and the MCE Pilec Assembly; the Workstation shows
+    Storage and operations.
+  - On a server, the server's settings are used for sub-circuits (and every
+    other chip setting except verboseLog).
+  - With verboseLog on, every eject logs a /spawnitem line for the stick,
+    and how it was built: each part and how it became logic, each table
+    size tried with its storage, and the tables the stick holds. Placing a
+    block, saving a circuit and opening the editor log the tables added,
+    shared, removed and sent, and the server settings the editor received.
+  - New "subcircuitTraceLog" in macrochipce.config (default false): logs
+    sub-circuit blocks at work, each time a block's outputs change (inputs,
+    outputs, parts worked out and parts skipped as idle) and a count every
+    few seconds for blocks that stay busy, with their real average time per
+    evaluation. For testing.
+- New Gigamacrochip: 16 Main Inputs and 16 Main Outputs, four tiles wide by
+  eight tall, crafted at the Wiring Station (3 small batteries, 6 silicon
+  boards, 8 wire). It wears the Megamacrochip's art, stretched, until it has
+  its own. Sub-circuits can now have up to 16 inputs and 16 outputs (was 12).
+- Main, Remote and Multi-Remote Input and Output tooltips show their new
+  pictures in each icon style.
+- The editor's Options choose the keyboard layout for typing (US or UK,
+  under Keys; US by default). The editor typed as a UK keyboard only, so on
+  a US keyboard some shifted keys gave the wrong character or none, and
+  [ ] \ ` never typed at all.
 - A circuit with Remote or Multi-Remote Inputs or Outputs is never made a
   sub-circuit: E ejects it as a Circuit Datastick, which says why.
   (Previously its remote nodes became extra pins on the block.)

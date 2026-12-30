@@ -116,6 +116,7 @@ function init()
       end
 	  storage.labelData = savedData.labelData or {}
 	  storage.nodeNames = savedData.nodeNames or {}
+	  storage.subLibrary = savedData.subLibrary
 	  storage.circuitName = (savedData.circuitName ~= "" and savedData.circuitName) or randomCircuitName()
 	  storage.pane = savedData.pane
 	  storage.updateDelta, storage.restInterval = savedData.updateDelta, savedData.restInterval
@@ -152,6 +153,7 @@ function init()
   normalizeTiming(storage.netlist, storage.updateDelta)
   registerSubCircuitParts(storage.netlist)
   self.netlist = storage.netlist
+  self.subLibrary = storage.subLibrary
   -- a chip paused by an editor that is gone resumes; Power Off stays
   storage.power = storage.power == "off" and "off" or "on"
   -- a circuit holding parts the mod no longer has cannot run: the chip
@@ -577,13 +579,16 @@ function die()
   if object.inputNodeCount() <= 1 then objName, chipName = "remotemacrochip","Remote Macrochip" end
   if object.inputNodeCount() == 2 then objName, chipName = "minimacrochip", "Minimacrochip" end
   if object.inputNodeCount() == 12 then objName, chipName = "megamacrochip", "Megamacrochip" end
+  if object.inputNodeCount() == 16 then objName, chipName = "gigamacrochip", "Gigamacrochip" end
   if next(storage.netlist) then
     local shortdesc = "Programmed "..chipName
-    local desc = "A ^darkcyan;programmed^white; "..(chipName == "Megamacrochip" and "oversized " or "")..chipName.."."
+    local size = (chipName == "Megamacrochip" and "oversized ") or (chipName == "Gigamacrochip" and "colossal ") or ""
+    local desc = "A ^darkcyan;programmed^white; "..size..chipName.."."
       ..circuitDetails(storage.circuitName, nil, storage.updateDelta, storage.restInterval)
     if object.inputNodeCount() <= 1 then shortdesc = "Prog. Remote Macrochip" end
     if object.inputNodeCount() == 2 then shortdesc = "Prog. Minimacrochip" end
     if object.inputNodeCount() == 12 then shortdesc = "Prog. Megamacrochip" end
+    if object.inputNodeCount() == 16 then shortdesc = "Prog. Gigamacrochip" end
     world.spawnItem(objName,object.position(),1,nodeTooltip({
       shortdescription = shortdesc, description = desc,
       savedData = {
@@ -592,6 +597,7 @@ function die()
         wiring = storage.wiring,
         labelData = storage.labelData,
         nodeNames = storage.nodeNames,
+        subLibrary = storage.subLibrary,
         circuitName = storage.circuitName,
         pane = storage.pane,
         updateDelta = storage.updateDelta,
@@ -622,6 +628,7 @@ function onInteraction(args)
   if object.inputNodeCount() <= 1 then chipName = "REMOTE " end
   if object.inputNodeCount() == 2 then chipName = "MINI" end
   if object.inputNodeCount() == 12 then chipName = "MEGA" end
+  if object.inputNodeCount() == 16 then chipName = "GIGA" end
   local paneSize = storage.pane.width.."x"..storage.pane.height
 
   local interactionConfig = {
@@ -905,6 +912,25 @@ function remotesTouched()
 end
 
 function saveData(data)
+  if data.subLibrary then
+    local ids = {}
+    for id in pairs(data.subLibrary) do ids[#ids + 1] = id end
+    table.sort(ids)
+    chipLog("sublibrary", {action = "received from editor", tables = ids})
+  end
+  -- a running chip keeps what is happening inside its sub-circuit blocks:
+  -- the editor only shows the blocks from outside, so its copies of their
+  -- networks are as old as its view (when paused, the editor's are exact)
+  if data.netlist and storage.power == "on" and type(storage.netlist) == "table" then
+    for pos, part in pairs(data.netlist) do
+      local old = storage.netlist[pos]
+      if type(part.sub) == "table" and type(part.sub.net) == "table" and type(old) == "table"
+        and type(old.sub) == "table" and type(old.sub.net) == "table"
+        and subLogicKey(old.sub) == subLogicKey(part.sub) then
+        part.sub.net = old.sub.net
+      end
+    end
+  end
   for key in pairs(data) do
     storage[key] = data[key]
   end
@@ -916,6 +942,7 @@ function saveData(data)
   end
   self.liveSent = nil   -- the editor's copy was replaced: next report is full
   if data.netlist then registerSubCircuitParts(data.netlist) end
+  self.subLibrary = storage.subLibrary
   -- edits to a running chip are made under the current behaviour
   if data.netlist and storage.power ~= "off" then stampRevisions(storage.netlist) end
   self.netlist = storage.netlist
@@ -948,12 +975,19 @@ function saveData(data)
 end
 
 function uploadData(init)
+  local settings = subServerSettings()
+  local libCount = 0
+  for _ in pairs(storage.subLibrary or {}) do libCount = libCount + 1 end
+  chipLog("upload", {tables = libCount, subcircuitTableBits = settings.subcircuitTableBits,
+    subcircuitStorageKB = settings.subcircuitStorageKB})
   local data = {
     netlist = storage.netlist,
     pins = storage.pins,
     wiring = storage.wiring,
     labelData = storage.labelData,
     nodeNames = storage.nodeNames or {},
+    subLibrary = storage.subLibrary or {},
+    serverSettings = settings,
     mainInputs = self.mainInputs,
     circuitName = storage.circuitName,
     hide = storage.hide,
@@ -1098,6 +1132,7 @@ function chipName()
   if object.outputNodeCount() <= 1 then return "remote macrochip" end
   if object.outputNodeCount() == 2 then return "minimacrochip" end
   if object.outputNodeCount() == 12 then return "megamacrochip" end
+  if object.outputNodeCount() == 16 then return "gigamacrochip" end
   return "macrochip"
 end
 
@@ -1107,13 +1142,14 @@ end
 
 function setMacrochipAnim()
   animator.setGlobalTag("skin",storage.skin)
-  if object.outputNodeCount() == 12 then
+  -- the Megamacrochip's art (which the Gigamacrochip uses for now) has a frame per facing
+  if object.outputNodeCount() >= 12 then
     animator.setGlobalTag("facing",object.direction() == -1 and "left" or "right")
   end
   if not storage.camo then
     if isProgrammed() then
       local working = "working"
-      if self.skin == "avali" or self.skin == "avian" or (object.outputNodeCount() == 12 and self.skin == "station") then
+      if self.skin == "avali" or self.skin == "avian" or (object.outputNodeCount() >= 12 and self.skin == "station") then
         working = "working6"
       end
       if storage.power == "off" then working = "off" end   -- unlit: no glow

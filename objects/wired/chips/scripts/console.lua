@@ -37,6 +37,7 @@ function init()
     --sb.logError("Macrochip could not obtain default settings!")
     self.defaults = initialDefaults
   end
+  keyboard.setLayout(self.defaults.keyboard)
 
   self.hinted = { jokes = 0 }
   widget.focus("mainCanvas")
@@ -96,7 +97,8 @@ function update(dt)
 
   if self.screen == "board" then
     drawBoard()
-    boardActions()
+    -- the board is locked while a sub-circuit is worked out
+    if not self.subJob then boardActions() end
   elseif self.screen == "menu" then
     drawMenu()
     menuActions()
@@ -189,44 +191,86 @@ function editorLog(event, fields)
   mceLog("editor", event, fields)
 end
 
--- E: eject the circuit on a Datastick. A circuit that qualifies as a
--- sub-circuit (see subcircuit.lua) comes out as a Sub-Circuit Datastick,
--- carrying its truth table as well as the full circuit; any other circuit
--- as a Circuit Datastick, which says why it is not a sub-circuit.
-function vcdataEject(alt)
+-- E: eject the circuit on a Circuit Datastick (always, as in the original
+-- mod). Shift+E: eject it as a Sub-Circuit Datastick (see subcircuit.lua),
+-- or say why it cannot be one.
+function vcdataEject(asSub)
   if self.eject and os.clock() < self.eject then return end
   if self.subJob then return end
   self.eject = os.clock()+10
-  local plan, reason = analyzeSubCircuit(self.netlist, self.pins, self.remoteInputs, self.remoteOutputs)
-  if not plan then
-    ejectDatastick(alt, nil, reason)
+  if not asSub then
+    ejectDatastick()
     return
   end
-  -- a big table is worked out over a few frames (see continueSubJob)
+  local plan, reason = analyzeSubCircuit(self.netlist, self.pins, self.remoteInputs, self.remoteOutputs)
+  if not plan then
+    subEjectRefused(reason)
+    return
+  end
+  -- a big circuit is worked out over several frames (see continueSubJob),
+  -- from a copy, with the board locked and a progress overlay shown
+  local netlist, pins = SUI.table.deepcopy(self.netlist), SUI.table.deepcopy(self.pins)
   self.subJob = coroutine.create(function()
-    return buildSubCircuit(plan, self.netlist, self.pins, 512)
+    return subBuildWithinBudget(plan, netlist, pins, 64)
   end)
-  self.subJobPlan, self.subJobAlt = plan, alt
+  self.subJobPlan = plan
+  self.subProgress, self.subProgressSpan = nil, nil
+  subProgressSet("Reading the circuit", 0)
   continueSubJob()
+end
+
+-- Backspace while a sub-circuit is being worked out: stop, eject nothing.
+function cancelSubJob()
+  if not self.subJob then return end
+  self.subJob, self.subProgress, self.subProgressSpan = nil, nil, nil
+  self.eject = nil
+  pane.playSound("/sfx/interface/clickon_error.ogg", 0, 1)
+  editorLog("eject", {item = "none", reason = "cancelled"})
 end
 
 function continueSubJob()
   local job = self.subJob
   if not job then return end
-  local ok, result = coroutine.resume(job)
+  -- as many steps as fit in a few milliseconds each frame, so the editor
+  -- stays responsive and the overlay keeps moving
+  -- (each step is small; a cap on steps as well as time keeps any one
+  -- frame well inside Starbound's limit on how long a script may run)
+  local started, resumes = os.clock(), 0
+  local ok, result, why
+  repeat
+    ok, result, why = coroutine.resume(job)
+    resumes = resumes + 1
+  until not ok or coroutine.status(job) == "dead" or os.clock() - started > 0.006 or resumes >= 12
   if not ok then
-    self.subJob = nil
-    sb.logError("[MCE] Sub-circuit truth table failed: %s", tostring(result))
-    ejectDatastick(self.subJobAlt, nil, "Its truth table could not be worked out (see starbound.log).")
+    self.subJob, self.subProgress, self.subProgressSpan = nil, nil, nil
+    -- (Starbound's own errors arrive as userdata: say what they are)
+    local text = type(result) == "string" and result or tostring(result)
+    if type(result) == "userdata" then text = "the build ran too long in one go ("..text..")" end
+    sb.logError("[MCE] Sub-circuit could not be worked out: %s\n%s", text, (debug and debug.traceback) and debug.traceback(job) or "")
+    subEjectRefused("It could not be worked out (see starbound.log).")
     return
   end
   if coroutine.status(job) == "dead" then
-    self.subJob = nil
-    ejectDatastick(self.subJobAlt, result, nil, self.subJobPlan.notes)
+    self.subJob, self.subProgress, self.subProgressSpan = nil, nil, nil
+    if not result then
+      subEjectRefused(why)
+      return
+    end
+    ejectDatastick(result, self.subJobPlan.notes)
   end
 end
 
-function ejectDatastick(alt, sub, reason, notes)
+-- Shift+E on a circuit that cannot be a sub-circuit: nothing is ejected,
+-- and the wizard says why.
+function subEjectRefused(reason)
+  pane.playSound("/sfx/interface/clickon_error.ogg", 0, 1)
+  -- nothing came out, so ejecting again need not wait
+  self.eject = nil
+  self.hint = {text = wrapHint("Not ejected. "..tostring(reason), 40), timer = 0}
+  editorLog("eject", {item = "none", reason = reason})
+end
+
+function ejectDatastick(sub, notes)
   local savedData = {
       circuitName = self.circuitName,
       netlist = self.netlist,
@@ -235,7 +279,8 @@ function ejectDatastick(alt, sub, reason, notes)
       labelData = self.labelData,
       nodeNames = self.nodeNames,
       updateDelta = self.updateDelta,
-      restInterval = self.restInterval
+      restInterval = self.restInterval,
+      subLibrary = subPruneLibrary(self.netlist, self.subLibrary)
     }
   if sub then
     -- each Main Input and Output pin keeps its node's name as it is now
@@ -256,18 +301,20 @@ function ejectDatastick(alt, sub, reason, notes)
   savedData = parameters.savedData
   pane.playSound("/sfx/objects/chest_small_open.ogg",0,0.4)
   world.spawnItem(item,self.position,1,parameters)
-  editorLog("eject", {item = item, reason = reason, notes = notes,
+  editorLog("eject", {item = item, notes = notes,
     inputs = sub and #sub.inputs or nil, outputs = sub and #sub.outputs or nil,
-    rows = sub and #sub.rows / sub.width or nil})
+    operations = sub and sub.operations or nil,
+    storage = sub and sub.storage or nil})
 
-  -- the wizard says what came out, and why
+  -- the wizard says what came out
   local lines = {sub and "Ejected a ^cyan;Sub-Circuit Datastick^white;." or "Ejected a ^cyan;Circuit Datastick^white;."}
-  if reason then lines[#lines + 1] = "Not a sub-circuit: "..reason end
   for _, note in ipairs(notes or {}) do lines[#lines + 1] = note end
   self.hint = {text = wrapHint(table.concat(lines, " "), 40), timer = 0}
 
-  if alt then
-    local vctext = "\nVC Datastick Infomation______________\nIn admin mode,use:\n/spawnitem "..item.." 1 '{\"description\":"..sb.printJson(desc)..",\"savedData\":"..sb.printJson(savedData).."}'\n"
+  -- with verboseLog on, the stick as an admin command (to share or recreate it)
+  if getSetting("verboseLog", false) == true then
+    local kind = sub and "Sub-Circuit Datastick" or "Circuit Datastick"
+    local vctext = "\n"..kind.." Information______________\nIn admin mode, use:\n/spawnitem "..item.." 1 '{\"description\":"..sb.printJson(desc)..",\"savedData\":"..sb.printJson(savedData).."}'\n"
     sb.logInfo(vctext)
   end
 end
@@ -293,6 +340,9 @@ function canvasKeyEvent(key,isKeyDown)
 end
 
 function canvasClickEvent(pos,button,buttonDown)
+  -- the board is locked while a sub-circuit is being built (the build works
+  -- from a copy, so an edit now would silently miss the stick)
+  if self.subJob and self.screen == "board" then return end
   mouse.clickEvent[self.screen](pos,button,buttonDown)
 end
 
@@ -301,13 +351,29 @@ function saveData(data)
   self.previewRestUntil, self.previewCounter, self.previewAsleep = nil, 0, false
   self.previewRinging = false
   local data = data or {netlist = self.netlist, pins = self.pins, wiring = self.wiring}
+  if data.netlist then withLibrary(data) end
   world.sendEntityMessage(pane.sourceEntity(),"saveData",data)
+end
+
+-- Adds the tables the circuit's sub-circuits use (and only those) to data
+-- sent to the chip.
+function withLibrary(data)
+  self.subLibrary = subPruneLibrary(self.netlist, self.subLibrary)
+  data.subLibrary = self.subLibrary or {}
+  return data
 end
 
 function loadData(data)
   local name = world.entityName(pane.sourceEntity())
   for key in pairs(data) do
     self[key] = data[key]
+  end
+  if type(data.serverSettings) == "table" then
+    local libCount = 0
+    for _ in pairs(data.subLibrary or {}) do libCount = libCount + 1 end
+    editorLog("settings", {from = "chip", tables = libCount,
+      subcircuitTableBits = data.serverSettings.subcircuitTableBits,
+      subcircuitStorageKB = data.serverSettings.subcircuitStorageKB})
   end
   if data.remoteInputs then sortRemoteInputs() end
   if data.remoteOutputs then sortRemoteOutputs() end
@@ -327,6 +393,7 @@ function dismissed()
              hide = self.hide,
              camo = self.camo
            }
+  withLibrary(data)
   if self.power == "pause" then
     -- closing a paused editor powers the chip on with the edited circuit
     -- and state exactly (a warm start)
@@ -366,7 +433,7 @@ function setEditorPower(power)
       world.sendEntityMessage(chip,"setPower","on")
     else
       -- from pause: the chip takes this circuit and state exactly
-      world.sendEntityMessage(chip,"setPower","on",{netlist = self.netlist, pins = self.pins, wiring = self.wiring})
+      world.sendEntityMessage(chip,"setPower","on",withLibrary({netlist = self.netlist, pins = self.pins, wiring = self.wiring}))
     end
     self.previewQueue, self.previewSeen = {}, nil
   end
@@ -652,7 +719,7 @@ function scanSubCircuits()
       local name = (data.circuitName and data.circuitName ~= "") and data.circuitName or "Unnamed"
       -- (an edited layout or orientation makes a different entry)
       local shape, orient = data.shape, subOrient(data.orient)
-      local key = name.."|"..#sub.inputs.."|"..#sub.outputs.."|"..sub.rows
+      local key = name.."|"..#sub.inputs.."|"..#sub.outputs.."|"..subLogicKey(sub)
         ..((type(shape) == "table" and shape.v == 2) and "|"..subTypeName(shape) or "")
         .."|"..orient.rot..(orient.mirror and "m" or "")
       if not seen[key] then

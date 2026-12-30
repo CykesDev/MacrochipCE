@@ -4,7 +4,7 @@
 -- every click and key, like the Options window.
 --
 -- Main Input / Main Output: one row per node number the chip has
--- (Minimacrochip 2, Macrochip 4, Megamacrochip 12), each a number and that
+-- (Minimacrochip 2, Macrochip 4, Megamacrochip 12, Gigamacrochip 16), each a number and that
 -- number's name. Click a row to choose its number; click its name box (or
 -- just start typing) to name it, up to NODE_NAME_MAX characters. Names
 -- belong to node numbers, one per number in the circuit (see NODE NAMES in

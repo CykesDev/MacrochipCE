@@ -249,7 +249,7 @@ end
 -- STORED CIRCUITS
 
 -- The circuit table's detail columns for one row: update delta and rest
--- interval (or, for a sub-circuit, its block's dimensions and orientation)
+-- interval (or, for a sub-circuit, its storage and operations)
 -- and the circuit type. savedData is nil for an empty slot, which leaves them blank.
 CIRCUIT_TYPE_ICON = "/objects/crafting/macrochipworkstation/gui/circuittypes.png"
 function setRowDetails(listItem, savedData)
@@ -257,8 +257,9 @@ function setRowDetails(listItem, savedData)
   local deltaText, restText, typeIcon = "", "", ""
   if savedData then
     if isSubCircuit(savedData) and type(savedData.sub) == "table" then
-      deltaText = "^cyan;"..subDimensionsText(savedData.shape, savedData.orient).."^white;"
-      restText = "^cyan;"..subOrientText(savedData.orient, true).."^white;"
+      local storage = savedData.sub.storage
+      deltaText = "^cyan;"..(storage and string.format("%.1f KB", storage / 1024) or "-").."^white;"
+      restText = "^cyan;"..subOperationsText(savedData.sub).." ops^white;"
     else
       deltaText, restText = timingValues(savedData.updateDelta, savedData.restInterval)
     end
@@ -473,6 +474,8 @@ function writeChip(save, quiet)
     shortDesc, chipKind = "Prog. Remote Macrochip", "Remote Macrochip"
   elseif self.item.name == "megamacrochip" then
     shortDesc, chipKind = "Prog. Megamacrochip", "oversized Megamacrochip"
+  elseif self.item.name == "gigamacrochip" then
+    shortDesc, chipKind = "Prog. Gigamacrochip", "colossal Gigamacrochip"
   end
   -- the same text a programmed chip item gets when it is picked up
   local desc = "A ^darkcyan;programmed^white; "..(chipKind or "Macrochip").."."
