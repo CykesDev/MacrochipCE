@@ -192,7 +192,7 @@ component = {
                  inputLevel = {false,false}, outputLevel = {false}
                },
         inputPosition = {{-3,0},{0,-3}}, outputPosition = {{3,0}},
-        inputName = {"A","C"}, outputName = {"Q"},
+        inputName = {"A","Ctrl"}, outputName = {"Q"},
         area = {-3,-3,6,6}, anchor = {-15,-15}, ori = 0,
         iec = true, printed = true, mirror = true
       },
@@ -201,7 +201,7 @@ component = {
                  inputLevel = {false,false}, outputLevel = {false}
                },
         inputPosition = {{-3,0},{0,-3}}, outputPosition = {{3,0}},
-        inputName = {"A","C"}, outputName = {"Q"},
+        inputName = {"A","Ctrl"}, outputName = {"Q"},
         area = {-3,-3,6,6}, anchor = {-15,-15}, ori = 0,
         iec = true, printed = true, mirror = true
       },
@@ -210,7 +210,7 @@ component = {
                  inputLevel = {false,false}, outputLevel = {false}
                },
         inputPosition = {{-3,0},{0,-3}}, outputPosition = {{3,0}},
-        inputName = {"A","C"}, outputName = {"Q"},
+        inputName = {"A","Ctrl"}, outputName = {"Q"},
         area = {-3,-3,6,6}, anchor = {-15,-15}, ori = 0,
         iec = true, printed = true, mirror = true
       },
@@ -219,7 +219,7 @@ component = {
                  inputLevel = {false,false}, outputLevel = {false}
                },
         inputPosition = {{-3,0},{0,-3}}, outputPosition = {{3,0}},
-        inputName = {"A","C"}, outputName = {"Q"},
+        inputName = {"A","Ctrl"}, outputName = {"Q"},
         area = {-3,-3,6,6}, anchor = {-15,-15}, ori = 0,
         iec = true, printed = true, mirror = true
       },
@@ -229,8 +229,11 @@ component = {
                  clk = false, roll = 0
                },
         inputPosition = {{-4,-3}}, outputPosition = {{3,-3},{3,-2},{3,-1},{3,0},{3,1},{3,2}},
-        inputName = {"E"}, outputName = {"1","2","3","4","5","6"},
+        -- CLK: each rising edge rolls, like a clocked LFSR or PRNG
+        inputName = {"CLK"}, outputName = {"1","2","3","4","5","6"},
         area = {-4,-4,7,7}, anchor = {-20,-20}, ori = {{0,-1},{-1,-1},{-1,0}},
+        -- one sheet column per roll (0 is the "?"), one row per turn and flip
+        iec = true, printed = true, mirror = true,
         special = true
       },
     ["switch"] = {
@@ -276,6 +279,8 @@ component = {
         inputPosition = {{1,-4},{0,-4},{-1,-4},{-2,-4},{2,-4}}, outputPosition = {},
         inputName = {"1","2","4","8","E"}, outputName = {},
         area = {-2,-4,4,8}, anchor = {-10,-20},
+        -- square frames (the digits turn with it; see hexdigitsturned.png)
+        iec = true, printed = true, frame = 45, ori = 0, mirror = true,
         special = true
       },
     ["indicator"] = {
@@ -285,7 +290,8 @@ component = {
                },
         inputPosition = {{-2,0}}, outputPosition = {},
         inputName = {"A"}, outputName = {},
-        area = {-2,-1,3,2}, anchor = {-10,-5}, ori = {{0,-1},{-1,0},{0,0}}
+        area = {-2,-1,3,2}, anchor = {-10,-5}, ori = {{0,-1},{-1,0},{0,0}},
+        iec = true, printed = true
       },
     ["timer"] = {
         data = {
@@ -293,9 +299,13 @@ component = {
                  clk = false, timer = 1, interval = 0
                },
         inputPosition = {{-3,0},{-3,2},{0,3}}, outputPosition = {{3,0}},
-        inputName = {"E","R","P"}, outputName = {"Q"},
+        -- E on, or E' off, runs it; off (or neither wired) resets it with Q
+        -- low, like the Earle Latch's enable pair. P pauses.
+        inputName = {"E","E'","P"}, outputName = {"Q"},
         timed = true, -- has an interval; never faster than the update delta (see validInterval in circuitinfo.lua)
         area = {-3,-3,6,6}, anchor = {-15,-15},
+        -- one sheet column per step of the dial, one row per turn and flip
+        iec = true, printed = true, mirror = true, ori = 0,
         special = true
       },
     ["countdowntimer"] = {
@@ -304,9 +314,9 @@ component = {
                  timer = 0, interval = 0
                },
         inputPosition = {{-3,0}}, outputPosition = {{3,0}},
-        inputName = {"E"}, outputName = {"Q"},
+        inputName = {"A"}, outputName = {"Q"},
         timed = true, -- has an interval; never faster than the update delta (see validInterval in circuitinfo.lua)
-        area = {-3,-2,6,4}, anchor = {-15,-15}, ori = 0,
+        area = {-3,-2,6,4}, anchor = {-15,-15}, ori = 0, iec = true, printed = true,
         special = true
       },
     ["delay"] = {
@@ -317,7 +327,7 @@ component = {
         inputPosition = {{-3,0}}, outputPosition = {{3,0}},
         inputName = {"A"}, outputName = {"Q"},
         timed = true, -- has an interval; never faster than the update delta (see validInterval in circuitinfo.lua)
-        area = {-3,-2,6,4}, anchor = {-15,-15}, ori = 0,
+        area = {-3,-2,6,4}, anchor = {-15,-15}, ori = 0, iec = true, printed = true,
         special = true
       },
     ["mux"] = {
@@ -384,7 +394,7 @@ component = {
                  clk = false, rev = 1
                },
         inputPosition = {{-4,2},{-4,-1},{0,3},{0,-2}}, outputPosition = {{4,2},{4,-1}},
-        inputName = {"D","C","S","R"}, outputName = {"Q","Q'"},
+        inputName = {"D","CLK","S","R"}, outputName = {"Q","Q'"},
         area = {-4,-2,8,5}, anchor = {-20,-20},
         iec = true, printed = true, mirror = true, ori = {{0,0},{0,1},{1,0}}
       },
@@ -394,7 +404,7 @@ component = {
                  clk = false
                },
         inputPosition = {{-4,1},{-4,-1},{0,2},{0,-2}}, outputPosition = {{4,1},{4,-1}},
-        inputName = {"T","C","S","R"}, outputName = {"Q","Q'"},
+        inputName = {"T","CLK","S","R"}, outputName = {"Q","Q'"},
         area = {-4,-2,8,4}, anchor = {-20,-20},
         iec = true, printed = true, mirror = true, ori = 0
       },
@@ -404,7 +414,7 @@ component = {
                  clk = false, rev = 2
                },
         inputPosition = {{-4,2},{-4,-2},{-4,0},{0,3},{0,-3}}, outputPosition = {{4,2},{4,-2}},
-        inputName = {"J","K","C","S","R"}, outputName = {"Q","Q'"},
+        inputName = {"J","K","CLK","S","R"}, outputName = {"Q","Q'"},
         area = {-4,-3,8,6}, anchor = {-20,-20},
         iec = true, printed = true, mirror = true, ori = 0
       },
@@ -471,7 +481,7 @@ component = {
                  clk = false
                },
         inputPosition = {{-4,2},{-4,0},{-4,-2}}, outputPosition = {{4,2},{4,-2}},
-        inputName = {"S","C","R"}, outputName = {"Q","Q'"},
+        inputName = {"S","CLK","R"}, outputName = {"Q","Q'"},
         area = {-4,-3,8,6}, anchor = {-20,-20},
         iec = true, printed = true, mirror = true, ori = 0
       },
@@ -481,7 +491,7 @@ component = {
                  clk = false, clk2 = true
                },
         inputPosition = {{-4,2},{-4,0},{-4,-2}}, outputPosition = {{4,2},{4,-2}},
-        inputName = {"D","C","C'"}, outputName = {"Q","Q'"},
+        inputName = {"D","CLK","CLK'"}, outputName = {"Q","Q'"},
         area = {-4,-3,8,6}, anchor = {-20,-20},
         iec = true, printed = true, mirror = true, ori = 0
       },
@@ -620,22 +630,21 @@ component = {
                  clk = false, pulse = 0.1
                },
         inputPosition = {{-2,0}}, outputPosition = {{2,-1},{2,1}},
-        inputName = {"C"}, outputName = {"F","R"},
+        inputName = {"A"}, outputName = {"F","R"},
         area = {-2,-2,4,4}, anchor = {-10,-10},
         iec = true, printed = true, ori = 0,
         special = true
       },
     ["edgeswitch"] = {
         -- Toggles Q on one chosen edge of C: rising, or falling when the
-        -- part's "falling" flag is set (chosen while placing). E off freezes
-        -- it; CLR clears Q and holds it clear. clk = last C level (nil: none
-        -- seen yet, so no edge on the first look).
+        -- part's "falling" flag is set (chosen while placing). clk = last C
+        -- level (nil: none seen yet, so no edge on the first look).
         data = {
-                 inputLevel = {false,false,false}, outputLevel = {false,true},
+                 inputLevel = {false}, outputLevel = {false,true},
                  falling = false
                },
-        inputPosition = {{-2,1},{-2,0},{-2,-1}}, outputPosition = {{2,1},{2,-1}},
-        inputName = {"C","E","CLR"}, outputName = {"Q","Q'"},
+        inputPosition = {{-2,0}}, outputPosition = {{2,1},{2,-1}},
+        inputName = {"A"}, outputName = {"Q","Q'"},
         area = {-2,-2,4,4}, anchor = {-10,-10},
         -- modeFrames: columns 5-8 of the sheet are the Falling mode, not a
         -- mirror; a mirrored part flips its pins and reuses the same art
@@ -649,7 +658,7 @@ component = {
                },
         inputPosition = {{-5,-3},{-5,-1},{-5,1},{-5,3},{-3,-5},{-1,-5},{0,-5},{1,-5},{2,-5},{4,-5},{-1,4},{2,4}},
         outputPosition = {{6,-3},{6,-1},{6,1},{6,3}},
-        inputName = {"D1","D2","D3","D4","CS","A4","A3","A2","A1","RW","E","MR"}, outputName = {"D1","D2","D3","D4"},
+        inputName = {"D1","D2","D3","D4","CS","A4","A3","A2","A1","RW","E","CLR"}, outputName = {"D1","D2","D3","D4"},
         area = {-5,-5,11,9}, anchor = {-25,-30},
         iec = true, printed = true, mirror = true, ori = {{0,1},{1,-1},{-1,0}},
         special = true
@@ -663,7 +672,7 @@ component = {
                },
         inputPosition = {{3,3},{3,1},{-2,-5},{-1,-5},{0,-5},{1,-5},{2,-5},{3,-3},{3,-2},{-3,-3},{-3,-1}},
         outputPosition = {{2,5},{1,5},{0,5},{-1,5},{-3,3},{-3,1}},
-        inputName = {"C","U/D","Set","S4","S3","S2","S1","Min","Max","E","MR"}, outputName = {"Q1","Q2","Q3","Q4","C-out","B-out"},
+        inputName = {"CLK","U/D","Set","S4","S3","S2","S1","Min","Max","E","CLR"}, outputName = {"Q1","Q2","Q3","Q4","C-out","B-out"},
         area = {-3,-5,6,10}, anchor = {-25,-25},
         iec = true, printed = true, mirror = true, ori = 0,
         special = true, info = { min = 0, max = 15 }
@@ -677,7 +686,7 @@ component = {
                },
         inputPosition = {{5,3},{5,1},{-4,-5},{-3,-5},{-2,-5},{-1,-5},{0,-5},{1,-5},{2,-5},{3,-5},{4,-5},{5,-3},{5,-2},{-5,-3},{-5,-1}},
         outputPosition = {{4,5},{3,5},{2,5},{1,5},{0,5},{-1,5},{-2,5},{-3,5},{-5,3},{-5,1}},
-        inputName = {"C","U/D","Set","S8","S7","S6","S5","S4","S3","S2","S1","Min","Max","E","MR"},
+        inputName = {"CLK","U/D","Set","S8","S7","S6","S5","S4","S3","S2","S1","Min","Max","E","CLR"},
         outputName = {"Q1","Q2","Q3","Q4","Q5","Q6","Q7","Q8","C-out","B-out"},
         area = {-5,-5,10,10}, anchor = {-25,-25},
         iec = true, printed = true, mirror = true, ori = 0,
@@ -702,7 +711,7 @@ component = {
         inputName = {"A0","A1","A2","A3","B0","B1","B2","B3","M","S3","S2","S1","S0","Cn"},
         outputName = {"F0","F1","F2","F3","A=B","G","P","Cn+4"},
         area = {-6,-6,13,13}, anchor = {-30,-30}, file = "4bitalu",
-        ori = {{0,1},{1,1},{1,0}},
+        ori = {{0,1},{1,1},{1,0}}, iec = true, printed = true, mirror = true,
         special = true
       },
     ["4bitCLA"] = {
@@ -787,7 +796,10 @@ component = {
                       "6D1","6D2","6D4","6D8",
                       "7D1","7D2","7D4","7D8"},
         special = true,
-        area = {-17,-4,34,9}, anchor = {-85,-20}
+        area = {-17,-4,34,9}, anchor = {-85,-20},
+        -- square frames, the art in each frame's top-left (the digits turn
+        -- with it; a mirrored display keeps them reading the right way)
+        iec = true, printed = true, frame = 175, mirror = true, ori = {{0,0},{0,1},{1,0}}
     },
     ["switchbank"] = {
         data = {

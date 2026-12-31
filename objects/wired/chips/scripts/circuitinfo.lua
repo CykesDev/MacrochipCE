@@ -111,6 +111,14 @@ BEHAVIOUR_CHANGES = {
   {parts = {["4to2encoder"] = true, ["8to3encoder"] = true, ["16to4encoder"] = true},
    affects = function(part, pins)
      return outputWired(part, pins)
+   end},
+  -- 4: the Timer's E and R became an E / E' pair, like the Earle Latch's: a
+  -- Timer needs one of them wired to run (an unwired E counted as on), and
+  -- with both wired a disagreement freezes it (it used to reset). With just
+  -- one wired it behaves as before (R high meant off, as E' high does now).
+  {parts = {timer = true},
+   affects = function(part, pins)
+     return outputWired(part, pins) and pinWired(part, pins, 1) == pinWired(part, pins, 2)
    end}
 }
 
@@ -166,7 +174,7 @@ end
 PART_DISPLAY_NAMES = {dataflipflop = "Data Flip-Flop", srlatch = "Basic SR Latch", jkflipflop = "JK Flip-Flop",
   toggleflipflop = "T Flip-Flop", srflipflop = "SR Flip-Flop", gatedsrlatch = "SR Latch", datalatch = "Data Latch",
   jklatch = "JK Latch", togglelatch = "T Latch",
-  ["4to2encoder"] = "4-to-2 Encoder", ["8to3encoder"] = "8-to-3 Encoder", ["16to4encoder"] = "16-to-4 Encoder"}
+  timer = "Timer", ["4to2encoder"] = "4-to-2 Encoder", ["8to3encoder"] = "8-to-3 Encoder", ["16to4encoder"] = "16-to-4 Encoder"}
 function partDisplayNames(names)
   local shown = {}
   for i, name in ipairs(names or {}) do shown[i] = PART_DISPLAY_NAMES[name] or name end

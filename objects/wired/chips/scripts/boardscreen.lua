@@ -704,30 +704,34 @@ function initComponentMenu()
   SUI.addElement("componentmenu",{
     zLevel = 2,pos = {0,0},
     images = {{ png = self.dir.."components/compmenu.png",offset = {-1,-11},zLevel = 2 }},
-    texts = {{ text = "COMPONENTS",offset = {157,204},hAnchor = "mid",vAnchor = "bottom",size = 10,color = "white",shadow = "black",zLevel = 3 }},
-    mouseOver = {0,0,315,216},visible = false,
-    draggable = {7,15,self.pane.width-326,self.pane.height-223},offset = {57,self.pane.height-234}
+    texts = {{ text = "COMPONENTS",offset = {157,219},hAnchor = "mid",vAnchor = "bottom",size = 10,color = "white",shadow = "black",zLevel = 3 }},
+    mouseOver = {0,0,315,231},visible = false,
+    draggable = {7,15,self.pane.width-326,self.pane.height-238},offset = {57,self.pane.height-249}
   })
   local compItems = {
-    -- Positions come from the menu testbed (components/compmenu_testbed.png, the
-    -- menu at twice size): offset = frame left / 2 - 1, (454 - frame bottom) / 2 - 11.
+    -- Positions come from the menu testbed (tools/compmenu_testbed.png, the
+    -- menu at twice size, so the parts at full size): offset = frame left / 2 - 1,
+    -- (484 - frame bottom) / 2 - 11, less any imageOffset.
     -- Inputs / Outputs
     -- (tooltipArt: the Main, Remote and Multi-Remote nodes show their tooltip
     -- pictures, one row per icon style, drawn with the line and signal as
     -- they appear in the menu)
-    { name = "maininput",text = "Main Input",image = "maininput.png",offset = {2.5,182},tooltipArt = true },
-    { name = "remoteinput",text = "Remote Input",image = "remoteinput.png",offset = {30,182},tooltipArt = true },
-    { name = "multiremoteinput",text = "Multi-Remote Input",image = "multiremoteinput.png",offset = {57.5,182},tooltipArt = true },
-    { name = "mainoutput",text = "Main Output",image = "mainoutput.png",offset = {85,182},tooltipArt = true },
-    { name = "remoteoutput",text = "Remote Output",image = "remoteoutput.png",offset = {112.5,182},tooltipArt = true },
-    { name = "multiremoteoutput",text = "Multi-Remote Output",image = "multiremoteoutput.png",offset = {140,182},tooltipArt = true },
+    { name = "maininput",text = "Main Input",image = "maininput.png",offset = {5,199.5},tooltipArt = true },
+    { name = "remoteinput",text = "Remote Input",image = "remoteinput.png",offset = {32.5,199.5},tooltipArt = true },
+    { name = "multiremoteinput",text = "Multi-Remote Input",image = "multiremoteinput.png",offset = {60,199.5},tooltipArt = true },
+    { name = "mainoutput",text = "Main Output",image = "mainoutput.png",offset = {5,182},tooltipArt = true },
+    { name = "remoteoutput",text = "Remote Output",image = "remoteoutput.png",offset = {32.5,182},tooltipArt = true },
+    { name = "multiremoteoutput",text = "Multi-Remote Output",image = "multiremoteoutput.png",offset = {60,182},tooltipArt = true },
     -- Buttons / Switches / Indicator
-    { name = "button",text = "Button",image = "button.png",offset = {167.5,179.5},imageOffset = {0,-2.5} },
-    { name = "buttonedge",text = "Edge Button",image = "buttonpulse.png",offset = {190,179.5},imageOffset = {0,-2.5} },
-    { name = "switch",text = "Switch",image = "switch.png",offset = {212.5,179.5} },
-    { name = "switchbank",text = "Switch Bank",image = "switchbank.png",offset = {230,179.5},imageOffset = {0,-7.5} },
-    { name = "hexdisplay",text = "Hexadecimal Display",image = "hexdisplay.png",offset = {257.5,177} },
-    { name = "indicator",text = "Indicator LED",image = "indicator.png:default.0",offset = {272.5,184.5} },
+    { name = "button",text = "Button",image = "button.png",offset = {98,194.5},imageOffset = {0,-2.5} },
+    { name = "buttonedge",text = "Edge Button",image = "buttonpulse.png",offset = {120.5,194.5},imageOffset = {0,-2.5} },
+    { name = "switch",text = "Switch",image = "switch.png",offset = {142.5,194.5} },
+    { name = "switchbank",text = "Switch Bank",image = "switchbank.png",offset = {160,194.5},imageOffset = {0,-7.5} },
+    { name = "hexdisplay",text = "Hexadecimal Display",image = "hexdisplay.png",offset = {210,187} },
+    { name = "indicator",text = "Indicator LED",image = "indicator.png",offset = {197.5,202} },
+    -- (the Decimal Display's frame is 175 square with the art on top, so
+    -- imageOffset drops the picture onto its button: 125 / 2 at half size)
+    { name = "bcddisplay",text = "Decimal Display",image = "bcddisplay.png",offset = {225,187},imageOffset = {0,-62.5} },
     -- Logic Gates
     { name = "buffer",text = "BUFFER",image = "buffer.png",offset = {5,162},hoverOffset = {0,2.5} },
     { name = "and",text = "AND gate",image = "and.png",offset = {5,147},hoverOffset = {0,2.5} },
@@ -749,18 +753,18 @@ function initComponentMenu()
     { name = "3statebufferlow",text = "3-State Buffer (low)",image = "3statebufferlow.png",offset = {105,159.5} },
     { name = "3statebufferlowinverting",text = "3-State Buffer (low-inv)",image = "3statebufferlowinverting.png",offset = {105,139.5} },
     -- Randomizer / Timers / Edge parts
-    { name = "randomizer",text = "Randomizer",image = "randomizer.png:0.0",offset = {142.5,154.5} },
-    { name = "timer",text = "Timer",image = "timer.png:0",offset = {165,154.5} },
-    { name = "delay",text = "Delay",image = "delay.png:default.0",offset = {145,137},hoverOffset = {0,2.5} },
-    { name = "countdowntimer",text = "Countdown Timer",image = "countdowntimer.png:default.0",offset = {165,137},hoverOffset = {0,2.5} },
-    { name = "edgedetector",text = "Edge Detector",image = "edgedetector.png",offset = {150,124.5} },
-    { name = "edgeswitch",text = "Edge Switch",image = "edgeswitch.png",offset = {165,124.5} },
+    { name = "randomizer",text = "Randomizer",image = "randomizer.png",menuFrame = "0.0",offset = {135,162} },
+    { name = "timer",text = "Timer",image = "timer.png",menuFrame = "0.0",offset = {157.5,162} },
+    { name = "delay",text = "Delay",image = "delay.png",offset = {137.5,144.5},hoverOffset = {0,2.5} },
+    { name = "countdowntimer",text = "Countdown Timer",image = "countdowntimer.png",offset = {157.5,144.5},hoverOffset = {0,2.5} },
+    { name = "edgedetector",text = "Edge Detector",image = "edgedetector.png",offset = {142.5,132} },
+    { name = "edgeswitch",text = "Edge Switch",image = "edgeswitch.png",offset = {157.5,132} },
     -- Signal Bus parts
     { name = "4bitinterleaver",text = "4-bit Bus Interleaver",image = "4bitinterleaver.png",offset = {5,94.5},hoverOffset = {0,2.5} },
     { name = "4bitreverser",text = "4-bit Bus Reverser",image = "4bitreverser.png",offset = {5,74.5},hoverOffset = {0,2.5} },
     { name = "4bitunweaver",text = "4-bit Bus Unweaver",image = "4bitunweaver.png",offset = {5,54.5},hoverOffset = {0,2.5} },
-    { name = "2to4splitter",text = "2-to-4 Bus Splitter",image = "2to4splitter.png",offset = {5,37} },
-    { name = "4to2combiner",text = "4-to-2 Bus Combiner",image = "4to2combiner.png",offset = {5,17} },
+    { name = "2to4splitter",text = "2-to-4 Bus Splitter",image = "2to4splitter.png",offset = {5,37},rtr = true },
+    { name = "4to2combiner",text = "4-to-2 Bus Combiner",image = "4to2combiner.png",offset = {5,17},rtr = true },
     { name = "8bitinterleaver",text = "8-bit Bus Interleaver",image = "8bitinterleaver.png",offset = {27.5,94.5},hoverOffset = {0,2.5},rtr = true },
     { name = "8bitreverser",text = "8-bit Bus Reverser",image = "8bitreverser.png",offset = {27.5,74.5},hoverOffset = {0,2.5},rtr = true },
     { name = "8bitunweaver",text = "8-bit Bus Unweaver",image = "8bitunweaver.png",offset = {27.5,54.5},hoverOffset = {0,2.5},rtr = true },
@@ -798,23 +802,23 @@ function initComponentMenu()
     { name = "demux1to4",text = "1-to-4 Demultiplexer",image = "1to4demux.png",offset = {217.5,12},hoverOffset = {0,5},rtr = true },
     { name = "demux",text = "1-to-2 Demultiplexer",image = "1to2demux.png",offset = {247.5,17},rtr = true },
     -- Memory / Registers / Counters
-    { name = "16x4memory",text = "16x4 Memory Chip",image = "16x4memory.png",offset = {195,142},hoverOffset = {0,2.5} },
-    { name = "4bitshiftreg",text = "4-bit Shift Register",image = "4bitshiftreg.png",offset = {200,119.5},hoverOffset = {0,5},rtr = true },
-    { name = "8bitshiftreg",text = "8-bit Shift Register",image = "8bitshiftreg.png",offset = {190,97},hoverOffset = {0,7.5},rtr = true },
-    { name = "4bitComparator",text = "4-bit Comparator",image = "4bitcomparator.png",offset = {227.5,149.5},hoverOffset = {0,5},rtr = true },
-    { name = "4bitsynccounter",text = "4-bit Sync. Counter",image = "4bitsynccounter.png",offset = {227.5,129.5},hoverOffset = {0,5},rtr = true },
-    { name = "8bitsynccounter",text = "8-bit Sync. Counter",image = "8bitsynccounter.png",offset = {227.5,104.5},hoverOffset = {0,0} },
+    { name = "16x4memory",text = "16x4 Memory Chip",image = "16x4memory.png",offset = {275,52},hoverOffset = {0,2.5} },
+    { name = "4bitshiftreg",text = "4-bit Shift Register",image = "4bitshiftreg.png",offset = {200,149.5},hoverOffset = {0,5},rtr = true },
+    { name = "8bitshiftreg",text = "8-bit Shift Register",image = "8bitshiftreg.png",offset = {190,127},hoverOffset = {0,7.5},rtr = true },
+    { name = "4bitComparator",text = "4-bit Comparator",image = "4bitcomparator.png",offset = {227.5,154.5},hoverOffset = {0,5},rtr = true },
+    { name = "4bitsynccounter",text = "4-bit Sync. Counter",image = "4bitsynccounter.png",offset = {227.5,134.5},hoverOffset = {0,5},rtr = true },
+    { name = "8bitsynccounter",text = "8-bit Sync. Counter",image = "8bitsynccounter.png",offset = {227.5,109.5},hoverOffset = {0,0} },
     -- Arithmetic / Parity
-    { name = "halfadder",text = "Half Adder",image = "halfadder.png",offset = {257.5,157},hoverOffset = {0,2.5} },
-    { name = "halfsubtractor",text = "Half Subtractor",image = "halfsubtractor.png",offset = {257.5,142},hoverOffset = {0,2.5} },
-    { name = "fulladder",text = "Full Adder",image = "fulladder.png",offset = {257.5,124.5} },
-    { name = "fullsubtractor",text = "Full Subtractor",image = "fullsubtractor.png",offset = {257.5,104.5} },
-    { name = "7bitparitygen",text = "7-bit Parity Generator",image = "7bitparitygen.png",offset = {277.5,154.5},hoverOffset = {0,5},rtr = true },
-    { name = "8bitparitycheck",text = "8-bit Parity Checker",image = "8bitparitycheck.png",offset = {277.5,134.5},hoverOffset = {0,5},rtr = true },
-    { name = "3bitparitygen",text = "3-bit Parity Generator",image = "3bitparitygen.png",offset = {277.5,114.5},hoverOffset = {0,7.5},rtr = true },
-    { name = "4bitparitycheck",text = "4-bit Parity Checker",image = "4bitparitycheck.png",offset = {277.5,97},hoverOffset = {0,7.5},rtr = true },
-    { name = "4bitCLA",text = "4-bit CLA",image = "4bitcla.png",offset = {275,77},hoverOffset = {0,7.5},rtr = true },
-    { name = "4bitALU",text = "4-bit ALU Chip",image = "4bitalu.png:default.0",offset = {272.5,47} },
+    { name = "halfadder",text = "Half Adder",image = "halfadder.png",offset = {257.5,162},hoverOffset = {0,2.5} },
+    { name = "halfsubtractor",text = "Half Subtractor",image = "halfsubtractor.png",offset = {257.5,147},hoverOffset = {0,2.5} },
+    { name = "fulladder",text = "Full Adder",image = "fulladder.png",offset = {257.5,129.5} },
+    { name = "fullsubtractor",text = "Full Subtractor",image = "fullsubtractor.png",offset = {257.5,109.5} },
+    { name = "7bitparitygen",text = "7-bit Parity Generator",image = "7bitparitygen.png",offset = {277.5,157},hoverOffset = {0,5},rtr = true },
+    { name = "8bitparitycheck",text = "8-bit Parity Checker",image = "8bitparitycheck.png",offset = {277.5,137},hoverOffset = {0,5},rtr = true },
+    { name = "3bitparitygen",text = "3-bit Parity Generator",image = "3bitparitygen.png",offset = {277.5,117},hoverOffset = {0,7.5},rtr = true },
+    { name = "4bitparitycheck",text = "4-bit Parity Checker",image = "4bitparitycheck.png",offset = {277.5,99.5},hoverOffset = {0,7.5},rtr = true },
+    { name = "4bitCLA",text = "4-bit CLA",image = "4bitcla.png",offset = {192.5,107},hoverOffset = {0,7.5},rtr = true },
+    { name = "4bitALU",text = "4-bit ALU Chip",image = "4bitalu.png",offset = {272.5,17} },
   }
 
   if world.entityName(pane.sourceEntity()) == "remotemacrochip" then
@@ -925,8 +929,8 @@ function drawBoard()
       elseif component[name].ori or component[name].iec or component[name].printed then
         image = table.concat({image,":default.",frame})
       end
-      if name == "randomizer" then image = table.concat({self.dir,"components/randomizer.png:6.",ori}) end
-      if name == "timer" then image = image..":0" end
+      if name == "randomizer" then image = partSheetStep(name,6,frame) end
+      if name == "timer" then image = partSheetStep(name,0,frame) end
       if name == "switchbank" then image = partSheetImage(name,frame*16) end
       local occupied = boardOccupied(board_x+x,board_y+y,w,h,(self.action == "moving" and self.moveComponent.pos))
       if occupied then
@@ -943,9 +947,7 @@ function drawBoard()
       else
         local colors,color = {"470000","00471b","004747","474700","470047"}
         if self.action == "moving" then color = self.moveComponent.data.color else color = self.wireColor end
-        local ind = ""
-        if name == "indicator" then ind = ":default."..ori end
-        self.canvas:drawImage(table.concat({self.dir,"components/",name,".png",ind,"?replace;470000=",colors[color+1]}),imagePos,1)
+        self.canvas:drawImage(table.concat({image,"?replace;470000=",colors[color+1]}),imagePos,1)
       end
       -- a remote node with something to connect to shows its signal frame
       local function lit() self.canvas:drawImage(partSheetImage(name,partFrame(name,ori,mirror,true)),imagePos,1) end
@@ -1173,6 +1175,35 @@ function partSheetImage(name,frame)
   return table.concat({self.dir,"components/",comp.file or name,".png:",variant,".",frame})
 end
 
+-- The same for a part whose sheet has a column per state (the Randomizer's
+-- roll, the Timer's dial) and a row per turn and flip: frames are named
+-- variant.state.frame.
+function partSheetStep(name,state,frame)
+  local comp = component[name]
+  local style = self.defaults.iconstyle or (self.defaults.iec and 1 or 0)
+  local variant = (style == 2 and comp.printed and "printed") or (style == 1 and comp.iec and "iec") or "default"
+  return table.concat({self.dir,"components/",comp.file or name,".png:",variant,".",state,".",frame})
+end
+
+-- Where a display's digits go on its frame at each turn: the top-left of
+-- each digit (hexdigitsturned.png, 37 pixels square, the digit in its
+-- top-left) in pixels from the frame's top-left. Like all text in the mod,
+-- digits stand upright on a display lying flat and are turned a quarter
+-- counterclockwise on one standing up (read bottom to top), never upside
+-- down or turned clockwise; a mirrored display shows them the same way.
+-- (per sheet frame: the four turns, then the mirrored turns, whose window
+-- sits at the other end of the body)
+HEX_DIGIT_SPOT = {{1,2},{6,1},{1,6},{2,1},{1,6},{6,1},{1,2},{2,1}}
+function bcdDigitSpot(ori,n)
+  if ori == 1 or ori == 3 then return 7, 151 - 25*n end
+  return 1 + 25*n, 7
+end
+function drawDisplayDigit(frame,ori,imagePos,frameSize,sx,sy,color,directives)
+  local dest = {imagePos[1] + sx, imagePos[2] + frameSize - sy - 37}
+  local turned = (ori == 1 or ori == 3) and 1 or 0
+  self.canvas:drawImage(table.concat({self.dir,"components/hexdigitsturned.png:",frame,".",turned,"?multiply=",color,directives}),dest,1)
+end
+
 -- NODE NAMES
 -- A Main Input or Output's name belongs to its node number: one name per
 -- number in each circuit (sub-circuits included), so every Main Input on
@@ -1373,11 +1404,11 @@ local _componentDraw = {
     end
   end,
 
-  ["timer"] = function(pos,image,directives,imagePos,cx,cy)
+  ["timer"] = function(pos,image,directives,imagePos,cx,cy,ori)
     local timer,interval = self.netlist[pos].timer,self.netlist[pos].interval
-    local frame = math.floor(16/interval*(timer-math.floor(timer/(2*interval))*2*interval))
-    frame = math.max(0,math.min(16,frame))
-    self.canvas:drawImage(table.concat({self.dir,"components/timer.png:",frame,directives}),imagePos,1)
+    local step = math.floor(16/interval*(timer-math.floor(timer/(2*interval))*2*interval))
+    step = math.max(0,math.min(16,step))
+    self.canvas:drawImage(partSheetStep("timer",step,partFrame("timer",ori,self.netlist[pos].mirror))..directives,imagePos,1)
     hobo.drawText("^shadow;"..formatInterval(interval),cx+3,cy-10.5,"mid","mid",8,{129,190,254})
   end,
 
@@ -1416,8 +1447,9 @@ local _componentDraw = {
     local colors = {"FF0000","00FF64","00FFFF","FFFF00","FF00FF"}
     local color = colors[self.netlist[pos].color+1]
     local frame = self.netlist[pos].frame or "blank"
-    local dest = {imagePos[1]+1,imagePos[2]+6}
-    self.canvas:drawImage(table.concat({self.dir,"components/hexdigits.png:",frame,"?multiply=",color,directives}),dest,1)
+    local ori = self.netlist[pos].ori or 0
+    local spot = HEX_DIGIT_SPOT[partFrame("hexdisplay",ori,self.netlist[pos].mirror)+1]
+    drawDisplayDigit(frame,ori,imagePos,45,spot[1],spot[2],color,directives)
   end,
 
   ["bcddisplay"] = function(pos,image,directives,imagePos)
@@ -1425,6 +1457,7 @@ local _componentDraw = {
     local colors = {"FF0000","00FF64","00FFFF","FFFF00","FF00FF"}
     local color = colors[self.netlist[pos].color+1]
     local decimal = self.netlist[pos].decimal
+    local ori = self.netlist[pos].ori or 0
     for n = 0,6 do
       local frame = decimal:sub(n+1,n+1)
       if frame == " " then
@@ -1432,8 +1465,8 @@ local _componentDraw = {
       elseif frame == "-" then
         frame = "minus"
       end
-      local dest = {imagePos[1]+(n*25)+1,imagePos[2]+6}
-      self.canvas:drawImage(table.concat({self.dir,"components/hexdigits.png:",frame,"?multiply=",color,directives}),dest,1)
+      local sx,sy = bcdDigitSpot(ori,n)
+      drawDisplayDigit(frame,ori,imagePos,175,sx,sy,color,directives)
     end
   end,
 
@@ -1443,8 +1476,7 @@ local _componentDraw = {
     if not levels[1] then
       local colors = {"470000","00471b","004747","474700","470047"}
       local color = colors[self.netlist[pos].color+1]
-      local ori = self.netlist[pos].ori or 0
-      self.canvas:drawImage(table.concat({self.dir,"components/indicator.png:default.",ori,"?replace;470000=",color,directives}),imagePos,1)
+      self.canvas:drawImage(table.concat({image,"?replace;470000=",color,directives}),imagePos,1)
     else
       self.canvas:drawImage(image..directives,imagePos,1)
       local colors = {"FF0000","00FF64","00FFFF","FFFF00","FF00FF"}
@@ -1453,10 +1485,9 @@ local _componentDraw = {
     end
   end,
 
-  ["randomizer"] = function(pos,image,directives,imagePos)
-    local frame = self.netlist[pos].roll or 0
-    local ori = self.netlist[pos].ori or 0
-    self.canvas:drawImage(table.concat({self.dir,"components/randomizer.png:",frame,".",ori,directives}),imagePos,1)
+  ["randomizer"] = function(pos,image,directives,imagePos,cx,cy,ori)
+    local part = self.netlist[pos]
+    self.canvas:drawImage(partSheetStep("randomizer",part.roll or 0,partFrame("randomizer",ori,part.mirror))..directives,imagePos,1)
   end,
 
   ["switch"] = function(pos,image,directives,imagePos,cx,cy,ori)
@@ -1481,11 +1512,13 @@ local _componentDraw = {
     drawStateFrame("buttonedge",pos,part.on or part.held,directives,imagePos,ori)
   end,
 
-  ["4bitALU"] = function(pos,image,directives,imagePos,cx,cy)
+  ["4bitALU"] = function(pos,image,directives,imagePos,cx,cy,ori)
     self.canvas:drawImage(image..directives,imagePos,1)
     local func = self.netlist[pos].func
-    local fpos = {{16,21},{15,37},{11,21},{14,18}}
-    local funcPos = vec2.add(imagePos,fpos[self.netlist[pos].ori+1])
+    -- the function's picture on the chip's window, per sheet frame (turns,
+    -- then the mirrored turns)
+    local fpos = {{16,21},{14,37},{11,21},{14,18},{16,21},{14,17},{11,21},{14,36}}
+    local funcPos = vec2.add(imagePos,fpos[partFrame("4bitALU",ori,self.netlist[pos].mirror)+1])
     self.canvas:drawImage(table.concat({self.dir,"components/4bitALUdatasheet.png:",func}),funcPos,0.5)
   end
 }
@@ -1697,9 +1730,6 @@ function keyboardEvent.board(key,shift,caps,alt)
       if isMirrored(sel,self.mirror) then step = -step end
       self.ori = math.wrap(self.ori+step,0,3)
       pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
-    elseif sel == "hexdisplay" or sel == "bcddisplay" then
-      self.selectedComponent = sel == "hexdisplay" and "bcddisplay" or "hexdisplay"
-      pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
     end
     return
   elseif (key == "pageup" or key == "pagedown") and self.action == "moving" then
@@ -1898,6 +1928,15 @@ function mouse.clickEvent.board(position,button,buttonDown)
         SUI.hideElement("componentmenu")
         self.selectedComponent = SUI.focus
         local sel = self.selectedComponent
+        -- a part picked from the menu starts as its icon shows it (the long
+        -- bus parts lie on their side there), unmirrored; its turn and
+        -- mirror then carry on while placing more of it
+        self.ori, self.mirror = 0, false
+        if component[sel].ori then
+          for _, item in ipairs(self.compMenuItems or {}) do
+            if item.name == sel and item.rtr then self.ori = 1 end
+          end
+        end
         if component[SUI.focus].ori then wizardHint("Orientations") end
         if sel == "remoteinput" or sel == "multiremoteinput" then
           self.remInputCat = 1
@@ -2220,13 +2259,10 @@ end
 
 function selectedComponent(change,alt)
  local sel = self.selectedComponent
- if sel == "edgedetector" or sel == "edgeswitch" then
-   -- right click cycles Edge Detector > Edge Switch (Rising) > Edge Switch
-   -- (Falling); Shift + right click goes the other way
-   local state = sel == "edgedetector" and 0 or (self.edgeFalling and 2 or 1)
-   state = (state + (change and -1 or 1)) % 3
-   self.selectedComponent = state == 0 and "edgedetector" or "edgeswitch"
-   self.edgeFalling = state == 2
+ if sel == "edgeswitch" then
+   -- right click toggles the Edge Switch between Rising and Falling (the
+   -- Edge Detector has its own menu button and no right-click)
+   self.edgeFalling = not self.edgeFalling
    pane.playSound("/sfx/interface/actionbar_select.ogg",0,1)
    return
  end

@@ -1,9 +1,32 @@
 {
   "frameGrid" : {
     "size" : [35, 35],
-    "dimensions" : [17, 1],
+    "dimensions" : [17, 24],
     "names" : [
-      [ "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16" ]
+      [ "default.0.0", "default.1.0", "default.2.0", "default.3.0", "default.4.0", "default.5.0", "default.6.0", "default.7.0", "default.8.0", "default.9.0", "default.10.0", "default.11.0", "default.12.0", "default.13.0", "default.14.0", "default.15.0", "default.16.0" ],
+      [ "default.0.1", "default.1.1", "default.2.1", "default.3.1", "default.4.1", "default.5.1", "default.6.1", "default.7.1", "default.8.1", "default.9.1", "default.10.1", "default.11.1", "default.12.1", "default.13.1", "default.14.1", "default.15.1", "default.16.1" ],
+      [ "default.0.2", "default.1.2", "default.2.2", "default.3.2", "default.4.2", "default.5.2", "default.6.2", "default.7.2", "default.8.2", "default.9.2", "default.10.2", "default.11.2", "default.12.2", "default.13.2", "default.14.2", "default.15.2", "default.16.2" ],
+      [ "default.0.3", "default.1.3", "default.2.3", "default.3.3", "default.4.3", "default.5.3", "default.6.3", "default.7.3", "default.8.3", "default.9.3", "default.10.3", "default.11.3", "default.12.3", "default.13.3", "default.14.3", "default.15.3", "default.16.3" ],
+      [ "default.0.4", "default.1.4", "default.2.4", "default.3.4", "default.4.4", "default.5.4", "default.6.4", "default.7.4", "default.8.4", "default.9.4", "default.10.4", "default.11.4", "default.12.4", "default.13.4", "default.14.4", "default.15.4", "default.16.4" ],
+      [ "default.0.5", "default.1.5", "default.2.5", "default.3.5", "default.4.5", "default.5.5", "default.6.5", "default.7.5", "default.8.5", "default.9.5", "default.10.5", "default.11.5", "default.12.5", "default.13.5", "default.14.5", "default.15.5", "default.16.5" ],
+      [ "default.0.6", "default.1.6", "default.2.6", "default.3.6", "default.4.6", "default.5.6", "default.6.6", "default.7.6", "default.8.6", "default.9.6", "default.10.6", "default.11.6", "default.12.6", "default.13.6", "default.14.6", "default.15.6", "default.16.6" ],
+      [ "default.0.7", "default.1.7", "default.2.7", "default.3.7", "default.4.7", "default.5.7", "default.6.7", "default.7.7", "default.8.7", "default.9.7", "default.10.7", "default.11.7", "default.12.7", "default.13.7", "default.14.7", "default.15.7", "default.16.7" ],
+      [ "iec.0.0", "iec.1.0", "iec.2.0", "iec.3.0", "iec.4.0", "iec.5.0", "iec.6.0", "iec.7.0", "iec.8.0", "iec.9.0", "iec.10.0", "iec.11.0", "iec.12.0", "iec.13.0", "iec.14.0", "iec.15.0", "iec.16.0" ],
+      [ "iec.0.1", "iec.1.1", "iec.2.1", "iec.3.1", "iec.4.1", "iec.5.1", "iec.6.1", "iec.7.1", "iec.8.1", "iec.9.1", "iec.10.1", "iec.11.1", "iec.12.1", "iec.13.1", "iec.14.1", "iec.15.1", "iec.16.1" ],
+      [ "iec.0.2", "iec.1.2", "iec.2.2", "iec.3.2", "iec.4.2", "iec.5.2", "iec.6.2", "iec.7.2", "iec.8.2", "iec.9.2", "iec.10.2", "iec.11.2", "iec.12.2", "iec.13.2", "iec.14.2", "iec.15.2", "iec.16.2" ],
+      [ "iec.0.3", "iec.1.3", "iec.2.3", "iec.3.3", "iec.4.3", "iec.5.3", "iec.6.3", "iec.7.3", "iec.8.3", "iec.9.3", "iec.10.3", "iec.11.3", "iec.12.3", "iec.13.3", "iec.14.3", "iec.15.3", "iec.16.3" ],
+      [ "iec.0.4", "iec.1.4", "iec.2.4", "iec.3.4", "iec.4.4", "iec.5.4", "iec.6.4", "iec.7.4", "iec.8.4", "iec.9.4", "iec.10.4", "iec.11.4", "iec.12.4", "iec.13.4", "iec.14.4", "iec.15.4", "iec.16.4" ],
+      [ "iec.0.5", "iec.1.5", "iec.2.5", "iec.3.5", "iec.4.5", "iec.5.5", "iec.6.5", "iec.7.5", "iec.8.5", "iec.9.5", "iec.10.5", "iec.11.5", "iec.12.5", "iec.13.5", "iec.14.5", "iec.15.5", "iec.16.5" ],
+      [ "iec.0.6", "iec.1.6", "iec.2.6", "iec.3.6", "iec.4.6", "iec.5.6", "iec.6.6", "iec.7.6", "iec.8.6", "iec.9.6", "iec.10.6", "iec.11.6", "iec.12.6", "iec.13.6", "iec.14.6", "iec.15.6", "iec.16.6" ],
+      [ "iec.0.7", "iec.1.7", "iec.2.7", "iec.3.7", "iec.4.7", "iec.5.7", "iec.6.7", "iec.7.7", "iec.8.7", "iec.9.7", "iec.10.7", "iec.11.7", "iec.12.7", "iec.13.7", "iec.14.7", "iec.15.7", "iec.16.7" ],
+      [ "printed.0.0", "printed.1.0", "printed.2.0", "printed.3.0", "printed.4.0", "printed.5.0", "printed.6.0", "printed.7.0", "printed.8.0", "printed.9.0", "printed.10.0", "printed.11.0", "printed.12.0", "printed.13.0", "printed.14.0", "printed.15.0", "printed.16.0" ],
+      [ "printed.0.1", "printed.1.1", "printed.2.1", "printed.3.1", "printed.4.1", "printed.5.1", "printed.6.1", "printed.7.1", "printed.8.1", "printed.9.1", "printed.10.1", "printed.11.1", "printed.12.1", "printed.13.1", "printed.14.1", "printed.15.1", "printed.16.1" ],
+      [ "printed.0.2", "printed.1.2", "printed.2.2", "printed.3.2", "printed.4.2", "printed.5.2", "printed.6.2", "printed.7.2", "printed.8.2", "printed.9.2", "printed.10.2", "printed.11.2", "printed.12.2", "printed.13.2", "printed.14.2", "printed.15.2", "printed.16.2" ],
+      [ "printed.0.3", "printed.1.3", "printed.2.3", "printed.3.3", "printed.4.3", "printed.5.3", "printed.6.3", "printed.7.3", "printed.8.3", "printed.9.3", "printed.10.3", "printed.11.3", "printed.12.3", "printed.13.3", "printed.14.3", "printed.15.3", "printed.16.3" ],
+      [ "printed.0.4", "printed.1.4", "printed.2.4", "printed.3.4", "printed.4.4", "printed.5.4", "printed.6.4", "printed.7.4", "printed.8.4", "printed.9.4", "printed.10.4", "printed.11.4", "printed.12.4", "printed.13.4", "printed.14.4", "printed.15.4", "printed.16.4" ],
+      [ "printed.0.5", "printed.1.5", "printed.2.5", "printed.3.5", "printed.4.5", "printed.5.5", "printed.6.5", "printed.7.5", "printed.8.5", "printed.9.5", "printed.10.5", "printed.11.5", "printed.12.5", "printed.13.5", "printed.14.5", "printed.15.5", "printed.16.5" ],
+      [ "printed.0.6", "printed.1.6", "printed.2.6", "printed.3.6", "printed.4.6", "printed.5.6", "printed.6.6", "printed.7.6", "printed.8.6", "printed.9.6", "printed.10.6", "printed.11.6", "printed.12.6", "printed.13.6", "printed.14.6", "printed.15.6", "printed.16.6" ],
+      [ "printed.0.7", "printed.1.7", "printed.2.7", "printed.3.7", "printed.4.7", "printed.5.7", "printed.6.7", "printed.7.7", "printed.8.7", "printed.9.7", "printed.10.7", "printed.11.7", "printed.12.7", "printed.13.7", "printed.14.7", "printed.15.7", "printed.16.7" ]
     ]
   }
 }

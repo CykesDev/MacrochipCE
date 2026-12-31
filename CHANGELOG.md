@@ -94,7 +94,7 @@ Fixes:
   most opened the page before it, and the shift registers opened the
   Demux page.
 - Menu: "Multiplexer" and "Demultiplexer" spelling fixed.
-- Circuits saved before a part gained its Enable (E) or Master Reset (MR)
+- Circuits saved before a part gained its Enable (E) or Clear (CLR)
   input no longer stop the Macrochip (opening one dropped you from the
   world). The missing pins are added, unwired, when the chip loads, so E
   counts as on and the circuit behaves as before; the 4-bit Shift
@@ -511,7 +511,7 @@ Interface:
   4-bit Comparator, 4-bit Sync. Counter, 8-bit Shift Register, 16x4 Memory,
   Data, JK and T Flip-flops and the SR Latch join them: built from the new
   circuit tile set, they mirror and have all three styles. Enable (E) pins
-  are drawn as green squares and Master Reset (MR / CLR) pins as orange
+  are drawn as green squares and Clear (CLR) pins as orange
   diamonds.
 - New component menu: a larger panel holding every part, laid out by
   group (inputs and outputs, buttons and switches, gates, buffers, timers,
@@ -583,17 +583,58 @@ Interface:
   8-bit Shift Registers, the 4-bit Sync. Counter and the 16x4 Memory (the
   Decoders already had one). On the 4-bit Shift Register, E moves to the
   top edge beside CLR, matching the 8-bit one.
-- Master Reset inputs: the 4-bit Sync. Counter gains MR (back to its
-  minimum count) and the 16x4 Memory gains MR (wipes all 16 addresses).
+- Clear inputs: the 4-bit Sync. Counter gains CLR (back to its minimum
+  count) and the 16x4 Memory gains CLR (wipes all 16 addresses).
   Both work even while E is off. On the memory, CS low still switches the
   chip off; E low instead freezes it with its outputs held.
 - New part: the Edge Switch. It flips its Q and Q' outputs each time its C
   input rises, or each time it falls; the lit R or F on the part shows
-  which. Right click while placing an Edge Detector cycles to the Edge
-  Switch (Rising), then (Falling). E off holds its state; CLR clears Q and
-  holds it clear. An input already high when the chip powers on is not an
-  edge.
+  which. Right click while placing an Edge Switch toggles Rising and
+  Falling (the Edge Detector has its own button and no right click). Like
+  the Edge Detector it has a single input, A. An input already high when the
+  chip powers on is not an edge.
 - The Edge Detector is redrawn and gains the Printed style.
+- Every part now has all three icon styles: the 4-bit ALU, Decimal and
+  Hexadecimal Displays, Indicator LED, Randomizer, Timer, Delay and
+  Countdown Timer are redrawn. The Hexadecimal and Decimal Displays and the
+  Timer now turn with Page Up / Page Down; the 4-bit ALU, both displays,
+  the Randomizer and the Timer also mirror (the Hexadecimal Display's E pin
+  is green, so its mirror is a different part layout). A display's digits stand upright when it
+  lies flat and turn a quarter counterclockwise when it stands up (reading
+  bottom to top), like all text in the mod, whatever its turn or mirror.
+- The Decimal Display gets its own button in the component menu (Page Up /
+  Page Down no longer swaps the Hexadecimal Display for it while placing).
+  The component menu is 15 pixels taller and rearranged to make room. The
+  2-to-4 Splitter and 4-to-2 Combiner show on their side there, like their
+  bigger siblings.
+- Every tooltip shows Katherine's redrawn picture in the current icon style
+  (one column of style rows per part), with the part's pins named around it
+  from the component data, so all tooltips are laid out the same way. The
+  Manual's node and Timer pictures show the current style too.
+- A part picked from the component menu starts the way its icon shows it
+  (the long bus parts on their side, labels reading across), unmirrored; it
+  keeps its turn and mirror while you place more of it.
+- Pin names follow one standard: CLK for every clock input (the flip-flops,
+  with CLK and CLK' on the Earle Flip-Flop, the counters and the Shift
+  Registers, and the Randomizer, which rolls on each clock edge); CLR for every clear input (the gold pins on the Shift
+  Registers, the counters and the 16x4 Memory, which were MR); E only for
+  real Enables; Ctrl for the tri-state buffers' control input; and A for a
+  plain signal input (the Countdown Timer, Edge Detector and Edge Switch,
+  whose inputs were E or C). Only the names change: saved
+  circuits keep working. An Enable wired and off turns every output low,
+  except on parts with memory (latches, flip-flops, registers, counters,
+  the memory), which hold.
+- The Timer's E and R are now an E / E' pair, like the Earle Latch's: it
+  runs while E is on and E' off, an unwired one counting as the other's
+  inverse; off, it is reset with Q low; when they disagree (both on or both
+  off) its clock is gated and it freezes until they agree. It needs at
+  least one of them wired (an unwired E used to count as on), so a chip
+  holding a Timer with neither or both wired powers off on load until
+  switched back on. P still pauses.
+- Tooltips: a gap under the header and above the description; parts too
+  wide for the tooltip (the Decimal Display) are drawn at half size; the
+  Decimal Display's pins get one short name per side; the Randomizer's
+  outputs read 1 - 6.
 - Parts the mod no longer has: a chip loading a circuit that holds one
   powers itself Off (and can't be switched on), and the editor removes them
   with their wires, says which, and logs it. Nothing is changed silently.

@@ -444,13 +444,20 @@ local _GATES = {
 
   ["timer"] = function(pos,levels,dt)
     if not isOutputConnected(pos,1) then return {true},false,0 end
-    -- levels[1],[2],[3] = Enable,Reset,Pause
+    -- levels[1],[2],[3] = E, E', Pause. It runs while E is on and E' off
+    -- (an unwired one counts as the other's inverse, as on the Earle Latch).
+    -- Off (E off and E' on), or with neither wired, it is held reset with Q
+    -- low. When E and E' disagree (both on or both off) the clock is gated:
+    -- the count and Q freeze, and it carries on once they agree again.
     local clk,timer,interval,Q = self.netlist[pos].clk,self.netlist[pos].timer,self.netlist[pos].interval,self.netlist[pos].outputLevel[1]
-    local EC = isInputConnected(pos,1)
-    if (not EC or levels[1]) and not levels[2] and not levels[3] then
-      timer = timer + dt
-      if clk then Q,clk = true,false end
-    elseif (EC and not levels[1]) or levels[2] then
+    local state = timerState(pos,levels)
+    if state == "gated" then return {Q},clk,timer end
+    if state == "run" then
+      if not levels[3] then
+        timer = timer + dt
+        if clk then Q,clk = true,false end
+      end
+    else
       Q,clk,timer = false,true,0
     end
     if timer >= interval - TIMING_EPSILON then
@@ -521,18 +528,14 @@ local _GATES = {
   end,
 
   ["edgeswitch"] = function(pos,levels)
-    -- levels[1] = C, levels[2] = Enable, levels[3] = Clear
+    -- levels[1] = C
     local part = self.netlist[pos]
     local last, c = part.clk, levels[1]
     local q = part.outputLevel[1] == true
-    local edge = false
     if last ~= nil then
+      local edge
       if part.falling then edge = last and not c else edge = c and not last end
-    end
-    if levels[3] then
-      q = false                                -- Clear wins, E on or off
-    elseif edge and isEnabled(pos,levels,2) then
-      q = not q                                -- E off: the edge is ignored
+      if edge then q = not q end
     end
     return {q, not q}, c
   end,
@@ -856,6 +859,18 @@ end
 
 -- A complementary pair of inputs (E and E', or C and C'): with only one
 -- wired, the other counts as its inverse. Returns nil when neither is wired.
+-- What a Timer's E / E' pair asks for (see the timer): "run", "off" (also
+-- with neither wired) or "gated" (they disagree: frozen).
+function timerState(pos, levels)
+  local E, En = complementaryPair(pos, levels, 1, 2)
+  if E == nil then return "off" end
+  if E == En then return "gated" end
+  return E and "run" or "off"
+end
+function timerRunning(pos, levels)
+  return timerState(pos, levels) == "run"
+end
+
 function complementaryPair(pos, levels, a, b)
   local wa, wb = isInputConnected(pos,a), isInputConnected(pos,b)
   if not wa and not wb then return nil end
@@ -1099,7 +1114,7 @@ function findClocks()
   for pos, part in pairs(self.netlist) do
     local name, L = part.name, part.inputLevel or {}
     if name == "timer" then
-      if isOutputConnected(pos,1) and (not isInputConnected(pos,1) or L[1]) and not L[2] and not L[3] then
+      if isOutputConnected(pos,1) and timerRunning(pos,L) and not L[3] then
         clocks[#clocks + 1] = {pos = pos, kind = "timer", v = part.timer, limit = part.interval, flag = part.clk}
       end
     elseif name == "countdowntimer" then

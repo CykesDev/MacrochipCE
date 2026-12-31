@@ -1,89 +1,67 @@
+-- Each part's tooltip shows its picture from tooltips/ (named after its
+-- component file, one column of style rows) with its pins named from the
+-- component data; see componentTooltip.
 tooltipData = {
   ["maininput"] = {
       name = "Main Input", type = "Macrochip Node",
-      -- Katherine's picture in each icon style, not a diagram of the board art
-      sheet = false, iec = true, printed = true,
-      image = "maininput.png",
-      nodes = { outputs = {right = "Q"} },
+ iec = true, printed = true,
       desc = "A Main Input corresponds to one of the Input nodes of the Macrochip object itself, as designated.\n^green;Right-click^white; once placed to pick its node or name it."
     },
   ["and"] = {
       name = "AND", type = "Logic Gate", iec = true, printed = true,
-      image = "and.png",
-      nodes = { inputs = {left = "A\nB"}, outputs = {right = "Q"} },
       desc = "An AND logic gates ^#cc6464;Q^white; Output is true if both the ^#6868c9;A^white; and ^#6868c9;B^white; Inputs are true."
     },
   ["not"] = {
       name = "NOT", type = "Logic Gate", iec = true, printed = true,
-      image = "not.png",
-      nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "A NOT logic gate inverts its Input, so the ^#cc6464;Q^white; Output is the opposite of ^#6868c9;A^white;."
     },
   ["buffer"] = {
       name = "BUFFER", type = "Logic Gate", iec = true, printed = true,
-      image = "buffer.png",
-      nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "Not a NOT. A buffers ^#cc6464;Q^white; Output is the same as its ^#6868c9;A^white; Input."
     },
   ["or"] = {
       name = "OR", type = "Logic Gate", iec = true, printed = true,
-      image = "or.png",
-      nodes = { inputs = {left = "A\nB"}, outputs = {right = "Q"} },
       desc = "An OR logic gate ^#cc6464;Q^white; Output is true if either of the ^#6868c9;A^white; or ^#6868c9;B^white; Inputs are true."
     },
   ["nand"] = {
       name = "NAND", type = "Logic Gate", iec = true, printed = true,
-      image = "nand.png",
-      nodes = { inputs = {left = "A\nB"}, outputs = {right = "Q"} },
       desc = "A NAND (Not AND) logic gate ^#cc6464;Q^white; Output is true if the ^#6868c9;A^white; and ^#6868c9;B^white; Inputs are not both true."
     },
   ["nor"] = {
       name = "NOR", type = "Logic Gate", iec = true, printed = true,
-      image = "nor.png",
-      nodes = { inputs = {left = "A\nB"}, outputs = {right = "Q"} },
       desc = "A NOR (Not OR) logic gate ^#cc6464;Q^white; Output is true if the ^#6868c9;A^white; and ^#6868c9;B^white; Inputs are both false."
     },
   ["xor"] = {
       name = "XOR", type = "Logic Gate", iec = true, printed = true,
-      image = "xor.png",
-      nodes = { inputs = {left = "A\nB"}, outputs = {right = "Q"} },
       desc = "A XOR (Exclusive OR) logic gate ^#cc6464;Q^white; Output is true if the ^#6868c9;A^white; and ^#6868c9;B^white; Inputs differ."
     },
   ["xnor"] = {
       name = "XNOR", type = "Logic Gate", iec = true, printed = true,
-      image = "xnor.png",
-      nodes = { inputs = {left = "A\nB"}, outputs = {right = "Q"} },
       desc = "An XNOR (Exclusive Not OR) logic gate ^#cc6464;Q^white; Output is true if the ^#6868c9;A^white; and ^#6868c9;B^white; Inputs have the same value."
     },
   ["mainoutput"] = {
       name = "Main Output", type = "Macrochip Node",
-      -- Katherine's picture in each icon style, not a diagram of the board art
-      sheet = false, iec = true, printed = true,
-      image = "mainoutput.png",
-      nodes = { inputs = {left = "A"} },
+ iec = true, printed = true,
       desc = "A Main Output corresponds to one of the Output nodes of the Macrochip object itself, as designated.\n^green;Right-click^white; once placed to pick its node or name it."
     },
   ["timer"] = {
       name = "Timer", type = "Advanced Component",
-      image = "timer.png", imageOffset = 8,
-      nodes = { inputs = {left = "R\nE\n\n", top ="P"}, outputs = {right = "Q"} }, nodeOffset = 8,
-      desc = "A Timer alternates its output level at the chosen interval. See the Macrochip Manual for more information.",
-      descOffset = 4,
+      desc = "A Timer alternates its ^#cc6464;Q^white; Output at the chosen interval while ^#5fc95f;E^white; is high and ^#5fc95f;E'^white; low (wire at least one; an unwired one is the other's inverse). Off, it resets with ^#cc6464;Q^white; low; if they disagree, it freezes. ^#6868c9;P^white; high pauses it. See the Macrochip Manual for more information.",
       manualPage = 11
     },
   ["toggleflipflop"] = {
       name = "T Flip-Flop", type = "Advanced Component", iec = true, printed = true,
-      desc = "Edge-triggered: flips ^#cc6464;Q^white; on each rising ^#6868c9;C^white; edge while ^#6868c9;T^white; is high; ^#cc6464;Q'^white; is always its inverse. Set ^#6868c9;S^white; and Reset ^#6868c9;R^white; override everything else. See the Macrochip Manual for more information.",
+      desc = "Edge-triggered: flips ^#cc6464;Q^white; on each rising ^#6868c9;CLK^white; edge while ^#6868c9;T^white; is high; ^#cc6464;Q'^white; is always its inverse. Set ^#6868c9;S^white; and Reset ^#6868c9;R^white; override everything else. See the Macrochip Manual for more information.",
       manualPage = 13
     },
   ["dataflipflop"] = {
       name = "Data Flip-Flop", type = "Advanced Component", iec = true, printed = true,
-      desc = "Edge-triggered: copies ^#6868c9;D^white; to ^#cc6464;Q^white; on each rising ^#6868c9;C^white; edge; ^#cc6464;Q'^white; is always its inverse. Set ^#6868c9;S^white; and Reset ^#6868c9;R^white; override everything else. See the Macrochip Manual for more information.",
+      desc = "Edge-triggered: copies ^#6868c9;D^white; to ^#cc6464;Q^white; on each rising ^#6868c9;CLK^white; edge; ^#cc6464;Q'^white; is always its inverse. Set ^#6868c9;S^white; and Reset ^#6868c9;R^white; override everything else. See the Macrochip Manual for more information.",
       manualPage = 14
     },
   ["jkflipflop"] = {
       name = "JK Flip-Flop", type = "Advanced Component", iec = true, printed = true,
-      desc = "Edge-triggered: on each rising ^#6868c9;C^white; edge, ^#6868c9;J^white; sets ^#cc6464;Q^white;, ^#6868c9;K^white; clears it, and both together toggle it. Set ^#6868c9;S^white; and Reset ^#6868c9;R^white; override everything else. See the Macrochip Manual for more information.",
+      desc = "Edge-triggered: on each rising ^#6868c9;CLK^white; edge, ^#6868c9;J^white; sets ^#cc6464;Q^white;, ^#6868c9;K^white; clears it, and both together toggle it. Set ^#6868c9;S^white; and Reset ^#6868c9;R^white; override everything else. See the Macrochip Manual for more information.",
       manualPage = 15
     },
   ["srlatch"] = {
@@ -118,20 +96,17 @@ tooltipData = {
     },
   ["srflipflop"] = {
       name = "SR Flip-Flop", type = "Advanced Component", iec = true, printed = true,
-      desc = "Edge-triggered: on each rising ^#6868c9;C^white; edge, ^#6868c9;S^white; sets ^#cc6464;Q^white; and ^#6868c9;R^white; clears it; with neither, it holds. Both together make it race to a random state. See the Macrochip Manual for more information.",
+      desc = "Edge-triggered: on each rising ^#6868c9;CLK^white; edge, ^#6868c9;S^white; sets ^#cc6464;Q^white; and ^#6868c9;R^white; clears it; with neither, it holds. Both together make it race to a random state. See the Macrochip Manual for more information.",
       manualPage = 22
     },
   ["earleflipflop"] = {
       name = "Earle Flip-Flop", type = "Advanced Component", iec = true, printed = true,
-      desc = "Edge-triggered on two opposite clocks: copies ^#6868c9;D^white; to ^#cc6464;Q^white; when ^#6868c9;C^white; rises as ^#6868c9;C'^white; falls on the same tick, and holds otherwise. See the Macrochip Manual for more information.",
+      desc = "Edge-triggered on two opposite clocks: copies ^#6868c9;D^white; to ^#cc6464;Q^white; when ^#6868c9;CLK^white; rises as ^#6868c9;CLK'^white; falls on the same tick, and holds otherwise. See the Macrochip Manual for more information.",
       manualPage = 23
     },
   ["hexdisplay"] = {
       name = "Hexadecimal Display", type = "Advanced Component",
-      image = "hexdisplay.png", imageOffset = 6,
-      nodes = { inputs = {bottom = "8 4 2 1 E"} }, nodeOffset = 6,
       desc = "Takes incoming Inputs as binary values and displays the hexadecimal equivalent.",
-      descOffset = 15
     },
   ["mux"] = {
       name = "2-to-1 Multiplexer", type = "Advanced Component", iec = true, printed = true,
@@ -161,32 +136,20 @@ tooltipData = {
     },
   ["delay"] = {
       name = "Delay", type = "Advanced Component",
-      image = "delay.png",
-      nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "A delay sends on to its ^#cc6464;Q^white; Output any changes recieved to its ^#6868c9;A^white; Input after the chosen interval has elapsed.",
       manualPage = 12
     },
   ["edgedetector"] = {
       name = "Edge Detector", type = "Advanced Component", iec = true, printed = true,
-      image = "edgedetector.png",
-      nodes = { inputs = {left = "C"}, outputs = {right = "R\nF"} },
-      desc = "When the ^#6868c9;C^white; input 'rises' to a high state or 'falls' to a low state, the edge detector outputs a high signal for exactly one evaluation on the matching ^#cc6464;R^white; or ^#cc6464;F^white; Output.\n^green;Right-click^white; while placing for the Edge Switch.",
-      descOffset = -8
+      desc = "When the ^#6868c9;A^white; Input 'rises' to a high state or 'falls' to a low state, the edge detector outputs a high signal for exactly one evaluation on the matching ^#cc6464;R^white; or ^#cc6464;F^white; Output.",
     },
-  ["edgeswitch"] = { -- keeps its own picture (two modes on one sheet)
-      sheet = false,
+  ["edgeswitch"] = {
       name = "Edge Switch", type = "Advanced Component", iec = true, printed = true,
-      image = "edgeswitch.png",
-      nodes = { inputs = {left = "C\nE\nCLR"}, outputs = {right = "Q\n\nQ'"} },
-      desc = "Flips its ^#cc6464;Q^white; and ^#cc6464;Q'^white; Outputs each time ^#6868c9;C^white; rises (R lit) or falls (F lit). If ^#5fc95f;E^white; is wired and false, it holds its state. ^#e0b040;CLR^white; clears ^#cc6464;Q^white;.\n^green;Right-click^white; while placing to choose rising or falling.",
-      descOffset = -8
+      desc = "Flips its ^#cc6464;Q^white; and ^#cc6464;Q'^white; Outputs each time ^#6868c9;A^white; rises (R lit) or falls (F lit).\n^green;Right-click^white; while placing to choose rising or falling.",
     },
   ["countdowntimer"] = {
       name = "Countdown Timer", type = "Advanced Component",
-      image = "countdowntimer.png",
-      nodes = { inputs = {left = "A"}, outputs = {right = "Q"} },
       desc = "The ^#cc6464;Q^white; Output of a countdown timer is true whilst its ^#6868c9;A^white; Input is true and remains true for the set duration after ^#6868c9;A^white; changes to false.",
-      descOffset = -10
     },
   ["halfadder"] = {
       name = "Half Adder", type = "Advanced Component", iec = true,
@@ -210,154 +173,118 @@ tooltipData = {
     },
   ["3statebufferhigh"] = {
       name = "3-state Buffer (hi)", type = "Advanced Component",
-      desc = "This buffer passes to its ^#cc6464;Q^white; Output its ^#6868c9;A^white; Input level as long as the ^#6868c9;Control (C)^white; Input is high."
+      desc = "This buffer passes to its ^#cc6464;Q^white; Output its ^#6868c9;A^white; Input level as long as the ^#6868c9;Control (Ctrl)^white; Input is high."
     },
   ["3statebufferhighinverting"] = {
       name = "3-state Buffer (hi-inv)", type = "Advanced Component",
-      desc = "This buffer passes to its ^#cc6464;Q^white; Output the inverse of its ^#6868c9;A^white; Input level as long as the ^#6868c9;Control (C)^white; Input is high."
+      desc = "This buffer passes to its ^#cc6464;Q^white; Output the inverse of its ^#6868c9;A^white; Input level as long as the ^#6868c9;Control (Ctrl)^white; Input is high."
     },
   ["3statebufferlow"] = {
       name = "3-state Buffer (low)", type = "Advanced Component",
-      desc = "This buffer passes to its ^#cc6464;Q^white; Output its ^#6868c9;A^white; Input level as long as the ^#6868c9;Control (C)^white; Input is low."
+      desc = "This buffer passes to its ^#cc6464;Q^white; Output its ^#6868c9;A^white; Input level as long as the ^#6868c9;Control (Ctrl)^white; Input is low."
     },
   ["3statebufferlowinverting"] = {
       name = "3-state Buffer (low-inv)", type = "Advanced Component",
-      desc = "This buffer passes to its ^#cc6464;Q^white; Output the inverse of its ^#6868c9;A^white; Input level as long as the ^#6868c9;Control (C)^white; Input is low."
+      desc = "This buffer passes to its ^#cc6464;Q^white; Output the inverse of its ^#6868c9;A^white; Input level as long as the ^#6868c9;Control (Ctrl)^white; Input is low."
     },
   ["remoteinput"] = {
       name = "Remote Input", type = "Remote Macrochip Node",
-      -- Katherine's picture in each icon style, not a diagram of the board art
-      sheet = false, iec = true, printed = true,
-      image = "remoteinput.png",
-      nodes = { outputs = {right = "Q"} },
+ iec = true, printed = true,
       desc = "A Remote Input corresponds to a specified Remote Input object that has been placed in the world.\n^green;Right-click^white; once placed to choose from a list."
     },
   ["multiremoteinput"] = {
       name = "Multi-Remote Input", type = "Remote Macrochip Node",
-      -- Katherine's picture in each icon style, not a diagram of the board art
-      sheet = false, iec = true, printed = true,
-      image = "multiremoteinput.png",
-      nodes = { outputs = {right = "Q"} },
+ iec = true, printed = true,
       desc = "A Multi-Remote Input takes the input of all Remote Input objects of the selected name within range.\n^green;Right-click^white; once placed to choose from a list."
     },
   ["remoteoutput"] = {
       name = "Remote Output", type = "Remote Macrochip Node",
-      -- Katherine's picture in each icon style, not a diagram of the board art
-      sheet = false, iec = true, printed = true,
-      image = "remoteoutput.png",
-      nodes = { inputs = {left = "A"} },
+ iec = true, printed = true,
       desc = "A Remote Output corresponds to a specified Remote Output object that has been placed in the world.\n^green;Right-click^white; once placed to choose from a list."
     },
   ["multiremoteoutput"] = {
       name = "Multi-Remote Output", type = "Remote Macrochip Node",
-      -- Katherine's picture in each icon style, not a diagram of the board art
-      sheet = false, iec = true, printed = true,
-      image = "multiremoteoutput.png",
-      nodes = { inputs = {left = "A"} },
+ iec = true, printed = true,
       desc = "A Multi-Remote Output sets the output of all the Remote Output objects of the name specified within range.\n^green;Right-click^white; once placed to choose from a list."
     },
   ["randomizer"] = {
       name = "Randomizer", type = "Illogical Component",
-      image = "randomizer.png", imageOffset = 4,
-      nodes = { inputs = {left = "\n\nE"}, outputs = {right = "6\n:\n1"} }, nodeOffset = 4,
-      desc = "A Randomizer outputs to one of its connected output nodes, chosen at random when its Input goes high.",
-      descOffset = 4
+      desc = "Each time its clock ^#6868c9;CLK^white; goes high, a Randomizer turns on one of its connected ^#cc6464;1-6^white; Outputs, chosen at random.",
     },
   ["switch"] = {
-      name = "Switch", type = "Manual Component", imageOffset = 3,
-      image = "switch.png", nodeOffset = 3,
-      nodes = { inputs = {left = "E"}, outputs = {right = "Q"} },
+      name = "Switch", type = "Manual Component",
       desc = "A switch's ^#cc6464;Q^white; Output is true whilst the switch is 'On' and the ^#5fc95f;E^white; (Enable) Input is unconnected or true. With E wired low, Q stays false.\n"
   },
   ["switch_hover"] = {
-      name = "Switch", type = "Manual Component", imageOffset = 3,
-      image = "switch.png", nodeOffset = 3,
-      nodes = { inputs = {left = "E"}, outputs = {right = "Q"} },
+      name = "Switch", type = "Manual Component",
       desc = "You can toggle this switch 'On' and 'Off' by clicking the ^green;Left Mouse Button^white; now!"
     },
   ["button"] = {
-      name = "Button", type = "Manual Component", imageOffset = 3,
-      image = "button.png", nodeOffset = 3,
-      nodes = { inputs = {left = "E"}, outputs = {right = "Q"} },
+      name = "Button", type = "Manual Component",
       desc = "The ^#cc6464;Q^white; Output of a button is true for a second after it has been pressed if the ^#5fc95f;E^white; (Enable) Input is unconnected or true. With E wired low, Q stays false.\n"
   },
   ["button_hover"] = {
-      name = "Button", type = "Manual Component", imageOffset = 3,
-      image = "button.png", nodeOffset = 3,
-      nodes = { inputs = {left = "E"}, outputs = {right = "Q"} },
+      name = "Button", type = "Manual Component",
       desc = "A virtual Big Red button. Is it labeled 'DO NOT PRESS'? No? Then activate by clicking the ^green;Left Mouse Button^white; now!"
   },
   ["buttonedge"] = {
-      name = "Pulse Button", type = "Manual Component", imageOffset = 3,
-      image = "buttonedge.png", nodeOffset = 3,
-      nodes = { inputs = {left = "E"}, outputs = {right = "Q"} },
+      name = "Pulse Button", type = "Manual Component",
       desc = "The ^#cc6464;Q^white; Output of a pulse button is true for exactly one evaluation after it has been pressed if the ^#5fc95f;E^white; (Enable) Input is unconnected or true. With E wired low, Q stays false."
   },
   ["buttonedge_hover"] = {
-      name = "Pulse Button", type = "Manual Component", imageOffset = 3,
-      image = "buttonedge.png", nodeOffset = 3,
-      nodes = { inputs = {left = "E"}, outputs = {right = "Q"} },
+      name = "Pulse Button", type = "Manual Component",
       desc = "One press, one pulse, one evaluation. Activate by clicking the ^green;Left Mouse Button^white;."
   },
   ["switchbank"] = {
       name = "Switch Bank", type = "Manual Component",
-      image = "switchbank.png",
       desc = "Four switches in one. Click a switch to toggle its ^#cc6464;A^white;, ^#cc6464;B^white;, ^#cc6464;C^white; or ^#cc6464;D^white; Output on or off."
+    },
+  ["bcddisplay"] = {
+      -- 28 output and 25 input names don't fit: one short name per side
+      sideText = {top = "1D1 - 7D8", bottom = "B1 - B24, tc"},
+      name = "Decimal Display", type = "Advanced Component",
+      desc = "Shows its ^#6868c9;B1-B24^white; Inputs as a decimal number (B1 the lowest bit), up to seven digits. With ^#6868c9;tc^white; high, the number is two's complement (signed), its sign bit the highest wired Input. Each digit is also sent out in BCD on the ^#cc6464;D^white; Outputs, ^#cc6464;1D^white; the rightmost digit."
     },
   ["indicator"] = {
       name = "Indicator LED", type = "Light",
-      image = "indicator.png",
-      nodes = { inputs = {left = "A"} },
       desc = "A simple indicator LED light that may be useful in tests. On or off based on the state of its ^#6868c9;A^white; Input."
     },
   ["and3"] = {
       name = "3-Input AND", type = "Logic Gate", iec = true, printed = true,
-      image = "and3.png",
-      nodes = { inputs = {left = "A\nB\nC"}, outputs = {right = "Q"} },
       desc = "An 3-Input AND logic gate ^#cc6464;Q^white; Output is true only if all three Inputs are true."
     },
   ["or3"] = {
       name = "3-Input OR", type = "Logic Gate", iec = true, printed = true,
-      image = "or3.png",
-      nodes = { inputs = {left = "A\nB\nC"}, outputs = {right = "Q"} },
       desc = "A 3-Input OR gates ^#cc6464;Q^white; Output is true if any of the ^#6868c9;A^white;, ^#6868c9;B^white; or ^#6868c9;C^white; Inputs are true."
     },
   ["nand3"] = {
       name = "3-Input NAND", type = "Logic Gate", iec = true, printed = true,
-      image = "nand3.png",
-      nodes = { inputs = {left = "A\nB\nC"}, outputs = {right = "Q"} },
       desc = "A 3-Input NAND (Not AND) ^#cc6464;Q^white; Output is true if at least one of the ^#6868c9;A^white;, ^#6868c9;B^white; and ^#6868c9;C^white; Inputs is false."
     },
   ["nor3"] = {
       name = "3-Input NOR", type = "Logic Gate", iec = true, printed = true,
-      image = "nor3.png",
-      nodes = { inputs = {left = "A\nB\nC"}, outputs = {right = "Q"} },
       desc = "A 3-Input NOR (Not OR) gates ^#cc6464;Q^white; Output is true if the ^#6868c9;A^white;, ^#6868c9;B^white; and ^#6868c9;C^white; Inputs are all false."
     },
   ["xor3"] = {
       name = "3-Input XOR", type = "Logic Gate", iec = true, printed = true,
-      image = "xor3.png",
-      nodes = { inputs = {left = "A\nB\nC"}, outputs = {right = "Q"} },
       desc = "A 3-Input XOR (Exclusive OR) gates ^#cc6464;Q^white; Output is true if just one of the ^#6868c9;A^white;, ^#6868c9;B^white; and ^#6868c9;C^white; Inputs is true or all three are true."
     },
   ["xnor3"] = {
       name = "3-Input XNOR", type = "Logic Gate", iec = true, printed = true,
-      image = "xnor3.png",
-      nodes = { inputs = {left = "A\nB\nC"}, outputs = {right = "Q"} },
       desc = "A 3-Input XNOR (Exclusive Not OR) gates ^#cc6464;Q^white; Output is true if two of the ^#6868c9;A^white;, ^#6868c9;B^white; and ^#6868c9;C^white; Inputs are true or all are false."
     },
   ["16x4memory"] = {
       name = "16x4 Memory Chip", type = "Advanced Component", iec = true,
-      desc = "Stores sixteen 4-bit words. While Chip Select ^#6868c9;CS^white; is high, it writes its ^#6868c9;D1-D4^white; Inputs to address ^#6868c9;A1-A4^white; when ^#6868c9;RW^white; is high, or reads that address onto its ^#cc6464;D1-D4^white; Outputs when ^#6868c9;RW^white; is low. If ^#5fc95f;E^white; is wired and false, it holds and writes nothing. ^#e0b040;MR^white; wipes all 16 addresses."
+      desc = "Stores sixteen 4-bit words. While Chip Select ^#6868c9;CS^white; is high, it writes its ^#6868c9;D1-D4^white; Inputs to address ^#6868c9;A1-A4^white; when ^#6868c9;RW^white; is high, or reads that address onto its ^#cc6464;D1-D4^white; Outputs when ^#6868c9;RW^white; is low. If ^#5fc95f;E^white; is wired and false, it holds and writes nothing. Clear ^#e0b040;CLR^white; wipes all 16 addresses."
     },
   ["4bitshiftreg"] = {
       name = "4-bit Shift Register", type = "Advanced Component", iec = true,
-      desc = "A 4-bit Shift Register. If its Enable ^#5fc95f;E^white; Input is wired and false, it holds its Outputs and ignores the Clock (Clear still works). See the Manual for more info.",
+      desc = "A 4-bit Shift Register. If its Enable ^#5fc95f;E^white; Input is wired and false, it holds its Outputs and ignores the Clock (Clear ^#e0b040;CLR^white; still works). See the Manual for more info.",
       manualPage = 31
     },
   ["8bitshiftreg"] = {
       name = "8-bit Shift Register", type = "Advanced Component", iec = true,
-      desc = "An 8-bit Shift Register. See the Manual for more info. If its Enable ^#5fc95f;E^white; Input is wired and false, it holds its Outputs and ignores the Clock (Clear still works).",
+      desc = "An 8-bit Shift Register. See the Manual for more info. If its Enable ^#5fc95f;E^white; Input is wired and false, it holds its Outputs and ignores the Clock (Clear ^#e0b040;CLR^white; still works).",
       manualPage = 31
     },
   ["2to4decoder"] = {
@@ -386,19 +313,15 @@ tooltipData = {
     },
   ["4bitsynccounter"] = {
       name = "4-bit Sync. Counter", type = "Advanced Component", iec = true,
-      desc = "A 4-bit Synchronous Counter. When its clock ^#6868c9;C^white; changes to high, adds or subtracts one to/from its outputs total binary value, subtracting if ^#6868c9;U/D^white; is high. Min/max and output initial state can also be set. If its Enable ^#5fc95f;E^white; Input is wired and false, the count is frozen; Master Reset ^#e0b040;MR^white; returns it to its minimum."
+      desc = "A 4-bit Synchronous Counter. When its clock ^#6868c9;CLK^white; changes to high, adds or subtracts one to/from its outputs total binary value, subtracting if ^#6868c9;U/D^white; is high. Min/max and output initial state can also be set. If its Enable ^#5fc95f;E^white; Input is wired and false, the count is frozen; Clear ^#e0b040;CLR^white; returns it to its minimum."
     },
   ["8bitsynccounter"] = {
       name = "8-bit Sync. Counter", type = "Advanced Component", iec = true,
-      desc = "An 8-bit Synchronous Counter, counting 0 to 255. When its clock ^#6868c9;C^white; changes to high, adds or subtracts one, subtracting if ^#6868c9;U/D^white; is high, and pulses ^#cc6464;C-out^white; or ^#cc6464;B-out^white; when it wraps past its limits. ^#6868c9;Set^white;, ^#6868c9;Min^white; and ^#6868c9;Max^white; load the count or limits from ^#6868c9;S1-S8^white;. If its Enable ^#5fc95f;E^white; Input is wired and false, the count is frozen; Master Reset ^#e0b040;MR^white; returns it to its minimum."
+      desc = "An 8-bit Synchronous Counter, counting 0 to 255. When its clock ^#6868c9;CLK^white; changes to high, adds or subtracts one, subtracting if ^#6868c9;U/D^white; is high, and pulses ^#cc6464;C-out^white; or ^#cc6464;B-out^white; when it wraps past its limits. ^#6868c9;Set^white;, ^#6868c9;Min^white; and ^#6868c9;Max^white; load the count or limits from ^#6868c9;S1-S8^white;. If its Enable ^#5fc95f;E^white; Input is wired and false, the count is frozen; Clear ^#e0b040;CLR^white; returns it to its minimum."
     },
   ["4bitALU"] = {
       name = "4-bit ALU", type = "Advanced Component",
-      image = "4bitalu.png", imageOffset = 28,
-      nodes = { inputs = { bottom = "        M  S3-S0  Cn", boto = -2, left = "A3\nto\nA0\n\nB3\nto\nB0" },
-                outputs = { top = "        A=B  G P  Cn+4", topo = 0, right = "F3\nto\nF0" } }, nodeOffset = 26,
       desc = "A 4-bit Arithmetic Logic Circuit. See the Manual for more info.",
-      descOffset = 50,
       large = 3
   },
   ["4bitCLA"] = {
@@ -648,13 +571,15 @@ end
 
 -- Pin names that count along a side (D1 D2 D3, Q8 Q7 Q6, A B C) share a
 -- prefix and step by one.
+-- Letters count under the prefix "%a" (so a run of bare numbers, like the
+-- Randomizer's 1 to 6, stays numbers).
 local function runKey(text)
   local prefix, number = text:match("^(.-)(%d+)$")
   if number then return prefix, tonumber(number) end
-  if text:match("^%u$") then return "", text:byte() end
+  if text:match("^%u$") then return "%a", text:byte() end
 end
 local function runName(prefix, n)
-  return prefix == "" and string.char(n) or prefix..n
+  return prefix == "%a" and string.char(n) or prefix..n
 end
 
 -- Places one side's labels in order along the side without overlaps, each as
@@ -770,25 +695,29 @@ end
 -- scale. Coordinates are from the frame's bottom-left corner, y up. Returns
 -- image (the frame), frame {w,h} (unscaled), labels {text,x,y,hAnchor,
 -- vAnchor,color} and bounds {left,bottom,right,top} of the art and labels
--- together. size is the label font size. picture, if given, is a single
--- unturned image drawn like the part's board art (same size and anchor) to
--- use instead of its sheet.
+-- together. size is the label font size. picture, if given, is an image to
+-- draw instead of the part's sheet: Katherine's tooltip picture, the part's
+-- body alone (no empty frame around it) at the turn the menu shows it, or at
+-- pictureTurn when the picture is drawn at another.
 local diagramCache = {}
-function partDiagram(name, size, picture, scale)
+function partDiagram(name, size, picture, scale, pictureTurn, sideText)
   size, scale = size or 7, scale or 1
   local comp = component[name]
   local variant = styleVariant(comp)
-  local key = table.concat({name, variant, size, scale, picture or "", self.compMenuItems and "m" or ""}, ":")
+  local key = table.concat({name, variant, size, scale, picture or "", pictureTurn or "", sideText and "s" or "", self.compMenuItems and "m" or ""}, ":")
   if diagramCache[key] then return diagramCache[key] end
 
-  local turn = picture and 0 or menuTurn(name)
-  local shown = picture and turn or (menuFrame(name) or turn)
+  local turn = (picture and pictureTurn) or menuTurn(name)
+  local shown = menuFrame(name) or turn
   local image = picture or table.concat({COMPONENT_DIR, comp.file or name, ".png:", variant, ".", shown, mainWireDirective(name)})
   local frame = root.imageSize(image)
   local ax, ay, aw, ah = table.unpack(comp.area)
   local cx, cy = table.unpack(comp.anchor)
   if turn % 2 == 1 then ax, ay, aw, ah, cx, cy = ay, ax, ah, aw, cy, cx end
-  if comp.frame and not picture then
+  if picture then
+    -- a picture is the body alone: its bottom-left corner is the body's
+    cx, cy = 5 * ax, 5 * ay
+  elseif comp.frame then
     -- a frame sheet: the art sits on the part's body (the remote nodes'
     -- label rows are not art), its frame placed as on the board
     ax, ay, aw, ah = partBody(name, turn)
@@ -823,7 +752,16 @@ function partDiagram(name, size, picture, scale)
     table.sort(pins, function(a, b) return a.pin < b.pin end)
     local horizontal = side == "top" or side == "bottom"
     local length = horizontal and box[3] - box[1] or box[4] - box[2]
-    local shown = layoutSide(pins, horizontal, size, length)
+    local shown
+    if sideText and sideText[side] and #pins > 0 then
+      -- one short name for the whole side, centred on its pins
+      local text = sideText[side]
+      local first, last = pins[1], pins[#pins]
+      shown = {{text = text, color = first.color, w = textWidth(text, size), lane = 1,
+        at = (first.pin + last.pin) / 2}}
+    else
+      shown = layoutSide(pins, horizontal, size, length)
+    end
     local laneWidth = {}
     for _, p in ipairs(shown) do laneWidth[p.lane] = math.max(laneWidth[p.lane] or 0, p.w) end
     for _, p in ipairs(shown) do
@@ -904,7 +842,11 @@ end
 
 -- Tooltip layout. The tooltip is 147 high at its smallest (header 25, body 99,
 -- footer 23); each larger body (body2 to body5) adds 20, moving everything up.
-local TIP_CONTENT_TOP, TIP_CENTER_X, TIP_BODY_BOTTOM = 122, 72.5, 27
+-- TIP_CONTENT_TOP leaves a gap under the header; TIP_GAP is the gap between
+-- the diagram and the description; TIP_MAX_WIDTH is the widest a diagram may
+-- be at full size before it is drawn at half size.
+local TIP_CONTENT_TOP, TIP_CENTER_X, TIP_BODY_BOTTOM = 117, 72.5, 27
+local TIP_GAP, TIP_MAX_WIDTH = 7, 130
 
 -- Where a description starting at top ends (its last line's bottom).
 function descriptionBottom(text, top, wrapWidth, fontSize)
@@ -920,31 +862,48 @@ function bodyFor(bottom)
 end
 
 -- Adds a part diagram to a tooltip and returns the y its description starts at.
-local function tooltipDiagram(tooltip, name, picture)
-  local d = partDiagram(name, 7, picture)
+local function tooltipDiagram(tooltip, name, picture, pictureTurn, sideText)
+  local d = partDiagram(name, 7, picture, nil, pictureTurn, sideText)
+  if d.bounds[3] - d.bounds[1] > TIP_MAX_WIDTH then
+    d = partDiagram(name, 7, picture, 0.5, pictureTurn, sideText)
+  end
   local b = d.bounds
   local ox = math.floor(TIP_CENTER_X - (b[1] + b[3]) / 2 + 0.5)
   local oy = math.floor(TIP_CONTENT_TOP - b[4])
-  tooltip.componentImage.file = d.image
-  tooltip.componentImage.size = d.frame
+  local w, h = d.frame[1] * d.scale, d.frame[2] * d.scale
+  tooltip.componentImage.file = d.scale == 1 and d.image or d.image.."?scalenearest="..d.scale
+  tooltip.componentImage.size = {w, h}
   -- the whole frame, transparent part included: a trimmed frame would be
   -- centred on its art alone and land lower than the labels expect
   tooltip.componentImage.trim = false
-  tooltip.componentImage.position = {ox + d.frame[1] / 2, oy + d.frame[2] / 2}
+  tooltip.componentImage.position = {ox + w / 2, oy + h / 2}
   for i, l in ipairs(d.labels) do
     tooltip["pinLabel"..i] = {type = "label", value = l.text, position = {ox + l.x, oy + l.y},
       hAnchor = l.hAnchor, vAnchor = l.vAnchor, fontSize = 7, color = l.color}
   end
-  return oy + b[2] - 4
+  return oy + b[2] - TIP_GAP
+end
+
+-- A part's tooltip picture (tooltips/<its file>.png, one column of style
+-- rows: default, iec, printed) in the current icon style, or nil for the few
+-- parts without one (entry picture = false), which show their board art.
+function tooltipStyleRow()
+  local style = self.defaults and (self.defaults.iconstyle or (self.defaults.iec and 1 or 0)) or 0
+  return style == 2 and "printed" or (style == 1 and "iec" or "default")
+end
+local function tooltipPicture(tip, partName)
+  if tip.picture == false then return nil end
+  local comp = component[partName]
+  return table.concat({"/objects/wired/chips/console/tooltips/", comp.file or partName, ".png:", tooltipStyleRow()})
 end
 
 function componentTooltip()
   local tip = tooltipData[self.tooltip]
   local tooltip = root.assetJson("/objects/wired/chips/console/tooltips/components.tooltip")
   local partName = self.tooltip:gsub("_hover$", "")
-  -- parts on an 8-column sheet, and parts whose entry asks for it (pins =
-  -- true, drawn from the entry's own image), get a generated diagram
-  local diagram = tip.sheet ~= false and (tip.pins or usesPartSheet(partName))
+  -- every part gets a diagram: its tooltip picture (or board art) with its
+  -- pins named from the component data
+  local diagram = component[partName] ~= nil
 
   -- Title / Subtitle
   tooltip.title.value = "^shadow;"..tip.name
@@ -954,8 +913,7 @@ function componentTooltip()
   if diagram then
     -- the part's board art, its pins named from the component data, and a
     -- body tall enough for the description below it
-    local descTop = tooltipDiagram(tooltip, partName,
-      tip.pins and "/objects/wired/chips/console/tooltips/"..tip.image or nil)
+    local descTop = tooltipDiagram(tooltip, partName, tooltipPicture(tip, partName), tip.pictureTurn, tip.sideText)
     local wrap = tooltip.description.wrapWidth
     local size = 8
     if descriptionBottom(tip.desc, descTop, wrap, 8) < TIP_BODY_BOTTOM - 80 then size = 7 end

@@ -125,8 +125,8 @@ function initManual(page,previous)
     parent = "manual", page = 3, zLevel = 1,
     images = {
                { png = self.dir.."manual/macrochipnodes.png", pos = {200+w,175+h}, centered = true, scale = 2, zLevel = 2 },
-               { png = self.dir.."tooltips/maininput.png", pos = {130+w,175+h}, centered = true, zLevel = 2 },
-               { png = self.dir.."tooltips/mainoutput.png", pos = {270+w,175+h}, centered = true, zLevel = 2 }
+               { png = self.dir.."tooltips/maininput.png:"..tooltipStyleRow(), pos = {130+w,175+h}, centered = true, zLevel = 2 },
+               { png = self.dir.."tooltips/mainoutput.png:"..tooltipStyleRow(), pos = {270+w,175+h}, centered = true, zLevel = 2 }
              },
     texts = {
       { text = "^shadow;2. Macrochip Nodes",
@@ -141,8 +141,8 @@ function initManual(page,previous)
     parent = "manual", page = 4, zLevel = 1,
     images = {
                { png = self.dir.."manual/macrochipnodes.png", pos = {200+w,175+h}, centered = true, scale = 2, zLevel = 2 },
-               { png = self.dir.."tooltips/maininput.png", pos = {130+w,175+h}, centered = true, zLevel = 2 },
-               { png = self.dir.."tooltips/mainoutput.png", pos = {270+w,175+h}, centered = true, zLevel = 2 }
+               { png = self.dir.."tooltips/maininput.png:"..tooltipStyleRow(), pos = {130+w,175+h}, centered = true, zLevel = 2 },
+               { png = self.dir.."tooltips/mainoutput.png:"..tooltipStyleRow(), pos = {270+w,175+h}, centered = true, zLevel = 2 }
              },
     texts = {
       { text = "^shadow;Main Input/Outputs",
@@ -173,8 +173,8 @@ function initManual(page,previous)
   SUI.addElement("p.6",{
     parent = "manual", page = 6, zLevel = 1,
     images = {
-               { png = self.dir.."tooltips/remoteinput.png", pos = {150+w,175+h}, centered = true, zLevel = 2 },
-               { png = self.dir.."tooltips/remoteoutput.png", pos = {250+w,175+h}, centered = true, zLevel = 2 }
+               { png = self.dir.."tooltips/remoteinput.png:"..tooltipStyleRow(), pos = {150+w,175+h}, centered = true, zLevel = 2 },
+               { png = self.dir.."tooltips/remoteoutput.png:"..tooltipStyleRow(), pos = {250+w,175+h}, centered = true, zLevel = 2 }
              },
     texts = {
       { text = "^shadow;Remote Input/Outputs",
@@ -194,8 +194,8 @@ function initManual(page,previous)
   SUI.addElement("p.7",{
     parent = "manual", page = 7, zLevel = 1,
     images = {
-               { png = self.dir.."tooltips/multiremoteinput.png", pos = {150+w,175+h}, centered = true, zLevel = 2 },
-               { png = self.dir.."tooltips/multiremoteoutput.png", pos = {250+w,175+h}, centered = true, zLevel = 2 }
+               { png = self.dir.."tooltips/multiremoteinput.png:"..tooltipStyleRow(), pos = {150+w,175+h}, centered = true, zLevel = 2 },
+               { png = self.dir.."tooltips/multiremoteoutput.png:"..tooltipStyleRow(), pos = {250+w,175+h}, centered = true, zLevel = 2 }
              },
     texts = {
       { text = "^shadow;Multiremote Input/Outputs",
@@ -251,24 +251,27 @@ function initManual(page,previous)
   -- Timer
   SUI.addElement("p.11",{
     parent = "manual", page = 11, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/timer.png", pos = {200+w,168+h}, centered = true, zLevel = 2 }},
+    images = {{ png = self.dir.."tooltips/timer.png:"..tooltipStyleRow(), pos = {200+w,168+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;Timer",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
-      { text = "^shadow;The Timer alternates a high and low signal from its ^#cc6464;Q^white; Output whilst it has a high signal\n"..
-               "to its ^#6868c9;Enable (E)^white; Input (which defaults to high if there are no connections.)\n\n"..
+      { text = "^shadow;The Timer alternates a high and low signal from its ^#cc6464;Q^white; Output while it is on.\n\n"..
+               "It runs while its ^#5fc95f;Enable (E)^white; Input is high and its ^#5fc95f;Enable' (E')^white; Input is low, like the Earle\n"..
+               "Latch. Wire at least one of them: an unwired one counts as the inverse of the other, and with\n"..
+               "neither wired the Timer stays off. With ^#5fc95f;E^white; low and ^#5fc95f;E'^white; high it is off: reset, with ^#cc6464;Q^white; low.\n"..
+               "If ^#5fc95f;E^white; and ^#5fc95f;E'^white; disagree (both high or both low), its clock is gated: it freezes where it is\n"..
+               "and carries on once they agree again.\n\n"..
                "A high signal to the ^#6868c9;Pause (P)^white; Input pauses the Timer as long as the high input is\n"..
-               "maintained.\n\n"..
-               "A high signal to the ^#6868c9;Reset (R)^white; Input causes the Timer to be reset completely.",
+               "maintained.",
                pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 },
-      { text = "^shadow;^#6868c9;P\nR                   \nE                 ^#cc6464;Q\n^#6868c9;\n\n",
+      { text = "^shadow;^#6868c9;P\n^#5fc95f;E'                   \nE                 ^#cc6464;Q\n^#6868c9;\n\n",
                pos = {200+w,168+h}, hAnchor = "mid", vAnchor = "mid", size = 10, color = "white", zLevel = 2 }
     }
   })
   -- Delay
   SUI.addElement("p.12",{
     parent = "manual", page = 12, zLevel = 1,
-    images = {{ png = self.dir.."tooltips/delay.png", pos = {200+w,168+h}, centered = true, zLevel = 2 }},
+    images = {{ png = self.dir.."tooltips/delay.png:"..tooltipStyleRow(), pos = {200+w,168+h}, centered = true, zLevel = 2 }},
     texts = {
       { text = "^shadow;Delay",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white",  zLevel = 2 },
@@ -291,7 +294,7 @@ function initManual(page,previous)
     texts = withTexts(diagramTexts, {
       { text = "^shadow;T Flip-Flop",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
-      { text = "^shadow;The T Flip-Flop is edge-triggered. Each time the ^#6868c9;Clock (C)^white; Input rises from low to high while\n"..
+      { text = "^shadow;The T Flip-Flop is edge-triggered. Each time the ^#6868c9;Clock (CLK)^white; Input rises from low to high while\n"..
                "the ^#6868c9;Toggle (T)^white; Input is high, ^#cc6464;Q^white; switches to its opposite state, with ^#cc6464;Q'^white; always its inverse. If ^#6868c9;T^white; is\n"..
                "low at the edge, ^#cc6464;Q/Q'^white; keep their state.\n"..
                "\n"..
@@ -314,7 +317,7 @@ function initManual(page,previous)
     texts = withTexts(diagramTexts, {
       { text = "^shadow;Data Flip-Flop",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
-      { text = "^shadow;The Data Flip-Flop is edge-triggered. Each time the ^#6868c9;Clock (C)^white; Input rises from low to high, the ^#6868c9;Data\n"..
+      { text = "^shadow;The Data Flip-Flop is edge-triggered. Each time the ^#6868c9;Clock (CLK)^white; Input rises from low to high, the ^#6868c9;Data\n"..
                "(D)^white; Input level is copied to ^#cc6464;Q^white;, with ^#cc6464;Q'^white; its inverse. Between edges, ^#cc6464;Q/Q'^white; hold, whatever ^#6868c9;D^white; does.\n"..
                "\n"..
                "^#6868c9;Set (S)^white; and ^#6868c9;Reset (R)^white; are active high and override everything else: ^#6868c9;S^white; sets ^#cc6464;Q^white; high and ^#cc6464;Q'^white; low, ^#6868c9;R^white; sets\n"..
@@ -333,7 +336,7 @@ function initManual(page,previous)
     texts = withTexts(diagramTexts, {
       { text = "^shadow;JK Flip-Flop",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
-      { text = "^shadow;The JK Flip-Flop is edge-triggered. Each time the ^#6868c9;Clock (C)^white; Input rises from low to high, ^#6868c9;J^white; and ^#6868c9;K^white;\n"..
+      { text = "^shadow;The JK Flip-Flop is edge-triggered. Each time the ^#6868c9;Clock (CLK)^white; Input rises from low to high, ^#6868c9;J^white; and ^#6868c9;K^white;\n"..
                "decide ^#cc6464;Q^white;: ^#6868c9;J^white; alone sets it high, ^#6868c9;K^white; alone sets it low, both together switch it to its opposite state,\n"..
                "and neither keeps it as it is. ^#cc6464;Q'^white; is always the inverse of ^#cc6464;Q^white;.\n"..
                "\n"..
@@ -473,7 +476,7 @@ function initManual(page,previous)
     texts = withTexts(diagramTexts, {
       { text = "^shadow;SR Flip-Flop",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
-      { text = "^shadow;The SR Flip-Flop is edge-triggered. Each time the ^#6868c9;Clock (C)^white; Input rises from low to high, a high ^#6868c9;S^white;\n"..
+      { text = "^shadow;The SR Flip-Flop is edge-triggered. Each time the ^#6868c9;Clock (CLK)^white; Input rises from low to high, a high ^#6868c9;S^white;\n"..
                "sets ^#cc6464;Q^white; high, a high ^#6868c9;R^white; sets it low, and neither keeps it as it is. Between edges, ^#6868c9;S^white; and ^#6868c9;R^white; are\n"..
                "ignored, so the state only changes on the clock tick.\n"..
                "\n"..
@@ -491,11 +494,11 @@ function initManual(page,previous)
     texts = withTexts(diagramTexts, {
       { text = "^shadow;Earle Flip-Flop",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
-      { text = "^shadow;The Earle Flip-Flop is edge-triggered on two complementary clocks, ^#6868c9;C^white; and ^#6868c9;C'^white;. It copies ^#6868c9;Data (D)^white; to ^#cc6464;Q^white;\n"..
-               "only when ^#6868c9;C^white; rises and ^#6868c9;C'^white; falls on the same tick, so a skewed or glitching clock pair cannot trigger\n"..
-               "it. If ^#6868c9;C^white; rises while ^#6868c9;C'^white; stays high, or ^#6868c9;C'^white; falls while ^#6868c9;C^white; stays low, nothing happens.\n"..
+      { text = "^shadow;The Earle Flip-Flop is edge-triggered on two complementary clocks, ^#6868c9;CLK^white; and ^#6868c9;CLK'^white;. It copies ^#6868c9;Data (D)^white; to ^#cc6464;Q^white;\n"..
+               "only when ^#6868c9;CLK^white; rises and ^#6868c9;CLK'^white; falls on the same tick, so a skewed or glitching clock pair cannot trigger\n"..
+               "it. If ^#6868c9;CLK^white; rises while ^#6868c9;CLK'^white; stays high, or ^#6868c9;CLK'^white; falls while ^#6868c9;CLK^white; stays low, nothing happens.\n"..
                "\n"..
-               "With only one of ^#6868c9;C^white; or ^#6868c9;C'^white; wired, the other counts as its inverse. With neither wired, it never\n"..
+               "With only one of ^#6868c9;CLK^white; or ^#6868c9;CLK'^white; wired, the other counts as its inverse. With neither wired, it never\n"..
                "triggers and ^#cc6464;Q^white; holds.",
                pos = {38+w,140+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
     })
@@ -603,7 +606,7 @@ function initManual(page,previous)
       { text = "^shadow;4-bit Synchronous Counter",
                 pos = {38+w,210+h}, hAnchor = "left", vAnchor = "top", size = 9, color = "white", zLevel = 2 },
       { text = "^shadow;A 4-bit Synchronous Counter can be used to count up or down on a 4-bit binary number\n"..
-               "(or nibble.)  Whenever it receives a high signal on its ^#6868c9;Clock (Clk)^white; Input, its adds one to its \n"..
+               "(or nibble.)  Whenever it receives a high signal on its ^#6868c9;Clock (CLK)^white; Input, its adds one to its \n"..
                "^#cc6464;Q1-Q4^white; Outputs or subtracts one if its ^#6868c9;Down (D)^white; Input is high.  If this causes the count to\n"..
                "'wrap' from its minimum to its maximum or vice versa (initially set to 0 and 15) then it will\n"..
                "output to either its ^#cc6464;Carry Out (C-out)^white; Output or ^#cc6464;Borrow Out (B-out)^white; Output as appropriate.\n\n"..
@@ -631,7 +634,7 @@ function initManual(page,previous)
                "            ^#6868c9;S1/S2^white; = False/True: Shift right.\n"..
                "            ^#6868c9;S1/S2^white; = False/False: No change.\n"..
                "            ^#6868c9;S1/S2^white; = True/True: Load Parallel ^#cc6464;P1-P4/P8^white; Inputs.\n"..
-               "If the ^#6868c9;Clear (CLR)^white; Input is true, then the outputs are reset to False. This is done before\n"..
+               "If the ^#e0b040;Clear (CLR)^white; Input is true, then the outputs are reset to False. This is done before\n"..
                "the Clock signal is checked or ^#6868c9;P1-P4/P8^white; states are loaded.",
                pos = {38+w,130+h}, hAnchor = "left", vAnchor = "top", size = 7, color = "white", zLevel = 2 }
     })
@@ -640,7 +643,7 @@ function initManual(page,previous)
   SUI.addElement("p.32",{
     parent = "manual", page = 32, zLevel = 1,
     images = {
-      { png = self.dir.."tooltips/4bitalu.png", pos = {277+w,168+h}, centered = true, zLevel = 2 },
+      { png = self.dir.."tooltips/4bitalu.png:"..tooltipStyleRow(), pos = {277+w,168+h}, centered = true, zLevel = 2 },
       { png = self.dir.."manual/ALUdatasheet.png", pos = {38+w,50+h}, scale = 0.5, zLevel = 2 }
     },
     texts = {
