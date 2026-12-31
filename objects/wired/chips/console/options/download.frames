@@ -1,0 +1,12 @@
+{
+  "frameGrid" : {
+    "size" : [68, 13],
+    "dimensions" : [1, 4],
+    "names" : [
+      [ "base" ],
+      [ "hover" ],
+      [ "pressed" ],
+      [ "disabled" ]
+    ]
+  }
+}

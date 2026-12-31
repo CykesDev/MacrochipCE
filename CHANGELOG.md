@@ -403,6 +403,17 @@ Interface:
   on the block. Where a lone pin's large art would leave the name no room,
   it is drawn small instead. Pin names etched here show on the block's pins
   in the editor (they showed numbers).
+- The editor's node pop-up (right-click a placed Main, Remote or
+  Multi-Remote node in Inspect mode) is redrawn as a narrow node selector:
+  a list of nodes, the part's current node below it, and an info strip.
+  Every change is saved at once; a click outside closes it. A Main node
+  lists every number of its direction: highlight one and press Select to
+  make it current, or Rename it (or just type) and press Enter to save the
+  name. A Remote or Multi-Remote lists that direction's Remote nodes in this
+  world, with each node's position (Remote) or how many share a name, as
+  "x2" (Multi-Remote): highlight one and press Transmit to link it; Unlink
+  asks first. Typing filters the Remote nodes by name. Categories are no
+  longer shown in the pop-up. It fits the small editor.
 - Node names may use every printable character except ^ (which starts a
   colour code); they were limited to letters, digits and a few marks.
 - Sub-circuits 2.0. A circuit is the full, editable design; a sub-circuit
