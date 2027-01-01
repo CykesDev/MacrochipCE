@@ -1,6 +1,7 @@
 require "/scripts/vec2.lua"
 require "/objects/wired/chips/scripts/circuitinfo.lua"
 require "/objects/wired/chips/scripts/subcircuit.lua"
+require "/objects/wired/chips/scripts/protection.lua"
 require "/scripts/Storm_UI/hobo.lua"
 
 -- MCE PILEC ASSEMBLY (Pin-Insertion and Laser-Etching Cell)
@@ -439,6 +440,7 @@ end
 -- REMOTE NODES (the world's)
 
 function readWorldRemotes()
+  remoteAccessReset()
   self.worldRemotes = {
     input = world.getProperty("RemoteInputs", {}) or {},
     output = world.getProperty("RemoteOutputs", {}) or {}
@@ -460,9 +462,12 @@ function remoteRows(row)
   for _, dir in ipairs(dirs) do
     local list, shared = {}, {}
     for pos, node in pairs(remoteNodes(dir)) do
-      if type(node) == "table" and node.name then
+      -- force field protection (see protection.lua): protected nodes are
+      -- left out ("hidden") or greyed out ("view", "refuse")
+      local access = type(node) == "table" and node.name and remoteAccess(pos)
+      if access and access ~= "hide" then
         local cat = (node.cat and node.cat ~= "") and node.cat or "(All)"
-        list[#list + 1] = {dir = dir, pos = pos, name = node.name, cat = cat}
+        list[#list + 1] = {dir = dir, pos = pos, name = node.name, cat = cat, locked = access == "grey"}
         shared[node.name] = (shared[node.name] or 0) + 1
       end
     end
@@ -477,8 +482,10 @@ function remoteRows(row)
         local r = byName[e.name]
         if r then
           if r.cat ~= e.cat then r.cat = "(All)" end
+          -- a name is greyed out only when every node by it is
+          r.locked = r.locked and e.locked
         else
-          r = {dir = dir, name = e.name, cat = e.cat, count = shared[e.name]}
+          r = {dir = dir, name = e.name, cat = e.cat, count = shared[e.name], locked = e.locked}
           byName[e.name] = r
           rows[#rows + 1] = r
         end
@@ -515,12 +522,13 @@ function buildRemoteList()
     local path = REMOTE_LIST.."."..listItem
     widget.setData(path, {index = i})
     widget.setText(path..".remoteDir", r.dir == "input" and INPUT_COLOR.."I" or OUTPUT_COLOR.."O")
-    widget.setText(path..".remoteCat", fitText(r.cat, REMOTE_TEXT_WIDTH))
-    widget.setText(path..".remoteName", fitText(r.name, REMOTE_TEXT_WIDTH))
+    local grey = r.locked and "^gray;" or ""
+    widget.setText(path..".remoteCat", grey..fitText(r.cat, REMOTE_TEXT_WIDTH))
+    widget.setText(path..".remoteName", grey..fitText(r.name, REMOTE_TEXT_WIDTH))
     -- the last column: a Multi-Remote's count of nodes by that name, or a
     -- node's position
     widget.setText(path..".remotePos", multi and "x"..(r.count or 1) or fitText("^gray;"..r.pos, REMOTE_LAST_WIDTH))
-    if not part then widget.setImage(path..".background", REMOTE_ROW_IMAGE.."disabled") end
+    if not part or r.locked then widget.setImage(path..".background", REMOTE_ROW_IMAGE.."disabled") end
     if part and ((multi and r.name == part.remoteName) or (not multi and r.pos == part.remotePos)) then
       current = listItem
     end
@@ -551,8 +559,18 @@ function setRemoteSelect()
       buildRemoteList()
     end
   else
-    self.help = nil
-    widget.playSound("/sfx/interface/clickon_success.ogg", 0, 1)
+    local listItem = widget.getListSelected(REMOTE_LIST)
+    local data = listItem and widget.getData(REMOTE_LIST.."."..listItem)
+    local r = data and self.remoteRows[data.index]
+    if r and r.locked then
+      -- a protected node: undo the click
+      self.help = "That Remote node is protected by a force field"
+      widget.playSound("/sfx/interface/clickon_error.ogg", 0, 1)
+      buildRemoteList()
+    else
+      self.help = nil
+      widget.playSound("/sfx/interface/clickon_success.ogg", 0, 1)
+    end
   end
   refresh()
 end
@@ -576,7 +594,7 @@ end
 -- Assigns the highlighted node to the chosen Remote or Multi-Remote.
 function doTransmit()
   local r, row, i, part = transmitChoice()
-  if not r or isTarget(row, part, r) then return end
+  if not r or r.locked or isTarget(row, part, r) then return end
   if row.kind == "multi" then
     part.remoteName, part.cat, part.matches = r.name, r.cat, nil
   else

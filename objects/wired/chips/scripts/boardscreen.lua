@@ -513,6 +513,7 @@ function initBoard()
   })
   initComponentMenu()
   action("inspect")
+  if self.readOnly then viewOnlyControls() end
   self.boardLoaded = true
   --sb.logInfo(SUI.table.dump(SUI.screen["board"].element))
 end
@@ -969,7 +970,11 @@ function drawBoard()
           remoteIn = remotePos and self.remoteInputs[remotePos]
           remoteCat = (remotePos and remoteIn) and remoteIn.cat
         else
-          remoteIn = self.remoteInputsList[self.remoteIn]
+          -- (the held node, or the next one this player may choose: see
+          -- freeRemoteIndex; none: Invalid)
+          local free = freeRemoteIndex(self.remoteInputsList or {},self.remoteIn)
+          if free then self.remoteIn = free end
+          remoteIn = free and self.remoteInputsList[free]
           remotePos = remoteIn and remoteIn.pos
           remoteCat = self.remoteInputCats[self.remInputCat]
         end
@@ -988,7 +993,9 @@ function drawBoard()
           remoteOut = remotePos and self.remoteOutputs[remotePos]
           remoteCat = (remotePos and remoteOut) and remoteOut.cat or remoteCat
         else
-          remoteOut = self.remoteOutputsList[self.remoteOut]
+          local free = freeRemoteIndex(self.remoteOutputsList or {},self.remoteOut)
+          if free then self.remoteOut = free end
+          remoteOut = free and self.remoteOutputsList[free]
           remotePos = remoteOut and remoteOut.pos
           remoteCat = self.remoteOutputCats[self.remOutputCat] or remoteCat
         end
@@ -1008,11 +1015,20 @@ function drawBoard()
           list,index,cats,cat = self.remoteOutputsList,self.remoteOut,self.remoteOutputCats,self.remOutputCat
         end
         local moving = self.action == "moving" and self.moveComponent.data
-        local remoteName = "^shadow;= "..((moving and moving.remoteName) or (not moving and list[index] and list[index].name) or "?")
+        -- (held: the node, or the next one this player may choose; none: Invalid)
+        local free = not moving and freeRemoteIndex(list or {},(index or 0) > 0 and index or 1)
+        if free then
+          if name == "multiremoteinput" then self.remoteIn = free else self.remoteOut = free end
+        end
         local movingCat = moving and ((moving.cat and moving.cat ~= "") and moving.cat or "(All)")
         local remoteCat  = "^shadow;= "..(movingCat or cats[cat] or "?")
-        lit()
-        drawNodeTexts(name,ori,cx,cy,{circle = "^shadow;x?",above = remoteCat,below = remoteName})
+        if not moving and not free then
+          drawNodeTexts(name,ori,cx,cy,{circle = "^shadow;x?",above = remoteCat,below = "^shadow;Invalid",belowColor = "red"})
+        else
+          local remoteName = "^shadow;= "..(moving and (moving.remoteName or "?") or list[free].name)
+          lit()
+          drawNodeTexts(name,ori,cx,cy,{circle = "^shadow;x?",above = remoteCat,below = remoteName})
+        end
       end
     end
 
@@ -1136,6 +1152,11 @@ function drawBoard()
     local image = table.concat({self.dir,"board/macrowiz.png:",frame})
     self.canvas:drawImage(image,{x,y},1)
     hobo.drawText("^shadow;"..self.hint.text,x+150,y+2+height/2,"mid","mid",8,"white")
+  end
+
+  -- view-only (force field protection): say so, under the top scroll arrow
+  if self.readOnly then
+    hobo.drawText("^shadow;VIEW ONLY: under force field protection"..((self.power or "on") == "on" and " (switches and buttons work)" or ""),self.pane.width/2,self.pane.height-22,"mid","mid",8,{255,170,80})
   end
 
   -- the node pop-up, over everything (see nodepopup.lua)
@@ -1604,6 +1625,9 @@ function keyboardEvent.board(key,shift,caps,alt)
     return
   end
 
+  -- view-only (force field protection): scrolling and the Manual only
+  if self.readOnly and not VIEW_ONLY_KEYS[key] then return end
+
   if SUI.editTextfield then
     if (key == "left" or key == "right") then
       local entry = SUI.screen.board.element[SUI.editTextfield.field].entry
@@ -1849,6 +1873,40 @@ function keyboardEvent.board(key,shift,caps,alt)
   end
 end
 
+-- VIEW-ONLY (force field protection, "view" in macrochipce.config; see
+-- protection.lua). The editor opens in Inspect mode and stays there: the
+-- board can be dragged and scrolled, tooltips and the Manual read, and
+-- while the chip is powered on its switches and buttons pressed (a press
+-- goes straight to the running chip, as in Power On). Nothing else:
+-- saveData and the power buttons do nothing (console.lua), and closing the
+-- editor saves nothing.
+VIEW_ONLY_KEYS = {up = true, down = true, left = true, right = true, home = true, f1 = true, i = true}
+
+-- View-only: every control but these is greyed out and can't be hovered or
+-- clicked. The power buttons still show whether the chip is on, paused or
+-- off; only its owner (or anyone where it isn't protected) can change that.
+VIEW_ONLY_CONTROLS = {scroll_left = true, scroll_right = true, scroll_up = true,
+  scroll_down = true, inspectmode = true}
+VIEW_ONLY_TINT = {110, 110, 110}
+function viewOnlyControls()
+  for name, element in pairs(SUI.screen.board.element) do
+    if not VIEW_ONLY_CONTROLS[name] then
+      element.inactive = true
+      element.tint = VIEW_ONLY_TINT
+    end
+  end
+end
+
+-- Whether a click may go on: the scroll arrows, a click on the board in
+-- Inspect (a drag, or a press while powered on), and the release that ends
+-- it.
+function viewOnlyClick(button,buttonDown)
+  if button ~= 0 then return false end
+  if not buttonDown then return true end
+  if SUI.focus:sub(1,7) == "scroll_" then return true end
+  return SUI.focus == "" and self.action == "inspect"
+end
+
 function mouse.clickEvent.board(position,button,buttonDown)
   if not self.boardLoaded then return end
   local shift = keyboard.keyState[114] or keyboard.keyState[115]
@@ -1861,6 +1919,9 @@ function mouse.clickEvent.board(position,button,buttonDown)
     elseif button == 0 then nodePopupRelease() end
     return
   end
+
+  -- view-only (force field protection): only looking around
+  if self.readOnly and not viewOnlyClick(button,buttonDown) then return end
 
   -- left mouse button
   if button == 0 and buttonDown == true then
@@ -2003,7 +2064,9 @@ function mouse.clickEvent.board(position,button,buttonDown)
       local board_x,board_y = math.floor((x+self.offset.x)*0.2),math.floor((y+self.offset.y)*0.2)
       local occupied = boardOccupied(board_x,board_y)
       local control = occupied and self.action ~= "move" and occupied.byName
-      if control == "switch" or control == "switchbank" or control == "button" or control == "buttonedge" then
+      -- (view-only: presses only while powered on, straight to the chip)
+      local canPress = not self.readOnly or (self.power or "on") == "on"
+      if canPress and (control == "switch" or control == "switchbank" or control == "button" or control == "buttonedge") then
         local index
         if control == "switchbank" then
           -- the switch whose output pin is nearest along the bank, however
@@ -2257,7 +2320,54 @@ end
 
 -- Component stuff
 
+-- PROTECTED REMOTE NODES (force field protection; see protection.lua).
+-- Right-click cycling skips nodes this player may not choose, and a node
+-- placed while one is held links to the next node it may choose (none: it
+-- is placed unlinked). Links made before are left as they are.
+local function remoteFree(entry)
+  return entry ~= nil and remoteAccess(entry.pos) == "normal"
+end
+
+-- A remote part's list and the index field that points into it.
+local function remoteListFor(name)
+  if name == "remoteinput" or name == "multiremoteinput" then return self.remoteInputsList or {}, "remoteIn" end
+  if name == "remoteoutput" or name == "multiremoteoutput" then return self.remoteOutputsList or {}, "remoteOut" end
+end
+
+-- The first index from i on (wrapping) whose node may be chosen, or nil.
+function freeRemoteIndex(list, i)
+  if #list == 0 then return nil end
+  for n = 0, #list - 1 do
+    local j = math.wrap((i or 1) + n, 1, #list)
+    if remoteFree(list[j]) then return j end
+  end
+  return nil
+end
+
+-- Whether any node by this name may be chosen.
+local function nameFree(list, name)
+  for _, entry in ipairs(list) do
+    if entry.name == name and remoteFree(entry) then return true end
+  end
+  return false
+end
+
+-- The held component's node, cycled with right-click: a step, then more
+-- steps while it lands on a node this player may not choose (where every
+-- node is protected, it stays where it was).
 function selectedComponent(change,alt)
+  local list, key = remoteListFor(self.selectedComponent)
+  local was = key and self[key]
+  selectedComponentStep(change,alt)
+  if not key or #list == 0 then return end
+  for _ = 1, #list do
+    if remoteFree(list[self[key]]) then return end
+    selectedComponentStep(change,false)
+  end
+  self[key] = was
+end
+
+function selectedComponentStep(change,alt)
  local sel = self.selectedComponent
  if sel == "edgeswitch" then
    -- right click toggles the Edge Switch between Rising and Falling (the
@@ -2358,7 +2468,36 @@ function selectedComponent(change,alt)
  end
 end
 
+-- A placed (or moved) node's link, cycled with right-click, skipping
+-- nodes this player may not choose as above.
 function inspectComponent(occupied,change,alt)
+  local sel = occupied.byName
+  local list = remoteListFor(sel)
+  local part = self.netlist[occupied.pos]
+  if not list or not part or #list == 0 then
+    inspectComponentStep(occupied,change,alt)
+    return
+  end
+  local multi = sel == "multiremoteinput" or sel == "multiremoteoutput"
+  local wasPos, wasName = part.remotePos, part.remoteName
+  local function ok()
+    if multi then return alt or nameFree(list, part.remoteName) end
+    for _, entry in ipairs(list) do
+      if entry.pos == part.remotePos then return remoteFree(entry) end
+    end
+    return true
+  end
+  inspectComponentStep(occupied,change,alt)
+  for _ = 1, #list do
+    if ok() then return end
+    inspectComponentStep(occupied,change,false)
+  end
+  -- every node is protected: the link stays as it was
+  part.remotePos, part.remoteName = wasPos, wasName
+  saveData()
+end
+
+function inspectComponentStep(occupied,change,alt)
   local sel = occupied.byName
   if sel == "maininput" and #self.mainInputs > 1 then
     -- change node of placed Main Input
@@ -2527,27 +2666,33 @@ function placeComponent(x,y)
     if self.main > #self.mainOutputs then self.main = #self.mainOutputs end
     self.netlist[pos].node = self.main
   elseif name == "remoteinput" then
-    if next(self.remoteInputsList) then
-      if not self.remoteIn then self.remoteIn = 1 end
-      self.netlist[pos].remotePos = self.remoteInputsList[self.remoteIn].pos
-      self.netlist[pos].cat = self.remoteInputsList[self.remoteIn].cat
+    -- (the held node, or the next one this player may choose; none: unlinked)
+    local free = freeRemoteIndex(self.remoteInputsList or {},self.remoteIn)
+    if free then
+      self.remoteIn = free
+      self.netlist[pos].remotePos = self.remoteInputsList[free].pos
+      self.netlist[pos].cat = self.remoteInputsList[free].cat
     end
   elseif name == "remoteoutput" then
-    if next(self.remoteOutputsList) then
-      if not self.remoteOut then self.remoteOut = 1 end
-      self.netlist[pos].remotePos = self.remoteOutputsList[self.remoteOut].pos
-      self.netlist[pos].cat = self.remoteOutputsList[self.remoteOut].cat
+    -- (the held node, or the next one this player may choose; none: unlinked)
+    local free = freeRemoteIndex(self.remoteOutputsList or {},self.remoteOut)
+    if free then
+      self.remoteOut = free
+      self.netlist[pos].remotePos = self.remoteOutputsList[free].pos
+      self.netlist[pos].cat = self.remoteOutputsList[free].cat
     end
   elseif name == "multiremoteinput" then
-    if next(self.remoteInputsList) then
-      if not self.remoteIn or self.remoteIn == 0 then self.remoteIn = 1 end
-      self.netlist[pos].remoteName = self.remoteInputsList[self.remoteIn].name
+    local free = freeRemoteIndex(self.remoteInputsList or {},(self.remoteIn or 0) > 0 and self.remoteIn or 1)
+    if free then
+      self.remoteIn = free
+      self.netlist[pos].remoteName = self.remoteInputsList[free].name
       self.netlist[pos].cat = self.remoteInputCats[self.remInputCat]
     end
   elseif name == "multiremoteoutput" then
-    if next(self.remoteOutputsList) then
-      if not self.remoteOut or self.remoteOut == 0 then self.remoteOut = 1 end
-      self.netlist[pos].remoteName = self.remoteOutputsList[self.remoteOut].name
+    local free = freeRemoteIndex(self.remoteOutputsList or {},(self.remoteOut or 0) > 0 and self.remoteOut or 1)
+    if free then
+      self.remoteOut = free
+      self.netlist[pos].remoteName = self.remoteOutputsList[free].name
       self.netlist[pos].cat = self.remoteOutputCats[self.remOutputCat]
     end
   elseif name == "delay" then

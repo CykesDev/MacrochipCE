@@ -13,6 +13,7 @@ require "/objects/wired/chips/scripts/labels.lua"
 require "/objects/wired/chips/scripts/pins.lua"
 require "/objects/wired/chips/scripts/circuitinfo.lua"
 require "/objects/wired/chips/scripts/subcircuit.lua"
+require "/objects/wired/chips/scripts/protection.lua"
 
 function init()
   self.canvas = widget.bindCanvas("mainCanvas")
@@ -25,6 +26,21 @@ function init()
   self.tooltips = true
   self.hint = {timer=0}
   self.position = world.entityPosition(pane.sourceEntity())
+
+  -- Force field protection (see protection.lua): a protected chip opens
+  -- view-only, or not at all, as macrochipce.config says. Refused: the
+  -- player is told why (unless "hidden"), and nothing is loaded or saved.
+  local access = windowAccess(pane.sourceEntity())
+  if access == "refuse" or access == "hidden" then
+    -- ("hidden": the same, without the message)
+    self.refused = true
+    editorLog("protected", {result = access})
+    if access == "refuse" then player.interact("ShowPopup", {message = PROTECTED_MESSAGE.chip}) end
+    pane.dismiss()
+    return
+  end
+  self.readOnly = access == "view"
+  if self.readOnly then editorLog("protected", {result = "view only"}) end
   self.remoteIn,self.remoteOut = 1,1
   self.remInputCat,self.remOutputCat = 1,1
 
@@ -44,6 +60,7 @@ function init()
 end
 
 function update(dt)
+  if self.refused then return end
   if not self.initialized then initialUpload() return end
   self.canvas:clear()
 
@@ -347,6 +364,8 @@ function canvasClickEvent(pos,button,buttonDown)
 end
 
 function saveData(data)
+  -- view-only (force field protection): nothing reaches the chip
+  if self.readOnly then return end
   -- an edit ends a rest at once, on the chip and in the preview
   self.previewRestUntil, self.previewCounter, self.previewAsleep = nil, 0, false
   self.previewRinging = false
@@ -380,6 +399,16 @@ function loadData(data)
 end
 
 function dismissed()
+  if self.refused then
+    -- refused at the force field: free the chip's editor lock, save nothing
+    world.sendEntityMessage(pane.sourceEntity(),"editorClosed",player.id())
+    return
+  end
+  if self.readOnly then
+    -- view-only: the chip keeps everything as it was
+    world.sendEntityMessage(pane.sourceEntity(),"editorClosed",player.id())
+    return
+  end
   --sb.logInfo("* Macrochip console dismissed.")
   local data = {
              circuitName = entered,
@@ -409,6 +438,8 @@ end
 -- off, the editor simulates the circuit on its own: paused, with the inputs
 -- held at their levels; off, with every main input off, as a test bench.
 function setEditorPower(power)
+  -- view-only (force field protection): the chip's power is not ours to change
+  if self.readOnly then return end
   local old = self.power or "on"
   if power == old then return end
   self.power = power

@@ -259,6 +259,43 @@ Power states:
 - One editor at a time: while a player has a chip's editor open, others who
   try to open it are told it is in use. The lock is released when the
   editor closes or stops checking in.
+- Force field protection: what players may do with a Macrochip or Remote
+  node on protected ground (a protected world, outpost or ship) is set by
+  "protectedChips" in macrochipce.config. "edit": anyone can edit it.
+  "view": the editor opens view-only (drag and scroll the board, read
+  tooltips and the Manual, and while the chip is powered on press its
+  switches and buttons; nothing else can be changed, and closing saves
+  nothing), and a Remote node's window shows its name and category only.
+  "refuse" (the default): opening it says it is under force field
+  protection and can't be edited. "hidden": the same without the message.
+  A chip counts as protected if any tile it covers is. Protected Remote
+  nodes are greyed out in the editor's and the Pilec Assembly's node lists
+  and skipped by right-click cycling ("view", "refuse"), or left out
+  ("hidden"); existing links are kept. A refused player never sees the
+  editor open: a protected chip or node answers with an invisible window
+  that decides on the player's side. In "refuse" and "hidden", scans of
+  protected chips and nodes show no names ("view" shows them as usual), and follow protection as it changes (players nearby
+  notice the change and tell the chip or node). Admins can always edit;
+  scans are the same for everyone.
+- One set of scan rules for chips and Remote nodes. Camouflaged and
+  invisible ones read the same way, protected or not: "This wall conceals
+  a <chip>." with a wall behind most of it, otherwise "An invisible <chip>
+  is located here." In "hidden", they read instead as the wall's own scan
+  text with "Though... something seems amiss.", or a failed scan with no
+  wall behind most of them; and protected ones that are neither read as an
+  ordinary object, with lines per chip skin and for Remote nodes, written
+  for each vanilla race. Every chip scan now opens with one of those
+  panel lines (for its skin, in the scanner's race's voice) in place of
+  "A programmed <chip>." (races without lines of their own still see that).
+  Frackin' Universe's Kirhos have their own lines.; in "refuse", a
+  protected chip's scan is its panel line and the orange force field line. Remote nodes, which always sit on a wall, say
+  "This wall conceals a Remote Input Node." when camouflaged and "An
+  invisible Remote Input Node is located here." when invisible. Scans
+  follow walls placed or mined behind camouflaged and invisible objects,
+  and camouflaged chips and nodes re-copy those walls to their front
+  within a couple of seconds, without needing to be interacted with. Remote node scans now show their
+  category, and camouflaged ones no longer write the wall's whole config
+  to starbound.log.
 
 Sub-circuits (phase 1, in progress):
 - Pressing E in the editor checks whether the circuit can be a sub-circuit:

@@ -210,9 +210,11 @@ function SUI.drawImage(image)
 
   if not image.anim then
     if not image.source then
-      self.canvas:drawImage(table.concat({png,pngEnd}),pos,scale,"white",image.centered)
+      -- element.tint: a colour the element's images are drawn in (e.g. grey
+      -- for a button that can't be used right now)
+      self.canvas:drawImage(table.concat({png,pngEnd}),pos,scale,element.tint or "white",image.centered)
     else
-      self.canvas:drawImageRect(table.concat({png,pngEnd}),image.source,rect.translate(image.dest,pos),image.color)
+      self.canvas:drawImageRect(table.concat({png,pngEnd}),image.source,rect.translate(image.dest,pos),element.tint or image.color)
     end
   else
     local frames,size,fps,scale  = image.frames,image.size,image.fps,element.scale

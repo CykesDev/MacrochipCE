@@ -1,4 +1,7 @@
+require "/objects/wired/chips/scripts/protection.lua"
+
 local oldInit = init
+local oldUpdate = update
 
 function init()
   oldInit()
@@ -17,4 +20,11 @@ function init()
     --sb.logInfo("Setting defaults for mod "..modName.." to "..sb.printJson(newDefaults))
     status.setStatusProperty(modName.."Defaults",newDefaults)
   end)
+end
+
+-- Force field protection: keep the scans of nearby protected chips and
+-- Remote nodes up to date (see protectionWatch in protection.lua).
+function update(dt)
+  if oldUpdate then oldUpdate(dt) end
+  protectionWatch(dt)
 end

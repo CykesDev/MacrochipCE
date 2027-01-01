@@ -10,6 +10,8 @@ require "/objects/wired/chips/scripts/pins.lua"
 -- getSetting, timing, circuit text and naming helpers
 require "/objects/wired/chips/scripts/circuitinfo.lua"
 require "/objects/wired/chips/scripts/subcircuit.lua"
+require "/objects/wired/chips/scripts/protection.lua"
+require "/objects/wired/chips/scripts/scantext.lua"
 
 -- Sleep level, like a graphics preset: "off", "low" or "high" (see
 -- macrochipce.config). Configs from before sleepLevel existed used two
@@ -190,6 +192,13 @@ function init()
         verifyNoteWake({c = "edit"})
       end
     end
+  end)
+  -- force field protection changed, or the walls behind a camouflaged or
+  -- invisible chip did (a player nearby saw it): the scan text is set again
+  -- (see protectionWatch in protection.lua)
+  message.setHandler("protectionChanged", function()
+    -- a camouflaged chip also re-copies the walls behind it to its front
+    if storage.camo then camoflague() else setDescription() end
   end)
   message.setHandler("editorClosed", function(_,_,playerId)
     if self.editor and self.editor.id == playerId then
@@ -676,7 +685,8 @@ function onInteraction(args)
     },
     scriptDelta = 1,
   }
-  return {"ScriptPane", interactionConfig}
+  -- protected: the gate decides (see protection.lua)
+  return gatedWindow("chip", interactionConfig)
 end
 
 function getInputs()
@@ -1099,6 +1109,7 @@ end
 function camoflague()
   matSpaces()
   object.setMaterialSpaces(storage.camo and self.camoflagued or self.uncamoflagued)
+  setDescription()
 end
 
 function matSpaces()
@@ -1114,19 +1125,6 @@ function matSpaces()
   end
 end
 
--- Opening sentences for scans, by race: "default" sets the description every
--- race sees unless it has its own; any other key sets <race>Description.
--- %s is the chip's name. Add a race here to give it its own line.
-CHIP_INTROS = {
-  default = { programmed = "A programmed %s.", blank = "A programmable %s." },
-  glitch = { programmed = "Pleased. A programmed %s.", blank = "Pleased. A programmable %s." },
-  floran = { programmed = "A %s is doing ssmart circuit ssstuff.", blank = "A macrochip for doing ssmart circuit ssstuff." }
-}
-
-function chipIntro(race, chipname, programmed)
-  local intros = CHIP_INTROS[race] or CHIP_INTROS.default
-  return string.format(programmed and intros.programmed or intros.blank, chipname)
-end
 
 function chipName()
   if object.outputNodeCount() <= 1 then return "remote macrochip" end
@@ -1166,29 +1164,41 @@ function setMacrochipAnim()
 end
 
 -- The scan text. Programmed chips also show their status (see updateStatus).
+-- A chip under force field protection shows no circuit name, node names or
+-- remote nodes (see protection.lua; checked each time the text is set, and
+-- when a player nearby sees the protection change).
+PROTECTED_SCAN = "\n\n^orange;Protected by a force field: its circuitry can't be read.^white;"
+-- Camouflaged, invisible or protected chips may say something else (see
+-- objectScan in scantext.lua).
 function setDescription()
   local chipname = chipName()
-  if not storage.camo then
-    local programmed = isProgrammed()
-    local details
-    if programmed then
-      local status = self.statusShown and (STATUS_COLORS[self.statusShown] or "")..self.statusShown.."^white;" or "^red;ERROR: Status not found!^white;"
-      details = circuitDetails(storage.circuitName, status, storage.updateDelta, storage.restInterval)
-        ..nodeNamesText(storage)
-        ..remoteNodesText(storage.netlist, world.getProperty("RemoteInputs", {}), world.getProperty("RemoteOutputs", {}))
-    else
-      -- a blank chip still has a name, but no circuit to show it for
-      details = circuitDetails(nil, "^gray;No Circuitry^white;", storage.updateDelta, storage.restInterval)
-    end
-    for race in pairs(CHIP_INTROS) do
-      local key = race == "default" and "description" or race.."Description"
-      object.setConfigParameter(key, chipIntro(race, chipname, programmed)..details)
-    end
+  self.scanConcealed = scanConcealed()
+  -- lets the player's protection watch know to follow the walls behind it
+  object.setConfigParameter("mceDisguised", (storage.camo or storage.hide) and true or false)
+  local scan = objectScan({kind = "chip", what = chipname, skin = storage.skin, camo = storage.camo,
+    invisible = storage.hide, pos = entity.position(), spaces = object.spaces()})
+  if type(scan) == "table" then setScan(scan) return end
+  local programmed = isProgrammed()
+  local details
+  if scan == "protected" then
+    details = PROTECTED_SCAN
+  elseif programmed then
+    local status = self.statusShown and (STATUS_COLORS[self.statusShown] or "")..self.statusShown.."^white;" or "^red;ERROR: Status not found!^white;"
+    details = circuitDetails(storage.circuitName, status, storage.updateDelta, storage.restInterval)
+      ..nodeNamesText(storage)
+      ..remoteNodesText(storage.netlist, world.getProperty("RemoteInputs", {}), world.getProperty("RemoteOutputs", {}))
   else
-    object.setConfigParameter("description","This wall conceals a "..chipname..".")
-    object.setConfigParameter("glitchDescription","Pleased. A "..chipname.." has been hidden behind this wall.")
-    object.setConfigParameter("floranDescription","A "..chipname.." for ssmart circuit ssstuff is hidden behind thiss wall.")
+    -- a blank chip still has a name, but no circuit to show it for
+    details = circuitDetails(nil, "^gray;No Circuitry^white;", storage.updateDelta, storage.restInterval)
   end
+  -- opens with the panel line for its skin, in the scanner's race's voice
+  -- (see panelScan in scantext.lua)
+  -- races without a line of their own see what the chip is instead (the
+  -- skin's generic lines are kept for disguises in "hidden")
+  local texts = panelScan("chip", storage.skin, entity.position())
+  texts.default = string.format(programmed and "A programmed %s." or "A programmable %s.", chipname)
+  for race, line in pairs(texts) do texts[race] = line..details end
+  setScan(texts)
 end
 
 function getXY(pos)

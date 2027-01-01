@@ -1,7 +1,20 @@
 -- GUI scripts
 require "/scripts/Storm_UI/stormGUI.lua"
+require "/objects/wired/chips/scripts/protection.lua"
 
 function init()
+  -- Force field protection (see protection.lua): a protected node's window
+  -- opens view-only (Cancel closes it, nothing else does anything), or not
+  -- at all (with a message, unless "hidden"), as macrochipce.config says.
+  local access = windowAccess(pane.sourceEntity())
+  if access == "refuse" or access == "hidden" then
+    -- ("hidden": the same, without the message)
+    self.refused = true
+    if access == "refuse" then player.interact("ShowPopup", {message = PROTECTED_MESSAGE.remote}) end
+    pane.dismiss()
+    return
+  end
+  self.readOnly = access == "view"
   initMain()
 end
 
@@ -92,12 +105,16 @@ function initMain()
 end
 
 function update(dt)
+  if self.refused then return end
   if not initialUpload() then return end
   self.canvas:clear()
   mouse.position()
   SUI.drawScreen("main")
   hobo.drawText(self.name,30,110,"left","top",10,"white" )
   hobo.drawText(self.cat ~= "" and self.cat or "(No Category defined)",30,117,"left","top",6,self.nodeType == "input" and {104,104,201} or {204,100,100} )
+  if self.readOnly then
+    hobo.drawText("^shadow;VIEW ONLY: force field protection",80,96,"mid","top",6,{255,170,80})
+  end
   keyboard.repeatKey(dt)
 end
 
@@ -130,10 +147,21 @@ function loadData(data)
 end
 
 function canvasKeyEvent(key,isKeyDown)
+  -- view-only: no typing
+  if self.readOnly or self.refused then return end
   keyboard.keyEvent(key,isKeyDown)
 end
 
 function canvasClickEvent(pos,button,buttonDown)
+  if self.refused then return end
+  -- view-only: only Cancel does anything, and it just closes (nothing is sent)
+  if self.readOnly then
+    if button == 0 and buttonDown == false and SUI.focus == "cancel" then
+      pane.playSound("/sfx/interface/clickon_success.ogg",0,1)
+      pane.dismiss()
+    end
+    return
+  end
   -- left mouse button pressed
   if button == 0 and buttonDown == true then
     if SUI.focus ~= "" then

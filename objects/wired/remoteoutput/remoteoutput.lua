@@ -1,4 +1,6 @@
 require "/scripts/rect.lua"
+require "/objects/wired/chips/scripts/protection.lua"
+require "/objects/wired/chips/scripts/scantext.lua"
 
 function init()
   self.pos = math.floor(object.position()[1])..","..math.floor(object.position()[2])
@@ -34,6 +36,12 @@ function init()
   end)
 
   -- change Appearance
+  -- force field protection changed, or the wall behind a camouflaged or
+  -- invisible node did (see protectionWatch in protection.lua)
+  message.setHandler("protectionChanged",function()
+    -- a camouflaged node also re-copies the wall behind it to its front
+    if storage.hiddenState == "camoflague" then camoflague(true) else setDescriptions() end
+  end)
   message.setHandler("appearance",function(_,_,hidden,lit)
     storage.hiddenState,storage.lit = hidden,lit
     animator.setAnimationState("appearance",hidden == "visible" and (lit and "lit" or "visible") or "hidden")
@@ -138,7 +146,8 @@ function onInteraction()
     },
     scriptDelta = 1,
   }
-  return {"ScriptPane",interactionConfig}
+  -- protected: the gate decides (see protection.lua)
+  return gatedWindow("remote",interactionConfig)
 end
 
 function uploadData()
@@ -172,28 +181,23 @@ function randomName()
   storage.original = storage.name
 end
 
+-- Camouflaged, invisible or protected nodes may say something else (see
+-- objectScan in scantext.lua). state is unused: storage.hiddenState says.
 function setDescriptions(state)
-  if not state then
-    object.setConfigParameter("description","A remote Output node named ^darkcyan;"..storage.name.."^white;.")
-    object.setConfigParameter("floranDescription","A remote Output node named ^darkcyan;"..storage.name.."^white;.")
-    object.setConfigParameter("glitchDescription","Pleased. A remote Output node named ^darkcyan;"..storage.name.."^white;.")
-    object.setConfigParameter("novakidDescription",nil)
-    object.setConfigParameter("avaliDescription",nil)
+  self.scanConcealed = scanConcealed()
+  local camo = storage.hiddenState == "camoflague"
+  local invisible = storage.hiddenState ~= "visible" and not camo
+  -- lets the player's protection watch know to follow the wall behind it
+  object.setConfigParameter("mceDisguised", camo or invisible)
+  local scan = objectScan({kind = "remote", what = "Remote Output Node", camo = camo,
+    invisible = invisible, pos = entity.position(), spaces = object.spaces()})
+  if type(scan) == "table" then setScan(scan) return end
+  local text
+  if scan == "protected" then
+    text = "A remote Output node.\n\n^orange;Protected by a force field: its configuration can't be read.^white;"
   else
-    local mat = world.material(entity.position(),"background")
-    local matAsset = root.materialConfig(mat)
-    object.setConfigParameter("description",matAsset.config.description.." Though... something seems amiss.")
-    if matAsset.novakidDescription then
-      object.setConfigParameter("novakidDescription",matAsset.config.novakidDescription.." Something don't sit right with me though.")
-    end
-    if matAsset.floranDescription then
-      object.setConfigParameter("floranDescription",matAsset.config.floranDescription.." Sssomething is odd about it.")
-    end
-    if matAsset.glitchDescription then
-      object.setConfigParameter("glitchDescription",matAsset.config.glitchDescription.." Unsure. Something seems amiss.")
-    end
-    if matAsset.avaliDescription then
-      object.setConfigParameter("avaliDescription",matAsset.config.avaliDescription.." Odd. Something seems... wrong?")
-    end
+    text = "A remote Output node named ^darkcyan;"..storage.name.."^white;."
+    if storage.cat and storage.cat ~= "" then text = text.."\nCategory: ^darkcyan;"..storage.cat.."^white;" end
   end
+  setScan({default = text, glitch = "Pleased. "..text})
 end

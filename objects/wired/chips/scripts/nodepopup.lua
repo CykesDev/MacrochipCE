@@ -20,6 +20,9 @@
 -- Remote, one row per name with how many share it ("x2") for a
 -- Multi-Remote. Highlight one and press Transmit to link it; Unlink clears
 -- the link (INVALID) after asking. Typing filters the list by name.
+-- Protected nodes (force field protection, see protection.lua) are left
+-- out in "hidden" and greyed out, not selectable, in "view" and "refuse";
+-- a link to one stays as it is and shows as current.
 --
 -- The window drags by its header and the list by its scroll bar's thumb.
 -- (The mouse wheel never reaches the editor: Starbound gives it to the
@@ -153,18 +156,24 @@ local function remoteRows(p)
   local rows, byName = {}, {}
   for _, e in ipairs(remoteList(p)) do
     local cat = (e.cat and e.cat ~= "") and e.cat or "(All)"
-    if p.multi then
-      local row = byName[e.name]
-      if row then
-        row.count = row.count + 1
-        if row.cat ~= cat then row.cat = "(All)" end
+    local access = remoteAccess(e.pos)
+    if access ~= "hide" then
+      local locked = access == "grey"
+      if p.multi then
+        -- a name is greyed out only when every node by it is
+        local row = byName[e.name]
+        if row then
+          row.count = row.count + 1
+          if row.cat ~= cat then row.cat = "(All)" end
+          row.locked = row.locked and locked
+        else
+          row = {name = e.name, cat = cat, count = 1, locked = locked}
+          byName[e.name] = row
+          rows[#rows + 1] = row
+        end
       else
-        row = {name = e.name, cat = cat, count = 1}
-        byName[e.name] = row
-        rows[#rows + 1] = row
+        rows[#rows + 1] = {pos = e.pos, name = e.name, cat = cat, where = whereFrom(e.pos), locked = locked}
       end
-    else
-      rows[#rows + 1] = {pos = e.pos, name = e.name, cat = cat, where = whereFrom(e.pos)}
     end
   end
   return rows
@@ -275,7 +284,7 @@ local function canPress(p, b)
   if b == "rename" then return p.main and row ~= nil end
   if b == "select" then return p.main and row ~= nil and part.node ~= row.node end
   if p.main then return false end
-  if b == "transmit" then return row ~= nil and not isLink(p, row) end
+  if b == "transmit" then return row ~= nil and not row.locked and not isLink(p, row) end
   if b == "unlink" then
     if p.multi then return part.remoteName ~= nil end
     return part.remotePos ~= nil
@@ -360,21 +369,23 @@ function drawNodePopup()
     if row then
       local r = rowRect(j)
       local file = p.main and "listdatanode.png" or "listremotenode.png"
-      drawAt(p, img(file..":"..(i == p.pick and "active" or "inactive")), r[1], r[2], NODE_POPUP_ROW)
-      if i ~= p.pick and hovering(p, r) then
+      local state = row.locked and "disabled" or (i == p.pick and "active" or "inactive")
+      drawAt(p, img(file..":"..state), r[1], r[2], NODE_POPUP_ROW)
+      if i ~= p.pick and not row.locked and hovering(p, r) then
         self.canvas:drawRect(toCanvas(p, r), {255, 255, 255, 28})
       end
       local y = r[2] + 7
       if p.main then
         drawMainCells(p, row, LIST.x, y, 124, p.naming and p.naming.row == i and p.naming)
       else
-        text(p, p.dir == "input" and "I" or "O", LIST.x + 6, y, "mid", 8, dirColor)
+        text(p, p.dir == "input" and "I" or "O", LIST.x + 6, y, "mid", 8, row.locked and DIM or dirColor)
         if not row.fit then row.fit = fitText(row.name, 8, 92) end
-        text(p, row.fit, LIST.x + 16, y, "left", 8, isLink(p, row) and {150, 230, 255} or "white")
+        local nameColor = row.locked and DIM or (isLink(p, row) and {150, 230, 255} or "white")
+        text(p, row.fit, LIST.x + 16, y, "left", 8, nameColor)
         if p.multi then
-          text(p, "x"..row.count, LIST.x + 135, y, "mid", 8, row.count > 1 and {255, 220, 120} or "white")
+          text(p, "x"..row.count, LIST.x + 135, y, "mid", 8, row.locked and DIM or (row.count > 1 and {255, 220, 120} or "white"))
         else
-          text(p, fitText(row.where, 7, 44), LIST.x + 135, y, "mid", 7, {170, 200, 255})
+          text(p, fitText(row.where, 7, 44), LIST.x + 135, y, "mid", 7, row.locked and DIM or {170, 200, 255})
         end
       end
     end
@@ -598,7 +609,10 @@ function nodePopupClick()
   for j = 1, NODE_POPUP_MAX_ROWS do
     if inside(rowRect(j), x, y) then
       local i = p.view[p.scroll + j]
-      if i then
+      if i and p.rows[i].locked then
+        p.help = "Protected by a force field"
+        pane.playSound("/sfx/interface/clickon_error.ogg", 0, 1)
+      elseif i then
         p.pick, p.help = i, nil
         pane.playSound("/sfx/interface/actionbar_select.ogg", 0, 1)
       end
@@ -648,6 +662,12 @@ function nodePopupKey(key)
       local target = at + moves[key]
       at = target < 1 and 1 or (target > #p.view and #p.view or target)
     end
+    -- (greyed-out nodes are stepped over)
+    local dir = moves[key] < 0 and -1 or 1
+    while p.view[at] and p.rows[p.view[at]].locked do
+      at = at + dir
+    end
+    if not p.view[at] then return end
     p.pick, p.help = p.view[at], nil
     showNodePopupRow()
     return
