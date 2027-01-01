@@ -10,12 +10,14 @@
 -- shown to players as ticks waited between evaluations (one less): 1 is shown
 -- as 0 ticks, or "Instant".
 require "/scripts/Storm_UI/hobo.lua"
+require "/objects/wired/chips/scripts/settings.lua"
 
 UPDATE_DELTAS = {1, 2, 3, 4, 5, 6, 11, 16, 21, 31, 46, 61}
 REST_INTERVALS = {0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 5}
 
--- Reads a setting from /macrochipce.config, falling back to a default if the
--- file or the setting is missing.
+-- Reads a setting from /macrochipce.config: its value if the file has it
+-- and it's valid, else its default (see settings.lua; default is only for a
+-- setting settings.lua doesn't know).
 function getSetting(name, default)
   -- the editor uses the server's settings, sent by its chip (the server
   -- wins), except verboseLog and subcircuitTraceLog, which each side keeps
@@ -23,13 +25,10 @@ function getSetting(name, default)
   local server = self and self.serverSettings
   if type(server) == "table" and server[name] ~= nil and name ~= "verboseLog"
     and name ~= "subcircuitTraceLog" then
-    return server[name]
+    local spec = MCE_SETTINGS[name]
+    if not (spec and spec.valid) or spec.valid(server[name]) then return server[name] end
   end
-  local ok, settings = pcall(root.assetJson, "/macrochipce.config")
-  if ok and type(settings) == "table" and settings[name] ~= nil then
-    return settings[name]
-  end
-  return default
+  return mceSetting(name, default)
 end
 
 function validTiming(value, list, fallback)

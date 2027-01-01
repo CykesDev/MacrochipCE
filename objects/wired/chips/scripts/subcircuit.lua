@@ -70,8 +70,7 @@ TAMED_LATCHES = {
 -- (the server's), else its own copy of macrochipce.config.
 local function subSetting(key, default)
   if getSetting then return getSetting(key, default) end
-  local ok, settings = pcall(root.assetJson, "/macrochipce.config")
-  if ok and type(settings) == "table" and settings[key] ~= nil then return settings[key] end
+  if mceSetting then return mceSetting(key, default) end
   return default
 end
 
@@ -89,8 +88,8 @@ end
 
 -- The settings a chip sends its editor (read on the server).
 function subServerSettings()
-  local ok, settings = pcall(root.assetJson, "/macrochipce.config")
-  return ok and type(settings) == "table" and settings or {}
+  -- every setting, checked and defaulted (see settings.lua)
+  return mceAllSettings()
 end
 
 -- LOGGING

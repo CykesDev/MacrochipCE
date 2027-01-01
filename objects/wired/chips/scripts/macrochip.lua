@@ -14,23 +14,10 @@ require "/objects/wired/chips/scripts/protection.lua"
 require "/objects/wired/chips/scripts/scantext.lua"
 
 -- Sleep level, like a graphics preset: "off", "low" or "high" (see
--- macrochipce.config). Configs from before sleepLevel existed used two
--- switches, sleepEnabled (now "low") and timedSleep (now "high").
+-- macrochipce.config and mceSleepLevel in settings.lua).
 SLEEP_LEVELS = {off = true, low = true, high = true}
 function getSleepLevel()
-  local level = getSetting("sleepLevel", nil)
-  if level == nil then
-    if getSetting("timedSleep", false) then return "high" end
-    if getSetting("sleepEnabled", false) then return "low" end
-    -- old configs with both switches off asked for the original behaviour
-    if getSetting("sleepEnabled", nil) == false or getSetting("timedSleep", nil) == false then return "off" end
-    return "high"
-  end
-  if not SLEEP_LEVELS[level] then
-    sb.logWarn("[MCE] Unknown sleepLevel %s in macrochipce.config, using \"off\"", sb.printJson(level))
-    return "off"
-  end
-  return level
+  return mceSleepLevel()
 end
 
 -- Per-chip timing (update delta and rest interval) is described in circuitinfo.lua.
@@ -1166,8 +1153,8 @@ end
 -- The scan text. Programmed chips also show their status (see updateStatus).
 -- A chip under force field protection shows no circuit name, node names or
 -- remote nodes (see protection.lua; checked each time the text is set, and
--- when a player nearby sees the protection change).
-PROTECTED_SCAN = "\n\n^orange;Protected by a force field: its circuitry can't be read.^white;"
+-- when a player nearby sees the protection change). All the wording is in
+-- /racescantext.config (see scantext.lua).
 -- Camouflaged, invisible or protected chips may say something else (see
 -- objectScan in scantext.lua).
 function setDescription()
@@ -1181,7 +1168,7 @@ function setDescription()
   local programmed = isProgrammed()
   local details
   if scan == "protected" then
-    details = PROTECTED_SCAN
+    details = nil
   elseif programmed then
     local status = self.statusShown and (STATUS_COLORS[self.statusShown] or "")..self.statusShown.."^white;" or "^red;ERROR: Status not found!^white;"
     details = circuitDetails(storage.circuitName, status, storage.updateDelta, storage.restInterval)
@@ -1196,8 +1183,14 @@ function setDescription()
   -- races without a line of their own see what the chip is instead (the
   -- skin's generic lines are kept for disguises in "hidden")
   local texts = panelScan("chip", storage.skin, entity.position())
-  texts.default = string.format(programmed and "A programmed %s." or "A programmable %s.", chipname)
-  for race, line in pairs(texts) do texts[race] = line..details end
+  texts.default = fillScan({default = scanSection("chipOpening")[programmed and "programmed" or "blank"] or ""},
+    {what = chipname}).default
+  -- in "refuse", a protected chip shows the force field line in place of
+  -- its details
+  local protectedText = scan == "protected" and scanSection("chipProtected")
+  for race, line in pairs(texts) do
+    texts[race] = line..(protectedText and (protectedText[race] or protectedText.default or "") or details)
+  end
   setScan(texts)
 end
 

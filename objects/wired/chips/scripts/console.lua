@@ -644,13 +644,10 @@ end
 
 function previewSleeps()
   if self.previewSleepLevel == nil then
-    local ok, settings = pcall(root.assetJson, "/macrochipce.config")
-    local level = ok and type(settings) == "table" and settings.sleepLevel
-    if level == nil and ok and type(settings) == "table" then
-      level = (settings.timedSleep and "high") or (settings.sleepEnabled and "low")
-        or ((settings.timedSleep == false or settings.sleepEnabled == false) and "off") or nil
-    end
-    self.previewSleepLevel = level or "high"
+    -- the server's sleep level if the chip sent it, else this side's copy
+    local server = self.serverSettings
+    local level = type(server) == "table" and MCE_SETTINGS.sleepLevel.valid(server.sleepLevel) and server.sleepLevel
+    self.previewSleepLevel = level or mceSleepLevel()
   end
   return self.previewSleepLevel ~= "off"
 end

@@ -1,3 +1,4 @@
+require "/objects/wired/chips/scripts/settings.lua"
 -- FORCE FIELD PROTECTION
 -- What a protected Macrochip or Remote node lets players do, as
 -- "protectedChips" in macrochipce.config says:
@@ -35,15 +36,9 @@ PROTECTED_MESSAGE = {
 -- The protectedChips setting (an unknown value falls back to the default).
 function protectionMode()
   if self.protectionModeCache then return self.protectionModeCache end
-  local ok, settings = pcall(root.assetJson, "/macrochipce.config")
-  local mode = ok and type(settings) == "table" and settings.protectedChips
-  if not PROTECTION_MODES[mode] then
-    if mode ~= nil and mode ~= false then
-      sb.logWarn("[MCE] Unknown protectedChips %s in macrochipce.config, using \"%s\"",
-        sb.printJson(mode), PROTECTION_DEFAULT)
-    end
-    mode = PROTECTION_DEFAULT
-  end
+  -- checked and defaulted in settings.lua
+  local mode = mceSetting("protectedChips", PROTECTION_DEFAULT)
+  if not PROTECTION_MODES[mode] then mode = PROTECTION_DEFAULT end
   self.protectionModeCache = mode
   return mode
 end

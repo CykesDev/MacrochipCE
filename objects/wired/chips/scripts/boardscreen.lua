@@ -3166,16 +3166,15 @@ end
 -- faster than the defaults can be shown in red and the rest in green.
 function timingDefaultsClient()
   if not self.timingDefaults then
-    local ok, settings = pcall(root.assetJson, "/macrochipce.config")
-    settings = ok and type(settings) == "table" and settings or {}
+    -- checked and defaulted in settings.lua
     local delta, rest = 2, 0.25
-    if type(settings.defaultUpdateDelta) == "number" then
-      for _, v in ipairs(UPDATE_DELTAS) do
-        if v == settings.defaultUpdateDelta + 1 then delta = v end
-      end
+    local waited = getSetting("defaultUpdateDelta", 1)
+    for _, v in ipairs(UPDATE_DELTAS) do
+      if v == waited + 1 then delta = v end
     end
+    local restSetting = getSetting("defaultRestInterval", 0.25)
     for _, v in ipairs(REST_INTERVALS) do
-      if v == settings.defaultRestInterval then rest = v end
+      if v == restSetting then rest = v end
     end
     self.timingDefaults = {delta = delta, rest = rest}
   end

@@ -293,7 +293,18 @@ Power states:
   invisible Remote Input Node is located here." when invisible. Scans
   follow walls placed or mined behind camouflaged and invisible objects,
   and camouflaged chips and nodes re-copy those walls to their front
-  within a couple of seconds, without needing to be interacted with. Remote node scans now show their
+  within a couple of seconds, without needing to be interacted with.
+- All scan text for chips and Remote nodes now lives in
+  racescantext.config, a plain JSON file. Players and other mods
+  can add a race or change a line with a small patch mod, without
+  unpacking MacrochipCE (the file's header shows how).
+- Both config files are optional: every setting in macrochipce.config and
+  every line in racescantext.config is checked when read, and anything
+  missing, misspelled or of the wrong kind falls back to its built-in
+  default (an invalid setting is noted once in starbound.log). Deleting
+  either file just runs the mod on its defaults. Chips and nodes remember which
+  races' scan lines they set, so a line from a race that's since been
+  removed (or a missing racescantext.config) never lingers. Remote node scans now show their
   category, and camouflaged ones no longer write the wall's whole config
   to starbound.log.
 

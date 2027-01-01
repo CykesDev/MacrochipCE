@@ -192,12 +192,17 @@ function setDescriptions(state)
   local scan = objectScan({kind = "remote", what = "Remote Output Node", camo = camo,
     invisible = invisible, pos = entity.position(), spaces = object.spaces()})
   if type(scan) == "table" then setScan(scan) return end
-  local text
+  -- the wording is in /racescantext.config (see scantext.lua)
+  local vars = {type = "Output", name = storage.name, category = storage.cat}
   if scan == "protected" then
-    text = "A remote Output node.\n\n^orange;Protected by a force field: its configuration can't be read.^white;"
-  else
-    text = "A remote Output node named ^darkcyan;"..storage.name.."^white;."
-    if storage.cat and storage.cat ~= "" then text = text.."\nCategory: ^darkcyan;"..storage.cat.."^white;" end
+    setScan(fillScan(scanSection("remoteProtected"), vars))
+    return
   end
-  setScan({default = text, glitch = "Pleased. "..text})
+  local texts = fillScan(scanSection("remoteNamed"), vars)
+  if storage.cat and storage.cat ~= "" then
+    local categories = fillScan(scanSection("remoteCategory"), vars)
+    for race in pairs(categories) do texts[race] = texts[race] or texts.default end
+    for race, text in pairs(texts) do texts[race] = text..(categories[race] or categories.default or "") end
+  end
+  setScan(texts)
 end
